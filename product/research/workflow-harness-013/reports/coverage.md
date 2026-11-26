@@ -1,6 +1,6 @@
 # Tech-discovery coverage — workflow-harness-013
 
-The four workstreams meet the directional coverage rule. The evidence supports a synthesis with explicit uncertainties. Coverage awaits owner confirmation.
+The four workstreams meet the directional coverage rule. The evidence supports a synthesis with explicit uncertainties. The owner confirmed revised coverage after the rework below.
 
 | Workstream | Required output and evidence | Bounded saturation |
 |---|---|---|
@@ -19,4 +19,4 @@ Curator graph record: three new claimed technologies #415–#417, one reused tec
 
 The [W2 kind-authority addendum](../findings-W2-kind-authority.md) addresses the owner's requested comparison. It holds the versioned domain pack registry, admission rules, exactly one primary kind per admitted entry version, and relevance semantics constant across authoritative core scalar, authoritative typed graph assignment with derived scalar/API projection, and authoritative graph-native identifying label/type. It assesses validation, correction and quarantine, authorization and lifecycle, index selectivity, graph failure and transaction consistency, export/import/rollback, and legacy API parity. The original retrieval and client fixtures retain the same expected outcomes, including approved-corpus read-only access and exclusion from immediate and deferred adaptive learning.
 
-The pinned v1 implementation and graph validation and indexing precedents establish the relevant mechanisms. Two bounded follow-ups covered graph cardinality and schema enforcement, then indexed node labels/types and portability. The addendum gives conditions favoring each layout. Comparative selectivity, failure recovery, migration and rollback parity, and the value of kind-level taxonomy or provenance traversal remain open for separately authorized validation. The comparison addresses the coverage gap at directional confidence. Owner confirmation is pending.
+The pinned v1 implementation and graph validation and indexing precedents establish the relevant mechanisms. Two bounded follow-ups covered graph cardinality and schema enforcement, then indexed node labels/types and portability. The addendum gives conditions favoring each layout. Comparative selectivity, failure recovery, migration and rollback parity, and the value of kind-level taxonomy or provenance traversal remain open for separately authorized validation. The comparison addresses the coverage gap at directional confidence. The owner confirmed revised coverage in the Codex thread, as [recorded on Issue #79](https://github.com/dug-21/arch-research/issues/79#issuecomment-7199024260).
