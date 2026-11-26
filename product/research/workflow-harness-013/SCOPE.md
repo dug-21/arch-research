@@ -1,6 +1,6 @@
 # workflow-harness-013 — Directional: Unimatrix v2 workflow relevance and client access
 
-**Status:** Scoped — awaiting owner approval
+**Status:** Researching — owner approved scope. Tech-discovery in progress.
 **Goal(s):** Inform the next Unimatrix product vision with source evidence on workflow-aware durable retrieval and bounded client access.
 **Capability target:** Retrieve and curate applicable durable knowledge across staged workflows, headless automation, and approved query-only clients. Unimatrix capability #414 (active, `grade:missing`).
 **Confidence-required:** directional
