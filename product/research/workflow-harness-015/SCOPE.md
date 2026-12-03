@@ -1,6 +1,6 @@
 # workflow-harness-015 — Validated POC: the signed headless loop (shell script)
 
-**Status:** POC written, awaiting the owner's run.
+**Status:** closed 2026-12-03. Owner accepted **partial**; premise demonstrated, D4 handed to vinculum.
 **Theme:** `workflow-harness` · **Source:** `../workflow-harness-014/inbox/` (Collective PRFAQ v0.7, ship criterion 1; build-order step 1)
 **Confidence-required:** validated. The evidence is the recorded run, not this document.
 **Boundary (owner decision 2026-12-03):** this is the garage's only Collective POC. Anything further goes to
@@ -39,3 +39,13 @@ with no human starting the run. An unsigned, altered, expired or replayed comman
 
 Host runner, devcontainer bring-up, Rust, queueing beyond one-at-a-time, standing orders, `rule`/`escalate`
 round trip, stall recovery, Jurati.
+
+## Outcome (owner decision, 2026-12-03)
+
+- Validator gate (`reports/gate-firewall.md`): D1–D3 PASS (n=1), D4 FAIL. Recommended grade: partial.
+- **Owner accepted partial and closed the POC.** The premise (a signed command runs headless and is recorded,
+  and bad commands are refused) is demonstrated. The negative and security tests (D4: offered-tool control,
+  hooks/plugins, key custody) are to be proven against the vinculum runner design, not reworked here.
+- No second rework iteration. Executables stay on branch `research/workflow-harness-015` as reference for
+  `HANDOFF-vinculum.md`.
+- No graph write yet: the capability this grades is created by the pending workflow-harness-014 decompose.
