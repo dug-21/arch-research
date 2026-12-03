@@ -1,0 +1,16 @@
+{
+  "id": "evt-20261203T184916-14039",
+  "type": "escalate",
+  "source": "runner:wfh015-poc",
+  "subject": "arch-research",
+  "time": "2026-12-03T18:49:16Z",
+  "correlation_id": "cmd-20261203T184237-expired",
+  "causation_id": "cmd-20261203T184237-expired",
+  "reason_code": "expired",
+  "observations": {
+    "decision": "refused",
+    "detail": "expires=2026-12-03T17:42:37Z",
+    "command_file": "cmd-20261203T184237-expired.json",
+    "agent_started": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cmd-20261203T183229-stranger",
+  "verb": "direct",
+  "issued_at": "2026-12-03T18:32:29Z",
+  "expires": "2026-12-03T20:32:29Z",
+  "objective": {
+    "kind": "refresh",
+    "subject": "arch-research",
+    "goal": "Report current garage status (factory-onboard), read-only."
+  },
+  "budget": {
+    "timeout_secs": 900
+  }
+}

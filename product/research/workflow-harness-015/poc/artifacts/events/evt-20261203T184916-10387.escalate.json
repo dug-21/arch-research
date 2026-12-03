@@ -1,0 +1,16 @@
+{
+  "id": "evt-20261203T184916-10387",
+  "type": "escalate",
+  "source": "runner:wfh015-poc",
+  "subject": "arch-research",
+  "time": "2026-12-03T18:49:16Z",
+  "correlation_id": "cmd-20261203T184237-altered",
+  "causation_id": "cmd-20261203T184237-altered",
+  "reason_code": "signature_invalid",
+  "observations": {
+    "decision": "refused",
+    "detail": "signature does not match command bytes",
+    "command_file": "cmd-20261203T184237-altered.json",
+    "agent_started": false
+  }
+}

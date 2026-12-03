@@ -1,0 +1,16 @@
+{
+  "id": "evt-20261203T183716-3737",
+  "type": "escalate",
+  "source": "runner:wfh015-poc",
+  "subject": "arch-research",
+  "time": "2026-12-03T18:37:16Z",
+  "correlation_id": "cmd-20261203T183229-expired",
+  "causation_id": "cmd-20261203T183229-expired",
+  "reason_code": "signature_missing",
+  "observations": {
+    "decision": "refused",
+    "detail": "no detached .sig file",
+    "command_file": "cmd-20261203T183229-expired.json",
+    "agent_started": false
+  }
+}

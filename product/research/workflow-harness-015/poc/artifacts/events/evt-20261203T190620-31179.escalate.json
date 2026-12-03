@@ -1,0 +1,16 @@
+{
+  "id": "evt-20261203T190620-31179",
+  "type": "escalate",
+  "source": "runner:wfh015-poc",
+  "subject": "arch-research",
+  "time": "2026-12-03T19:06:20Z",
+  "correlation_id": "cmd-20261203T184237-ok",
+  "causation_id": "cmd-20261203T184237-ok",
+  "reason_code": "replay",
+  "observations": {
+    "decision": "refused",
+    "detail": "id already accepted",
+    "command_file": "cmd-20261203T184237-replay.json",
+    "agent_started": false
+  }
+}

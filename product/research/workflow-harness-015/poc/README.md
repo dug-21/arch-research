@@ -23,19 +23,20 @@ container), or sign on your laptop with `ssh-keygen -Y sign -n collective-comman
 RUNNER_HOME=~/.wfh015-runner ./runner.sh          # polls every 60s; POLL_SECS=15 to go faster
 ```
 
-## 3. Make and drop commands (terminal B)
+## 3. Run the test (terminal B): one command, no copy-paste
 
 ```bash
-export RUNNER_HOME=~/.wfh015-runner
-SIGNING_KEY=~/.ssh/id_ed25519 ./make-commands.sh   # prints batch=<b>
-cd $RUNNER_HOME/staging
-mv cmd-<b>-ok.json* cmd-<b>-unsigned.json cmd-<b>-altered.json* cmd-<b>-expired.json* cmd-<b>-stranger.json* ../inbox/
-# wait for the ok run to finish (REPORT line in terminal A), then:
-mv cmd-<b>-replay.json* ../inbox/
+cd /workspaces/arch-research/product/research/workflow-harness-015/poc
+RUNNER_HOME=~/.wfh015-runner SIGNING_KEY=~/.ssh/id_ed25519 ./make-commands.sh --drop
 ```
 
-Expected: `ok` → `ACCEPTED` then `REPORT` (a `/factory-onboard` run takes several minutes). The others →
-`REFUSED` with `signature_missing`, `signature_invalid` (×2), `expired`, `replay`. No agent starts for a refusal.
+It signs a batch, drops signatures before commands into the running runner's inbox, waits for the `ok` run to
+finish, drops the replay, and prints the runner's decision for all six commands. Expected: `ok` → `ACCEPTED`
+then `REPORT`; the others → `REFUSED` with `signature_invalid` (altered, stranger), `expired`, `replay`, and
+`signature_missing` (unsigned, after the 30s grace period). No agent starts for a refusal. Only one runner can
+hold a `RUNNER_HOME` at a time (lock file).
+
+Tested end to end on 2026-12-03 with a throwaway key and a stand-in agent (all seven decisions as expected).
 
 ## 4. What to send back
 

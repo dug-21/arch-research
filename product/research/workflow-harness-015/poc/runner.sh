@@ -29,6 +29,7 @@ NAMESPACE="collective-command"
 SUBJECT="arch-research"
 ALLOWED_KINDS="refresh"
 MAX_TIMEOUT_SECS=1800
+SIG_GRACE_SECS="${SIG_GRACE_SECS:-30}"
 
 # Read-only profile for `refresh`. --permission-mode default is forced so a user-level
 # "auto" or bypass mode cannot approve tools outside this list; unlisted tools are denied.
@@ -92,6 +93,12 @@ handle() {
   cid="$(basename "$f" .json)"
 
   # 1. Signature: present, made by an allowed principal, over these exact bytes.
+  # A .json can land a moment before its .sig (two files, two moves). Give it a short grace
+  # period before refusing, so a valid command is not refused on arrival order. Uses ctime:
+  # mv keeps mtime, but a rename into the inbox updates ctime.
+  if [[ ! -f "$sig" ]] && (( $(date +%s) - $(stat -c %Z "$f") < SIG_GRACE_SECS )); then
+    log "DEFER $(basename "$f") (no .sig yet, within ${SIG_GRACE_SECS}s grace)"; return
+  fi
   [[ -f "$sig" ]] || { refuse "$f" "$cid" signature_missing "no detached .sig file"; return; }
   principal="$(ssh-keygen -Y find-principals -f "$RUNNER_HOME/allowed_signers" -n "$NAMESPACE" \
                -s "$sig" 2>/dev/null | head -1 || true)"
@@ -200,6 +207,9 @@ scan_once() {
 }
 
 [[ -s "$RUNNER_HOME/allowed_signers" ]] || { log "FATAL no $RUNNER_HOME/allowed_signers"; exit 2; }
+# One runner per RUNNER_HOME: two would race on the inbox and could both run one command.
+exec 9>"$RUNNER_HOME/runner.lock"
+flock -n 9 || { log "FATAL another runner holds $RUNNER_HOME/runner.lock"; exit 3; }
 command -v "$CLAUDE_BIN" >/dev/null || { log "FATAL $CLAUDE_BIN not found"; exit 2; }
 log "START runner home=$RUNNER_HOME repo=$REPO poll=${POLL_SECS}s"
 

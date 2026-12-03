@@ -2,7 +2,11 @@
 # Build the POC's test commands, signed with YOUR key. Writes to $RUNNER_HOME/staging/
 # (not the inbox): you drop them into the inbox yourself, after the runner is started.
 #
-#   SIGNING_KEY=~/.ssh/id_ed25519 ./make-commands.sh
+#   SIGNING_KEY=~/.ssh/id_ed25519 ./make-commands.sh          # build only
+#   SIGNING_KEY=~/.ssh/id_ed25519 ./make-commands.sh --drop   # build, then run the whole test:
+#     drops signatures first, then commands, into the inbox of the RUNNING runner; waits for
+#     the ok run to finish (REPORT/ESCALATE in runner.log); then drops the replay; prints the
+#     runner's decision for every command in the batch. No copy-paste needed.
 #
 # Produces, per batch:
 #   ok        valid signed refresh, expires in 2h          -> must run
@@ -40,3 +44,21 @@ cp "$st/cmd-$b-ok.json" "$st/cmd-$b-replay.json"; cp "$st/cmd-$b-ok.json.sig" "$
 grep -q 'timeout_secs": 901' "$st/cmd-$b-altered.json" || { echo "altered fixture did not alter" >&2; exit 1; }
 ls -1 "$st" | grep "$b"
 echo "batch=$b"
+[[ "${1:-}" == "--drop" ]] || exit 0
+
+in="$RUNNER_HOME/inbox"; lg="$RUNNER_HOME/runner.log"; wait_max="${DROP_WAIT_SECS:-1200}"
+[[ -d "$in" && -f "$lg" ]] || { echo "no running runner at $RUNNER_HOME (start runner.sh first)" >&2; exit 2; }
+for t in ok altered expired stranger; do mv "$st/cmd-$b-$t.json.sig" "$in/"; done   # signatures first
+for t in ok unsigned altered expired stranger; do mv "$st/cmd-$b-$t.json" "$in/"; done
+echo "dropped 5 commands; waiting for the ok run (up to ${wait_max}s)..."
+for ((i=0; i<wait_max; i+=5)); do
+  grep -qE "(REPORT|ESCALATE) cmd-$b-ok " "$lg" && break; sleep 5
+done
+grep -qE "(REPORT|ESCALATE) cmd-$b-ok " "$lg" || { echo "ok run did not finish in ${wait_max}s; replay not dropped" >&2; exit 1; }
+mv "$st/cmd-$b-replay.json.sig" "$in/"; mv "$st/cmd-$b-replay.json" "$in/"
+echo "dropped replay; waiting for all 6 final decisions (unsigned waits out the .sig grace period)..."
+for ((i=0; i<300; i+=5)); do
+  (( $(grep -cE "(REFUSED|REPORT|ESCALATE) cmd-$b-" "$lg") >= 6 )) && break; sleep 5
+done
+echo "--- runner decisions for batch $b ---"
+grep "cmd-$b-" "$lg"
