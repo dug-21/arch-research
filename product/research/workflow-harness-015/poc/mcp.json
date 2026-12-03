@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "unimatrix": {
+      "type": "stdio",
+      "command": "sh",
+      "args": ["-c", "exec \"$HOME/.unimatrix/bin/unimatrix\" mcp-stdio"]
+    }
+  }
+}
