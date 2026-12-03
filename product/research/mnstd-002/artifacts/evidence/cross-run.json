@@ -179,10 +179,10 @@
   },
   "N7.1": {
     "result": "PASS",
-    "total_bytes": 472404,
+    "total_bytes": 449360,
     "budget_bytes": 5242880,
     "within_budget": true,
     "banned_types": [],
-    "files": 53
+    "files": 54
   }
 }

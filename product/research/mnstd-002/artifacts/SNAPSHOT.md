@@ -1,18 +1,18 @@
 # Evidence snapshot listing (N7.1)
 
-Budget: 5242880 bytes (5 MB, researcher-proposed). Total: 472404 bytes. Within budget: True. Generated HTML/PDF/XML/DOCX/archives present: none.
+Budget: 5242880 bytes (5 MB, researcher-proposed). Total: 449360 bytes. Within budget: True. Generated HTML/PDF/XML/DOCX/archives present: none.
 
 | file | bytes |
 |---|---:|
 | `ENVELOPE.md` | 4615 |
-| `RESULT.md` | 18474 |
-| `SNAPSHOT.md` | 2629 |
+| `RESULT.md` | 22771 |
+| `SNAPSHOT.md` | 2460 |
 | `evidence/c2/lines.json` | 6437 |
 | `evidence/c2/locators.json` | 8317 |
 | `evidence/checks/c4.4-gitlog.tsv` | 159 |
 | `evidence/checks/summary.json` | 21204 |
 | `evidence/checks/warnings.json` | 12103 |
-| `evidence/command-trace.log` | 42251 |
+| `evidence/command-trace.log` | 33431 |
 | `evidence/cross-run.json` | 5609 |
 | `evidence/dispositions/validation-bad.json` | 1124 |
 | `evidence/dispositions/validation.json` | 36 |
@@ -43,7 +43,7 @@ Budget: 5242880 bytes (5 MB, researcher-proposed). Total: 472404 bytes. Within b
 | `evidence/review/clean-annotations.json` | 34 |
 | `evidence/review/input/draft.adoc` | 7330 |
 | `evidence/review/projection-plan.json` | 4736 |
-| `evidence/selftest-command-trace.log` | 117113 |
+| `evidence/selftest-command-trace.log` | 96491 |
 | `evidence/selftest.json` | 6213 |
 | `evidence/steps.json` | 205 |
 | `evidence/trace/containment.json` | 2842 |
@@ -57,3 +57,4 @@ Budget: 5242880 bytes (5 MB, researcher-proposed). Total: 472404 bytes. Within b
 | `invocations/demo-1.log` | 30702 |
 | `invocations/demo-2.json` | 2270 |
 | `invocations/demo-2.log` | 30702 |
+| `invocations/demo-3.json` | 2270 |
