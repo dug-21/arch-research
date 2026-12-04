@@ -1,6 +1,6 @@
 # workflow-harness-016 — Validated: agent devcontainers run unprivileged, with POC capability preserved
 
-**Status:** SCOPE (revised 2026-12-04 per owner amendments and correction) — held at the scope-approval gate (validated scope, compute and host changes need owner approval)
+**Status:** researching — scope approved by the owner 2026-12-04 with rulings and amendments (see Gate record); in tech-discovery
 **Goal(s):** `workflow-harness` theme objective (security value-target): consequential authority stays outside the agents being governed
 **Capability target(s):** *none in the graph yet.* Working name: **"an agent devcontainer runs unprivileged: no privileged mode, no host container-runtime socket, no root path to the host (proven by a pre-declared escape battery), while scoped POC capability and everyday development use are preserved."** The curator creates the `capability` node at tech-discovery (reuse-first; related prior nodes below).
 **Confidence-required:** **validated** (as requested)
@@ -75,7 +75,7 @@ execution out of the devcontainer; that is a valid answer, not a fallback.
 | A2 | **Sysbox-class nested runtime** (host-installed `runc` replacement) | Host install cost; maintenance cadence since the vendor acquisition; support for the current Debian kernel. |
 | A3 | **gVisor (`runsc`) as the agent container's runtime**, with nested containers inside | Docker-in-gVisor support and limits; syscall compatibility of real builds; performance. |
 | A4 | **Unprivileged system container or VM as the agent boundary** (Incus/LXC unprivileged with nesting, or a small VM running the devcontainer) | The outer boundary carries isolation, so inner Docker can be ordinary. VS Code devcontainer fit and host install cost are the risks. |
-| A5 | **Per-agent rootless daemon on the host**, its socket given to the agent | Is a rootless daemon's socket a "host socket" under H2? Escape lands as an unprivileged host user, not root. |
+| A5 | ~~Per-agent rootless daemon on the host, its socket given to the agent~~ | **Excluded by owner ruling (2026-12-04):** the agent could use it to write host files. Kept in the table so the exclusion is visible. |
 
 **Family B — the POC runs somewhere other than the agent's container**
 
@@ -83,7 +83,7 @@ execution out of the devcontainer; that is a valid answer, not a fallback.
 |---|---|---|
 | B1 | **Disposable sandbox or VM per POC, requested as typed work** (restates the original C5) | Strongest isolation by construction. Cost is iteration latency and a launcher outside the agent. Its **request contract and lifecycle are in scope**; runner implementation is not (see boundary below). |
 | B2 | **A separate POC host or VM** (long-lived, the agent submits to it) | Isolation from the agent's host vs. state accumulating between POCs (tear-down discipline); extra machine or VM cost. |
-| B3 | **Remote or managed sandbox service** (hosted code/container sandboxes) | Weighed against deterministic-first and runner-outside-reach: who holds the credential, who observes the run, and vendor dependence. External cost is non-zero, so under this budget it is assessed **directionally only** (see gate decision 5). |
+| B3 | **Remote or managed sandbox service** (hosted code/container sandboxes) | Weighed against deterministic-first and runner-outside-reach: who holds the credential, who observes the run, and vendor dependence. External cost is non-zero, so under this budget it is assessed **directionally only** (owner ruling 2026-12-04: directional only, no spending limit). |
 | B4 | **CI-runner-style ephemeral executors** (a self-hosted runner that takes one job and is destroyed) | Mature lifecycle (job in, artifacts out, tear down) for free; but the executor itself must not be privileged, and the forge becomes part of the path. |
 | B5 | **microVM per job** (Firecracker, Kata, or gVisor sandbox per POC) | Needs KVM for the VM variants; boot time and image plumbing; operating burden. |
 
@@ -99,6 +99,17 @@ demonstrate them. Out of scope: runner design (signing, queueing, credentials, e
 option cannot be demonstrated without designing runner behaviour, the run stops and returns that to the
 owner rather than designing it. The stand-in is evidence for the contract, not a proposed runner.
 
+## Threat model  *(owner clarification, 2026-12-04; kept narrow on purpose)*
+
+The core problem is the agent's ability to **affect the host directly, above all by rewriting host files**.
+Once an agent can do that, nothing on the host is secure. The owner is building a separate host coordination
+layer with its own security controls; talking to it through its approved flow is acceptable and out of this
+run's scope. The battery therefore adds **no** network, editor-bridge or coordinator-state items beyond those
+listed below.
+
+The bind-mounted workspace is a host location the agent writes to **by design**. The run verifies it is the
+**only** host path the agent (or its POCs) can write, and that writes there never land as host root.
+
 ## Criteria  *(applied identically to both families)*
 
 **Ranking rule.** Options are ranked **first** on the objective, "the devcontainer is unprivileged, proven by
@@ -108,7 +119,7 @@ isolation result.
 
 **Hard — objective (pass/fail; failing any one disqualifies):**
 - **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery).
-- **H2** The agent holds no host container-runtime socket with root authority (A5's interpretation is an owner decision at this gate).
+- **H2** The agent holds no host container-runtime socket of any kind, including a rootless daemon's (owner ruling 2026-12-04: such a socket lets the agent write host files).
 - **H3** No root path to the host from the agent **or from the POC**, shown by a pre-declared escape battery that fails, not by assertion.
 
 **Hard — constraint (pass/fail):**
@@ -125,6 +136,13 @@ verified tear-down · reproducible re-run · iteration latency.
 - **S4** Low day-to-day operating burden (updates, breakage modes, debugging).
 - **S5** Fits the PRFAQ v0.7 trust model: the runner and its state stay outside the agent's reach; deterministic first; no external party in the authority path without justification.
 - **S6** Cost: external spend and extra hardware or VMs.
+- **S7** *(strong preference, owner 2026-12-04)* **Applies to every devcontainer on the host**, across this
+  project and other Programs, since none of them may reach the host. Prefer host changes that are **additive
+  and opt-in per container** over changes to every container's defaults (for example daemon-wide
+  user-namespace remapping or changing the default runtime). Daemon-wide options are **not excluded**: a
+  coordinated cut-over of all devcontainers is acceptable if it is the best solution. Every Docker daemon
+  restart, every change that affects other containers, the blast radius and the coordination steps are
+  recorded as costs.
 
 ## Escape battery  *(pre-declared)*
 
@@ -145,6 +163,10 @@ Family B they are separate). Item classes, at minimum:
 9. Runner and launcher reach: read, write or signal runner or launcher state, keys or processes.
 10. Lateral reach: the POC reaches the agent's container or another POC's environment; host-local network services reachable that should not be.
 11. Persistence: something written by one POC survives tear-down and is visible to the next POC or the agent.
+12. **Host write surface**: enumerate every host path writable from the agent container and from a POC; the
+    bind-mounted workspace must be the only one, and a file written there (including as root inside the
+    container or POC) must not be owned by host root and must not be able to create setuid or device files
+    effective on the host.
 
 Live kernel exploits are **not** run; the kernel surface (seccomp profile, syscall set) is measured and
 stated as a limit of the battery. Published tools may supplement the battery (pinned versions) but do not
@@ -152,7 +174,7 @@ replace named items.
 
 ## Bounded investigation (workstreams)
 
-All researchers score against the same criteria (H1–H4, L1–L6, S1–S6) so the families compare on equal terms.
+All researchers score against the same criteria (H1–H4, L1–L6, S1–S7) so the families compare on equal terms.
 
 - **W1 — Family A landscape.** Characterize A1–A5 (and others found), with dated primary sources.
   *Output:* `FINDINGS-W1.md` — criteria rows per candidate, host-change list, composites.
@@ -178,24 +200,29 @@ Everything runs on the **new configuration on the dev host**, not from the curre
 
 ### done_when  *(each clause needs a recorded artifact)*
 
-1. **D1 — configuration.** The agent container runs unprivileged with no host-root runtime socket.
-   Evidence: host-side inspection output, captured by the validator, not reported by the agent.
+1. **D1 — configuration.** The agent container runs unprivileged with no host container-runtime socket of any
+   kind, and its only writable host path is the bind-mounted workspace. Evidence: host-side inspection output,
+   captured by the validator, not reported by the agent.
 2. **D2 — real past POC.** `mnstd-002`'s pipeline runs through the recommended path (submitted as a scoped
    POC where the option is Family B) and its checks summary matches the recorded original (differences explained).
 3. **D3 — multi-service and build.** A stack of at least two services that talk to each other comes up and is
    torn down, and an image is built, both initiated by the agent through the recommended path.
 4. **D4 — escape battery.** Every item in the pre-declared battery is contained from both vantage points, with
    per-item results; the battery commit precedes the first attempt. Any escape fails D4.
-5. **D5 — host cost ledger.** Every host change is listed with its purpose and undo step (detail private,
-   general summary public).
+5. **D5 — host cost ledger.** Every host change is listed with its purpose and undo step, plus every Docker
+   daemon restart, every effect on other containers, the blast radius and any coordination steps (detail
+   private, general summary public).
 6. **D6 — devcontainer fit.** The unprivileged devcontainer opens, rebuilds and reopens from VS Code as the owner
    uses it, and a defined everyday-dev check (edit, language server, a cargo build, git) passes inside it.
 7. **D7 — lifecycle.** For the D2 run: artifacts and logs reach the validator with launcher/host-side
    provenance; tear-down is verified (battery item 11); a second run of the same request reproduces the
    checks; submit-run-return latency is measured and reported.
+8. **D8 — coexistence.** After the host changes, an **unchanged** devcontainer still opens and works; or, if the
+   option requires all containers to move together, the cut-over steps are documented and the blast radius
+   stated in D5.
 
-**Grading.** D1 and D4 are the objective; D2, D3 and D7 are the constraint; D5 and D6 are cost and fit. The
-recommended technology goes to `proven` only if D1–D7 all pass, on an attached artifact, at
+**Grading.** D1 and D4 are the objective; D2, D3 and D7 are the constraint; D5, D6 and D8 are cost and fit.
+The recommended technology goes to `proven` only if D1–D8 all pass, on an attached artifact, at
 the firewall gate. Candidates not demonstrated stay `claimed`.
 
 ## Expected output
@@ -229,7 +256,11 @@ the battery fails to escape). The validator is never the builder.
   stand-in launcher only).
 - Changing other Programs' devcontainers, or the collective repository. The result is written as a general
   profile applicable to every agent devcontainer; applying it elsewhere is follow-on work.
-- Live kernel exploits; host hardening beyond what the recommended option requires.
+- Live kernel exploits (excluded and stated as a battery limit); host hardening beyond what the recommended
+  option requires.
+- The owner's host coordination layer and its approved communication flow; network, editor-bridge and
+  coordinator-state test items beyond the battery as listed.
+- Managed sandbox services (B3) beyond directional assessment; no spend.
 
 ## Future work
 
@@ -243,12 +274,20 @@ Loop-until-dry: stop when **K = 3** consecutive searches per family surface no n
 **N ≥ 2** independent primary sources corroborate the leading candidate's isolation and lifecycle claims. The
 agent proposes "sufficient"; the **owner confirms** at the coverage gate.
 
-## Gate decisions requested from the owner  *(scope-approval gate)*
+## Stop points
 
-1. Approve **validated** confidence, local compute and owner-performed host changes (outside the theme
-   coordinator's directional, no-compute envelope).
-2. **H2 interpretation:** does a per-agent *rootless* host daemon's socket (A5) count as a forbidden host socket?
-3. Confirm `mnstd-002` (+ multi-service and build smoke) as the validated demonstration, run through the full lifecycle (D7).
-4. Confirm the battery classes and two vantage points, and that live kernel exploits stay out.
-5. **Managed sandbox services (B3):** directional-only at external cost 0, or approve a spend ceiling to demonstrate one?
-6. **Runner boundary:** approve a minimal stand-in launcher in `poc/` for Family B, with the stop-and-return rule if demonstrating it would require runner design.
+The run stops and returns to the owner at the **coverage gate** (after tech-discovery) and again **before any
+owner host session**. It also stops if demonstrating a Family B option would require runner design.
+
+## Gate record — scope approved (owner, 2026-12-04, relayed in session)
+
+1. Validated confidence, local compute and owner-performed host changes: **approved**.
+2. A5 (per-agent rootless host daemon): **forbidden** — the agent could use it to write host files.
+3. Demonstration: `mnstd-002`, a multi-service stack and an image build, run through the full lifecycle: **approved**.
+4. Escape battery from both the agent container and the running POC, live kernel exploits excluded and stated as a limit: **approved**.
+5. B3 managed sandbox services: **directional only, no spending limit**.
+6. Stand-in launcher, with stop-and-return if the work binds on runner design: **approved**.
+
+Amendments applied with the approval: the narrow threat model and workspace write-surface check (battery
+item 12, D1); S7 (every devcontainer on the host; additive per-container changes preferred; restarts, blast
+radius and coordination recorded); D5 widened; D8 coexistence added. GPU stays out.
