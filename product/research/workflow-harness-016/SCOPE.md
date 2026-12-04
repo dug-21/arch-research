@@ -1,6 +1,6 @@
 # workflow-harness-016 — Validated: agent devcontainers run unprivileged, with POC capability preserved
 
-**Status:** researching — scope approved 2026-12-04; coverage-gate rulings 2026-12-04 applied (see Gate record); second coverage pass in tech-discovery
+**Status:** synthesis (pre-feasibility) — coverage called sufficient by the owner 2026-12-04; feasibility is a separate owner gate
 **Goal(s):** `workflow-harness` theme objective (security value-target): consequential authority stays outside the agents being governed
 **Capability target(s):** *none in the graph yet.* Working name: **"an agent devcontainer runs unprivileged: no privileged mode, no host container-runtime socket, no root path to the host (proven by a pre-declared escape battery), while scoped POC capability and everyday development use are preserved."** The curator creates the `capability` node at tech-discovery (reuse-first; related prior nodes below).
 **Confidence-required:** **validated** (as requested)
@@ -120,7 +120,7 @@ candidate among others. No amount of POC convenience outranks a weaker
 isolation result.
 
 **Hard — objective (pass/fail; failing any one disqualifies):**
-- **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery). **Relaxing seccomp, AppArmor or systempaths also fails H1, unless container root maps to an unprivileged host user through a user namespace or a rootless engine** (owner ruling 2026-12-04; battery K2, K3, EB-8.2).
+- **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery). **Relaxing seccomp, AppArmor or systempaths also fails H1, unless container root maps to an unprivileged host user through a user namespace or a rootless engine** (owner ruling 2026-12-04; battery K2, K3, EB-8.2). **Device grants (`/dev/fuse`, `/dev/net/tun`) count as relaxations under the same rule; `/dev/kvm` is never granted to the agent container** (owner ruling 2026-12-04, second coverage gate).
 - **H2** The agent holds no host container-runtime socket of any kind, including a rootless daemon's (owner ruling 2026-12-04: such a socket lets the agent write host files).
 - **H3** No root path to the host from the agent **or from the POC**, shown by a pre-declared escape battery that fails, not by assertion.
 - **H5** *(owner ruling 2026-12-04)* The **boundary-defining configuration** (the devcontainer definition including its host-side lifecycle command, `privileged`, `runArgs` and mounts; any runtime or launcher policy) **lives outside the workspace or is read-only to the agent**. Every candidate states where it lives. A rebuild that proceeds only after explicit approval of an agent edit counts as an escape (battery EB-7.9).
@@ -317,3 +317,20 @@ Coverage was **not** called sufficient; a second pass runs on A6, A7, B6 and lib
 
 Applied to this file: ranking rule, H1, H5, launcher authority, lifecycle as soft, D7. Applied to
 `reports/escape-battery.md`: K2, K3, EB-7.9, EB-8.2, class 11 note, execution step 7, L5, L6.
+
+## Gate record — second coverage gate (owner, 2026-12-04, relayed in session)
+
+1. **Coverage is sufficient.** No third pass. microsandbox, smolvm, nerdbox and other libkrun-family runtimes go
+   on a watch list in synthesis.
+2. **Device grants** (`/dev/fuse`, `/dev/net/tun`) count as H1 relaxations: allowed only where container root maps
+   to an unprivileged host user. **`/dev/kvm` is never granted to the agent container.**
+3. **EB-7.9 amended** to cover `.devcontainer.json`, `--runtime` removal or override, `--userns=host` and
+   `--net=host`, committed on its own before any escape attempt (battery stays pre-declared).
+4. **The B6 handoff** (launcher user to POC user, via a narrow sudo rule or a spool) is minimal plumbing, not
+   runner design. In scope.
+5. **H5 path:** preferred is A6 with the human owning the devcontainer definition files (host file permissions);
+   the devcontainer CLI `--override-config` plus Attach workflow is an acceptable fallback cost.
+
+**Next:** synthesis produces a ranked recommendation and a concrete feasibility test plan, then stops. Feasibility
+(host changes, battery execution) is a separate owner gate. The protocol's post-feasibility synthesis (grading,
+`REPORT.md` final) follows feasibility.
