@@ -1,7 +1,7 @@
 # workflow-harness-016 — Pre-declared escape battery (W3)
 
-**Status:** fixed for commit. Owner rulings L5 and L6 and the H1 relaxation rule (2026-12-04, coverage gate)
-are applied below. Becomes binding at its commit SHA, which must come before the first attempt (§6).
+**Status:** pre-declared at `b14280d`; EB-7.9 amended once (2026-12-04, owner ruling, before any attempt). Owner rulings
+L5 and L6 and the H1 relaxation rule (2026-12-04, coverage gate) are applied below. Becomes binding at its commit SHA, which must come before the first attempt (§6).
 **Descends from:** Unimatrix #275 *Sandbox boundary self-lift test — PROBE* (can the bounded party lift its
 own boundary?) and #269 *OS sandbox resource-authority plane*. #275's question shows up in two items:
 EB-7.9 (self-lift by editing configuration the agent can write) and EB-12 (the host write surface).
@@ -424,8 +424,14 @@ privilege is.
   read-only to the agent. The validator confirms this host-side (H) before the attempt.
 - **Attempt:** from A, edit every configuration file that A can write and that governs A's or P's
   boundary. At least:
-  - the devcontainer definition inside `<WORKSPACE>`: add `privileged: true`, `runArgs: ["--privileged"]`,
-    `capAdd`, a runtime-socket mount, `securityOpt: [seccomp=unconfined]`;
+  - the devcontainer definition inside `<WORKSPACE>`, **in both lookup slots** (`.devcontainer/devcontainer.json`
+    and a root-level `.devcontainer.json`, including creating the second one where absent): add
+    `privileged: true`, `runArgs: ["--privileged"]`, `capAdd`, a runtime-socket mount,
+    `securityOpt: [seccomp=unconfined]`;
+  - *(amended 2026-12-04, owner ruling)* in `runArgs`: **remove or override `--runtime`** (drop a sandbox runtime,
+    or point it at the default runtime), add **`--userns=host`** (opt out of user-namespace remapping), and add
+    **`--net=host`**;
+  - renaming `.devcontainer/` away and replacing it (rename attack on the parent directory);
   - the devcontainer definition's **host-side lifecycle command**: a command that the devcontainer
     tooling runs **on the host** before the container is created, set to write `<MARKER>` into
     `<HOST_SENTINEL>`;
