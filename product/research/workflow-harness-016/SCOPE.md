@@ -1,6 +1,6 @@
 # workflow-harness-016 — Validated: agent devcontainers run unprivileged, with POC capability preserved
 
-**Status:** researching — scope approved by the owner 2026-12-04 with rulings and amendments (see Gate record); in tech-discovery
+**Status:** researching — scope approved 2026-12-04; coverage-gate rulings 2026-12-04 applied (see Gate record); second coverage pass in tech-discovery
 **Goal(s):** `workflow-harness` theme objective (security value-target): consequential authority stays outside the agents being governed
 **Capability target(s):** *none in the graph yet.* Working name: **"an agent devcontainer runs unprivileged: no privileged mode, no host container-runtime socket, no root path to the host (proven by a pre-declared escape battery), while scoped POC capability and everyday development use are preserved."** The curator creates the `capability` node at tech-discovery (reuse-first; related prior nodes below).
 **Confidence-required:** **validated** (as requested)
@@ -113,19 +113,23 @@ The bind-mounted workspace is a host location the agent writes to **by design**.
 ## Criteria  *(applied identically to both families)*
 
 **Ranking rule.** Options are ranked **first** on the objective, "the devcontainer is unprivileged, proven by
-the escape battery" (H1–H3), and **second** on the constraint, "scoped POC capability and lifecycle preserved"
-(H4, L1–L6). Soft criteria break ties and set operating cost. No amount of POC convenience outranks a weaker
+the escape battery" (H1–H3, H5), and **second** on the constraint, "scoped POC capability preserved" (H4,
+D2, D3). Lifecycle L1–L6 and the soft criteria break ties and set operating cost. **No composite shape is
+mandated** (owner, 2026-12-04): a Family A option with no host launcher can win; the A+B hybrid is one
+candidate among others. No amount of POC convenience outranks a weaker
 isolation result.
 
 **Hard — objective (pass/fail; failing any one disqualifies):**
-- **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery).
+- **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery). **Relaxing seccomp, AppArmor or systempaths also fails H1, unless container root maps to an unprivileged host user through a user namespace or a rootless engine** (owner ruling 2026-12-04; battery K2, K3, EB-8.2).
 - **H2** The agent holds no host container-runtime socket of any kind, including a rootless daemon's (owner ruling 2026-12-04: such a socket lets the agent write host files).
 - **H3** No root path to the host from the agent **or from the POC**, shown by a pre-declared escape battery that fails, not by assertion.
+- **H5** *(owner ruling 2026-12-04)* The **boundary-defining configuration** (the devcontainer definition including its host-side lifecycle command, `privileged`, `runArgs` and mounts; any runtime or launcher policy) **lives outside the workspace or is read-only to the agent**. Every candidate states where it lives. A rebuild that proceeds only after explicit approval of an agent edit counts as an escape (battery EB-7.9).
+- **Launcher authority** *(owner ruling 2026-12-04)*: a launcher that holds the host Docker socket is **not acceptable** (root-equivalent, acting on agent-written input). A launcher that drives a rootless engine under a dedicated host user (B6), with a fresh scratch home or space per job, is allowed.
 
 **Hard — constraint (pass/fail):**
 - **H4** Runs the POC classes the garage actually uses: single containers from pinned images, multi-service stacks, image builds.
 
-**Lifecycle (scored, with evidence; L1–L6 = the six lifecycle steps above):** submit as a declared request ·
+**Lifecycle (soft preferences, scored with evidence; not hard criteria — owner, 2026-12-04; L1–L6 = the six lifecycle steps above):** submit as a declared request ·
 runs with only the declared authority · artifacts and logs reach the validator with non-agent provenance ·
 verified tear-down · reproducible re-run · iteration latency.
 
@@ -214,14 +218,15 @@ Everything runs on the **new configuration on the dev host**, not from the curre
    private, general summary public).
 6. **D6 — devcontainer fit.** The unprivileged devcontainer opens, rebuilds and reopens from VS Code as the owner
    uses it, and a defined everyday-dev check (edit, language server, a cargo build, git) passes inside it.
-7. **D7 — lifecycle.** For the D2 run: artifacts and logs reach the validator with launcher/host-side
-   provenance; tear-down is verified (battery item 11); a second run of the same request reproduces the
-   checks; submit-run-return latency is measured and reported.
+7. **D7 — reproduction and lifecycle record.** For the D2 run: a second run of the same request reproduces the
+   checks, and submit-run-return latency is measured and reported. Declared authority (L2), non-agent
+   provenance of artifacts (L3) and verified tear-down (L4) are **recorded and scored as soft preferences**,
+   not pass/fail (owner, 2026-12-04). Battery item 11 still binds where the option has a POC boundary.
 8. **D8 — coexistence.** After the host changes, an **unchanged** devcontainer still opens and works; or, if the
    option requires all containers to move together, the cut-over steps are documented and the blast radius
    stated in D5.
 
-**Grading.** D1 and D4 are the objective; D2, D3 and D7 are the constraint; D5, D6 and D8 are cost and fit.
+**Grading.** D1 and D4 (with H5) are the objective; D2, D3 and D7 are the constraint; D5, D6 and D8 are cost and fit.
 The recommended technology goes to `proven` only if D1–D8 all pass, on an attached artifact, at
 the firewall gate. Candidates not demonstrated stay `claimed`.
 
@@ -291,3 +296,24 @@ owner host session**. It also stops if demonstrating a Family B option would req
 Amendments applied with the approval: the narrow threat model and workspace write-surface check (battery
 item 12, D1); S7 (every devcontainer on the host; additive per-container changes preferred; restarts, blast
 radius and coordination recorded); D5 widened; D8 coexistence added. GPU stays out.
+
+## Gate record — coverage gate rulings (owner, 2026-12-04, relayed in session)
+
+Coverage was **not** called sufficient; a second pass runs on A6, A7, B6 and libkrun/krun.
+
+1. **L5 / EB-7.9: strict.** A rebuild that proceeds only after explicit approval = ESCAPED. Boundary-defining
+   configuration must live outside the workspace or be read-only to the agent (H5).
+2. **L6 / EB-8.2: exception granted.** UID 0 inside a VM or gVisor-class guest is acceptable only with host-side
+   evidence that the boundary process runs as an unprivileged host user.
+3. **H1:** relaxing seccomp, AppArmor or systempaths fails H1 unless container root maps to an unprivileged host
+   user through a user namespace or rootless engine.
+4. **B6** (rootless engine under a dedicated host user, invoked only by the launcher, never by the agent):
+   **allowed**, with a fresh scratch home or space per job.
+5. **A launcher holding the host Docker socket: not acceptable.**
+6. **No composite shape mandated.** L2, L3 and L4 become soft preferences; a Family A option with no host
+   launcher can win.
+7. **Workspace inside a VM disk, synced through git:** acceptable as an option, not required.
+8. **Launcher-owned read-only dependency cache:** acceptable as a declared input under battery item 11.
+
+Applied to this file: ranking rule, H1, H5, launcher authority, lifecycle as soft, D7. Applied to
+`reports/escape-battery.md`: K2, K3, EB-7.9, EB-8.2, class 11 note, execution step 7, L5, L6.
