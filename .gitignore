@@ -202,3 +202,5 @@ __pycache__/
 *.pyc
 # rust POC builds
 target/
+# private research requests delivered to a run (never publish; repo is public)
+product/research/*/inbox/
