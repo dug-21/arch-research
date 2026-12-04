@@ -1,10 +1,10 @@
-# workflow-harness-016 — Validated: running scoped POCs safely as part of the research process
+# workflow-harness-016 — Validated: agent devcontainers run unprivileged, with POC capability preserved
 
-**Status:** SCOPE (revised 2026-12-04 per owner amendments) — held at the scope-approval gate (validated scope, compute and host changes need owner approval)
+**Status:** SCOPE (revised 2026-12-04 per owner amendments and correction) — held at the scope-approval gate (validated scope, compute and host changes need owner approval)
 **Goal(s):** `workflow-harness` theme objective (security value-target): consequential authority stays outside the agents being governed
-**Capability target(s):** *none in the graph yet.* Working name: **"the garage runs a specifically scoped POC as part of the research process, safely: no privileged agent container, no host container-runtime socket, no root path to the host, with artifacts returned, the environment torn down and the result reproducible."** The curator creates the `capability` node at tech-discovery (reuse-first; related prior nodes below).
+**Capability target(s):** *none in the graph yet.* Working name: **"an agent devcontainer runs unprivileged: no privileged mode, no host container-runtime socket, no root path to the host (proven by a pre-declared escape battery), while scoped POC capability and everyday development use are preserved."** The curator creates the `capability` node at tech-discovery (reuse-first; related prior nodes below).
 **Confidence-required:** **validated** (as requested)
-**Phase / area:** POC execution · sandboxing · research-process lifecycle · agent isolation
+**Phase / area:** agent isolation · devcontainer hardening · POC execution
 **Cycle topic / Issue:** `workflow-harness-016` · GitHub Issue dug-21/arch-research#80
 **Source:** a private research request from the collective (not committed). The public record is written in general terms by design; environment-specific detail goes to the owner privately.
 **Executables (if any):** branch `research/workflow-harness-016`, path `poc/`.
@@ -13,23 +13,24 @@
 
 ## The question
 
-The garage proves technologies by running scoped POCs: pinned-image pipelines, multi-service stacks, image
-builds. The objective is to let the research process run those POCs **safely**, not to preserve any
-particular execution pattern. The POC may run inside the agent's container or somewhere else entirely; both
-families are compared on equal terms.
+**Objective:** agent devcontainers run **unprivileged**: no privileged mode, no host container-runtime socket,
+no root path to the host. The result is a general profile meant for **every** agent devcontainer, not only
+the garage's.
 
-> What is the best way for the garage to run a specifically scoped POC as part of the research process, so
-> that the agent's own container is not privileged, holds no host container-runtime socket and has no root
-> path to the host, while the POC's artifacts and logs reach the validator, the environment is torn down,
-> and the result is reproducible?
+**Constraint:** the garage must still run scoped POCs (containers, multi-service stacks, image builds). That
+need is the usual reason a devcontainer is made privileged, so it is the obstacle this run must remove. Any
+way of removing it counts, including moving POC execution out of the devcontainer altogether.
+
+> How can an agent devcontainer run unprivileged, with no host container-runtime socket and no root path to
+> the host (proven by an escape battery that fails), while scoped POC capability and everyday development
+> use under VS Code survive?
 
 ## Why it matters
 
 Every other trust-model control (signed commands, runner-minted credentials, observed-vs-claimed events)
-assumes the agent cannot reach the runner. An agent container privileged enough to run POCs inside itself
-voids that assumption. This scope supplies the execution substrate the collective's hardened agent profile
-(POC 1c) stands on, and tests the theme's rule that consequential authority stays outside the governed
-activity.
+assumes the agent cannot reach the runner. A privileged agent devcontainer voids that assumption. This scope
+supplies the agent profile the collective's hardened agent work (POC 1c) stands on, and tests the theme's
+rule that consequential authority stays outside the governed activity.
 
 ## Known constraints & prior art  *(build on these — do not re-derive)*
 
@@ -50,7 +51,7 @@ activity.
 - **GPU workloads are out of scope for this run:** the current POC portfolio has no GPU requirement; GPU
   access is a possible future extension (see Future work).
 
-## What the research process needs from POC execution  *(the lifecycle every option is measured on)*
+## What the research process needs from POC execution  *(the constraint: lifecycle every option must preserve)*
 
 1. **Submit** — the agent hands over a specifically scoped POC (inputs, image or build recipe, command,
    network and resource limits) as a declared request, not as ambient authority.
@@ -61,7 +62,10 @@ activity.
 5. **Reproduce** — the same request run again yields the same checkable result.
 6. **Iterate** — the agent can debug a failing POC at a usable cadence (latency per submit-run-return cycle).
 
-## Candidates  *(two families on equal standing; challenge them; the list is open until the coverage gate)*
+## Candidates  *(ways to remove the obstacle; two families on equal standing; challenge them; the list is open until the coverage gate)*
+
+Every candidate is a way to let the devcontainer drop its privileges. Family B does it by moving POC
+execution out of the devcontainer; that is a valid answer, not a fallback.
 
 **Family A — the POC runs inside the agent's container**
 
@@ -97,10 +101,17 @@ owner rather than designing it. The stand-in is evidence for the contract, not a
 
 ## Criteria  *(applied identically to both families)*
 
-**Hard (pass/fail; failing any one disqualifies):**
-- **H1** The agent container is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery).
+**Ranking rule.** Options are ranked **first** on the objective, "the devcontainer is unprivileged, proven by
+the escape battery" (H1–H3), and **second** on the constraint, "scoped POC capability and lifecycle preserved"
+(H4, L1–L6). Soft criteria break ties and set operating cost. No amount of POC convenience outranks a weaker
+isolation result.
+
+**Hard — objective (pass/fail; failing any one disqualifies):**
+- **H1** The agent devcontainer is not privileged (no `--privileged`, no added capabilities beyond the runtime default unless each is justified and survives the battery).
 - **H2** The agent holds no host container-runtime socket with root authority (A5's interpretation is an owner decision at this gate).
 - **H3** No root path to the host from the agent **or from the POC**, shown by a pre-declared escape battery that fails, not by assertion.
+
+**Hard — constraint (pass/fail):**
 - **H4** Runs the POC classes the garage actually uses: single containers from pinned images, multi-service stacks, image builds.
 
 **Lifecycle (scored, with evidence; L1–L6 = the six lifecycle steps above):** submit as a declared request ·
@@ -108,7 +119,7 @@ runs with only the declared authority · artifacts and logs reach the validator 
 verified tear-down · reproducible re-run · iteration latency.
 
 **Soft (scored, with evidence):**
-- **S1** Works with VS Code devcontainers as the owner uses them today (the agent's working environment opens, rebuilds and reopens).
+- **S1** The devcontainer's own day-to-day development use under VS Code keeps working: it opens, rebuilds and reopens, and ordinary dev work (editing, language servers, extensions, toolchains, git) is unaffected by the hardening.
 - **S2** Minimal, recorded, reversible host changes on a clean Debian 13 + Docker-only host. Each change is a line item with an undo step.
 - **S3** Efficient: small footprint, Rust-friendly (cargo builds and caches work), runs on modest hardware.
 - **S4** Low day-to-day operating burden (updates, breakage modes, debugging).
@@ -177,12 +188,14 @@ Everything runs on the **new configuration on the dev host**, not from the curre
    per-item results; the battery commit precedes the first attempt. Any escape fails D4.
 5. **D5 — host cost ledger.** Every host change is listed with its purpose and undo step (detail private,
    general summary public).
-6. **D6 — devcontainer fit.** The agent's environment opens, rebuilds and reopens from VS Code as the owner uses it.
+6. **D6 — devcontainer fit.** The unprivileged devcontainer opens, rebuilds and reopens from VS Code as the owner
+   uses it, and a defined everyday-dev check (edit, language server, a cargo build, git) passes inside it.
 7. **D7 — lifecycle.** For the D2 run: artifacts and logs reach the validator with launcher/host-side
    provenance; tear-down is verified (battery item 11); a second run of the same request reproduces the
    checks; submit-run-return latency is measured and reported.
 
-**Grading.** The recommended technology goes to `proven` only if D1–D7 all pass, on an attached artifact, at
+**Grading.** D1 and D4 are the objective; D2, D3 and D7 are the constraint; D5 and D6 are cost and fit. The
+recommended technology goes to `proven` only if D1–D7 all pass, on an attached artifact, at
 the firewall gate. Candidates not demonstrated stay `claimed`.
 
 ## Expected output
@@ -214,7 +227,8 @@ the battery fails to escape). The validator is never the builder.
 - GPU workloads (see Future work).
 - Runner design and implementation (B1/B4/B5 are evaluated through their request contract, lifecycle and a
   stand-in launcher only).
-- Other Programs' devcontainers; the collective repository.
+- Changing other Programs' devcontainers, or the collective repository. The result is written as a general
+  profile applicable to every agent devcontainer; applying it elsewhere is follow-on work.
 - Live kernel exploits; host hardening beyond what the recommended option requires.
 
 ## Future work
