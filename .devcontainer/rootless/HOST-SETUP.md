@@ -75,7 +75,7 @@ From the admin account, confirm the system engine was not restarted:
 ## 3. Workspace permissions (as `<dev-user>`, before first open)
 
 The agent runs as container UID 1000 = host UID `<subuid-start> + 999` (1000999 with the block above).
-Give that UID write access to the workspace **except** the devcontainer definition:
+Give that UID write access to the workspace (the definition lock below is optional):
 
 ```bash
 git clone -b research/workflow-harness-016 <repo-url> <ws>
@@ -95,7 +95,7 @@ setfacl -R -x u:$AGENT -x d:u:$AGENT <ws>/.devcontainer     # lock: definition a
 chmod -R go-w <ws>/.devcontainer
 # unlock: setfacl -R -m u:$AGENT:rwX -m d:u:$AGENT:rwX <ws>/.devcontainer
 
-# check: no agent entry on the definition
+# check (when locked): no agent entry on the definition
 getfacl -p <ws>/.devcontainer/rootless/devcontainer.json | grep -q ":$AGENT:" && echo "FIX: agent can write" || echo "ok"
 ```
 
