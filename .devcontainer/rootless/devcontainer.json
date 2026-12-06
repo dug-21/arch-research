@@ -1,0 +1,48 @@
+// Rootless variant of this project's devcontainer (workflow-harness-016, issue #80).
+// Runs on a rootless Docker engine owned by an ordinary non-admin host user. See HOST-SETUP.md.
+// The default config (../devcontainer.json) is kept unchanged as the fallback.
+//
+// Boundary rules (do not relax without an owner ruling):
+// - No privileged mode, no capAdd, no engine-socket mount, no initializeCommand.
+// - No --net=host, --userns=host or --runtime.
+// - The agent runs as non-root "vscode" with no sudo. Container root = the host user, so the
+//   agent must never become container root.
+// - This folder must be owned by the host user and NOT writable by the agent (HOST-SETUP.md §3).
+{
+  "name": "arch-research (rootless)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "latest", "installTools": true },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/rust:1": { "version": "latest", "profile": "default" }
+  },
+  "containerUser": "vscode",
+  "remoteUser": "vscode",
+  // Keep vscode at container UID 1000 (host UID = subordinate base + 999). Workspace access is
+  // granted by ACL on the host instead (HOST-SETUP.md §3).
+  "updateRemoteUserUID": false,
+  "init": true,
+  "runArgs": [
+    // Podman's default seccomp profile: allows the user-namespace and mount syscalls nested
+    // rootless Podman needs, without turning seccomp off. Pinned copy; provenance in HOST-SETUP.md.
+    "--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/rootless/seccomp.json",
+    // Networking for nested POC containers (slirp4netns). Allowed because container root maps
+    // to an unprivileged host user (owner ruling on device grants).
+    "--device", "/dev/net/tun"
+    // Add ONLY if nested `podman run` fails mounting /proc:
+    // , "--security-opt", "systempaths=unconfined"
+  ],
+  "postCreateCommand": "bash .devcontainer/rootless/postCreate.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "rust-lang.rust-analyzer"
+      ]
+    }
+  }
+}
