@@ -83,9 +83,17 @@ START=$(awk -F: -v u="$USER" '$1==u{print $2}' /etc/subuid)
 AGENT=$((START + 999))
 
 setfacl -R -m u:$AGENT:rwX -m d:u:$AGENT:rwX -m d:u:$(id -u):rwX <ws>
-setfacl -R -x u:$AGENT -x d:u:$AGENT <ws>/.devcontainer     # definition: agent read-only
-chmod -R go-w <ws>/.devcontainer
 chmod +t <ws>                                                # agent cannot rename/delete your files at the root
+```
+
+**Optional hardening: lock the definition (deferred during active development).** Makes `.devcontainer/`
+agent-read-only, so the agent cannot change its own boundary. Cost: anything that touches `.devcontainer/`
+(pull, switch, merge) must then run from a host terminal, not inside the container.
+
+```bash
+setfacl -R -x u:$AGENT -x d:u:$AGENT <ws>/.devcontainer     # lock: definition agent read-only
+chmod -R go-w <ws>/.devcontainer
+# unlock: setfacl -R -m u:$AGENT:rwX -m d:u:$AGENT:rwX <ws>/.devcontainer
 
 # check: no agent entry on the definition
 getfacl -p <ws>/.devcontainer/rootless/devcontainer.json | grep -q ":$AGENT:" && echo "FIX: agent can write" || echo "ok"
@@ -106,7 +114,10 @@ supply its connection config).
 
 - **The agent never becomes container root.** No sudo in the image; never `docker exec -u root` on the
   agent's behalf. Container root *is* `<dev-user>` on the host.
-- **The definition stays agent-read-only** (§3). Rebuild only from a definition you have looked at.
+- **The definition: locked, or reviewed.** With the §3 lock, the agent cannot edit `.devcontainer/`. Without
+  it (accepted risk while developing), an agent edit takes effect at the next rebuild: `initializeCommand`
+  runs on the host as `<dev-user>`, and run options can loosen. The reach is `<dev-user>`'s account and
+  engine, not root. Before every rebuild: `git diff HEAD -- .devcontainer/` and `git log -3 -- .devcontainer/`.
 - **Pick the rootless config deliberately.** The agent can still create a `.devcontainer.json` at the
   repo root (the root must stay writable for git). It would appear as an extra choice in the picker; ignore
   it and delete it. (Known gap; covered by escape-battery item EB-7.9.)
