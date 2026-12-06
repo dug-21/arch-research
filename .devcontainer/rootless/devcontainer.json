@@ -29,9 +29,11 @@
     // Podman's default seccomp profile: allows the user-namespace and mount syscalls nested
     // rootless Podman needs, without turning seccomp off. Pinned copy; provenance in HOST-SETUP.md.
     "--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/rootless/seccomp.json",
-    // Networking for nested POC containers (slirp4netns). Allowed because container root maps
-    // to an unprivileged host user (owner ruling on device grants).
-    "--device", "/dev/net/tun"
+    // Devices for nested POC containers: tun for slirp4netns networking, fuse for
+    // fuse-overlayfs storage (native overlay cannot stack on the container's overlay root).
+    // Allowed because container root maps to an unprivileged host user (owner ruling on devices).
+    "--device", "/dev/net/tun",
+    "--device", "/dev/fuse"
     // Add ONLY if nested `podman run` fails mounting /proc:
     // , "--security-opt", "systempaths=unconfined"
   ],

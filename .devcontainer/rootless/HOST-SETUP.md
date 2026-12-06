@@ -120,7 +120,8 @@ supply its connection config).
 - `podman run` fails mounting `/proc`: enable the commented `systempaths=unconfined` line in
   `devcontainer.json` (an H1 relaxation, allowed because container root is unprivileged on the host).
 - Nested networking fails: confirm `/dev/net/tun` is present; otherwise use `podman run --network host`.
-- `newuidmap` errors: check `/etc/subuid` in the container has `vscode:100000:65536`.
+- `newuidmap ... write to uid_map failed: Operation not permitted`: the binaries must carry file capabilities, not setuid (Dockerfile does this). Also check `/etc/subuid` has `vscode:100000:65536`.
+- `fuse: device not found`: the container needs `--device /dev/fuse` (in `runArgs`).
 
 ## 7. Undo
 

@@ -7,7 +7,7 @@ ARG YQ_VERSION=v4.44.3
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential jq \
-      podman buildah crun uidmap slirp4netns fuse-overlayfs catatonit \
+      podman buildah crun uidmap slirp4netns fuse-overlayfs catatonit libcap2-bin \
  && rm -rf /var/lib/apt/lists/*
 
 # yq (mikefarah): YAML evidence parsing
@@ -19,6 +19,13 @@ RUN curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/
 # The outer engine maps container IDs 1..1000000, so 100000-165535 fits.
 RUN echo "vscode:100000:65536" > /etc/subuid \
  && echo "vscode:100000:65536" > /etc/subgid
+
+# newuidmap/newgidmap: file capabilities instead of setuid root (as Podman's own images do).
+# Setuid root opens the map file as container root, which lacks CAP_SYS_ADMIN, so the kernel
+# refuses the write. With file caps it runs as vscode, the owner of the new namespace.
+RUN chmod 0755 /usr/bin/newuidmap /usr/bin/newgidmap \
+ && setcap cap_setuid+ep /usr/bin/newuidmap \
+ && setcap cap_setgid+ep /usr/bin/newgidmap
 
 # No systemd in the container: use cgroupfs and file event logging for nested Podman.
 RUN mkdir -p /etc/containers \
