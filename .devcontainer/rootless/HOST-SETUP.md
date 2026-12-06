@@ -117,8 +117,10 @@ supply its connection config).
 
 ## 6. Troubleshooting nested POCs (inside the container)
 
-- `podman run` fails mounting `/proc`: enable the commented `systempaths=unconfined` line in
-  `devcontainer.json` (an H1 relaxation, allowed because container root is unprivileged on the host).
+- `crun: mount proc ... Operation not permitted`: needs `systempaths=unconfined` (in `runArgs`; an H1
+  relaxation, allowed because container root is unprivileged on the host).
+- `crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`: Podman's default sysctls;
+  the image's `containers.conf` sets `default_sysctls = []`.
 - Nested networking fails: confirm `/dev/net/tun` is present; otherwise use `podman run --network host`.
 - `newuidmap ... write to uid_map failed: Operation not permitted`: the binaries must carry file capabilities, not setuid (Dockerfile does this). Also check `/etc/subuid` has `vscode:100000:65536`.
 - `fuse: device not found`: the container needs `--device /dev/fuse` (in `runArgs`).

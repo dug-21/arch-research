@@ -33,9 +33,10 @@
     // fuse-overlayfs storage (native overlay cannot stack on the container's overlay root).
     // Allowed because container root maps to an unprivileged host user (owner ruling on devices).
     "--device", "/dev/net/tun",
-    "--device", "/dev/fuse"
-    // Add ONLY if nested `podman run` fails mounting /proc:
-    // , "--security-opt", "systempaths=unconfined"
+    "--device", "/dev/fuse",
+    // Unmask /proc and /proc/sys: the kernel refuses a nested /proc mount while parts of the
+    // outer /proc are masked ("crun: mount proc: Operation not permitted"). Same H1 basis.
+    "--security-opt", "systempaths=unconfined"
   ],
   "postCreateCommand": "bash .devcontainer/rootless/postCreate.sh",
   "customizations": {

@@ -29,7 +29,7 @@ RUN chmod 0755 /usr/bin/newuidmap /usr/bin/newgidmap \
 
 # No systemd in the container: use cgroupfs and file event logging for nested Podman.
 RUN mkdir -p /etc/containers \
- && printf '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n' > /etc/containers/containers.conf
+ && printf '[containers]\ndefault_sysctls = []\n\n[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n' > /etc/containers/containers.conf
 
 # Remove the agent's sudo. Container root is the host user under rootless Docker.
 RUN rm -f /etc/sudoers.d/vscode \
