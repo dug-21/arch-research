@@ -23,8 +23,8 @@ sudo apt-mark hold docker-ce docker-ce-cli containerd.io
 
 # Prerequisites. Simulate first: must show only NEW installs, no upgrades.
 # Pin docker-ce-rootless-extras to the installed engine version (apt-cache policy docker-ce).
-sudo apt-get install --simulate --no-install-recommends uidmap dbus-user-session slirp4netns docker-ce-rootless-extras=<installed-version>
-sudo apt-get install --no-install-recommends uidmap dbus-user-session slirp4netns docker-ce-rootless-extras=<installed-version>
+sudo apt-get install --simulate --no-install-recommends uidmap dbus-user-session slirp4netns acl docker-ce-rootless-extras=<installed-version>
+sudo apt-get install --no-install-recommends uidmap dbus-user-session slirp4netns acl docker-ce-rootless-extras=<installed-version>
 
 # The user: normal login account, NOT in sudo/docker/adm/lxd/incus/libvirt
 sudo adduser <dev-user>
