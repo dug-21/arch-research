@@ -34,3 +34,8 @@ RUN mkdir -p /etc/containers \
 # Remove the agent's sudo. Container root is the host user under rootless Docker.
 RUN rm -f /etc/sudoers.d/vscode \
  && (gpasswd -d vscode sudo 2>/dev/null || true)
+
+# Rust via rustup, not the devcontainers rust feature (that feature forces seccomp=unconfined).
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:$PATH
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile default --default-toolchain stable \
+ && chown -R vscode:vscode /usr/local/rustup /usr/local/cargo

@@ -7,6 +7,14 @@ if sudo -n true 2>/dev/null; then
   echo "WARNING: sudo is available to $(id -un). The rootless boundary assumes it is not." >&2
 fi
 
+# Boundary self-check: seccomp must be in force and no added capabilities in the bounding set.
+if [ "$(awk '/^Seccomp:/{print $2}' /proc/1/status)" != "2" ]; then
+  echo "WARNING: seccomp is NOT active on the container. Check features/runArgs for seccomp=unconfined." >&2
+fi
+if grep -q 'cap_sys_ptrace' <(capsh --decode="$(awk '/^CapBnd/{print $2}' /proc/self/status)"); then
+  echo "WARNING: SYS_PTRACE is in the bounding set; something added capAdd." >&2
+fi
+
 # Workspace files are owned by the host user (container root); allow git to use them.
 git config --global --add safe.directory "$PWD"
 
