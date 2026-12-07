@@ -19,11 +19,10 @@ step "D3-2 stack up"
 podman network create --internal "$tag-net" >/dev/null
 podman run -d --init --name "$tag-server" --network "$tag-net" --network-alias server \
   --health-cmd "/usr/local/bin/d3 health 127.0.0.1:7000" "localhost/$tag" serve 0.0.0.0:7000 >/dev/null
-# Nested Podman here uses the CNI backend without a DNS plugin (DNSEnabled=false), so names do not
-# resolve. Declared workaround: pin the server's internal-network address. Image fix: netavark + aardvark-dns.
-sip=$(podman inspect "$tag-server" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')
-echo "server_ip=$sip dns_enabled=$(podman network inspect "$tag-net" --format '{{.DNSEnabled}}')"
-podman run --rm --name "$tag-client" --network "$tag-net" --add-host "server:$sip" \
+# Names resolve via netavark + aardvark-dns (image fix); the --add-host workaround is retired.
+dns=$(podman network inspect "$tag-net" --format '{{.DNSEnabled}}')
+echo "dns_enabled=$dns"; [ "$dns" = "true" ] || { echo "DNS not enabled on $tag-net"; rc=25; }
+podman run --rm --name "$tag-client" --network "$tag-net" \
   -v "$out:/io:Z" --user "$(id -u):$(id -g)" --userns keep-id \
   "localhost/$tag" probe server:7000 /io/nonce /io/responses.txt; c=$?
 podman healthcheck run "$tag-server"; h=$?
