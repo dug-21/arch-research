@@ -148,3 +148,14 @@ As admin: `sudo loginctl disable-linger <dev-user>`; `sudo deluser --remove-home
 (`pkg/seccomp/seccomp.json`, main branch, fetched 2026-12-06),
 sha256 `886ae167646b7e5db381ecf7c31e6de720a8e8da15cf3202fe1f67f424af2b75`. It allows `unshare`, `mount`,
 `clone` and `setns` without CAP_SYS_ADMIN, which Docker's default profile blocks.
+
+**Local change (2026-12-07, owner-approved), current sha256
+`fa20eded9ce07fe6afa532b61db35900cd950a11949f8c0eb1679549927233db`.** `sethostname` and `setdomainname` moved
+from "allowed only with CAP_SYS_ADMIN" to an unconditional allow. The removed lines are those two names in the
+CAP_SYS_ADMIN-conditioned ALLOW rule and in its matching ERRNO rule. **Why:** Docker evaluates the capability
+condition once, against the *outer* container's capabilities, which have no CAP_SYS_ADMIN. The deny rule is
+therefore compiled into the filter, and nested processes inherit it, so nested rootless Podman failed with
+`crun: sethostname: Operation not permitted`. Reproduced without Podman: `unshare -Uru sh -c 'hostname x'`
+was refused. **Security effect:** the kernel still requires CAP_SYS_ADMIN in the user namespace that owns
+the UTS namespace, so the agent can rename only a UTS namespace it created itself, never its own
+container's. To restore upstream, re-fetch the file and check the original hash above.

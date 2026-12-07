@@ -695,8 +695,6 @@
 				"lookup_dcookie",
 				"quotactl",
 				"quotactl_fd",
-				"setdomainname",
-				"sethostname",
 				"setns"
 			],
 			"action": "SCMP_ACT_ALLOW",
@@ -711,12 +709,21 @@
 		},
 		{
 			"names": [
+				"setdomainname",
+				"sethostname"
+			],
+			"action": "SCMP_ACT_ALLOW",
+			"args": [],
+			"comment": "arch-research local change (workflow-harness-016, 2026-12-07): unconditional so nested rootless Podman can set a POC hostname. The kernel still requires CAP_SYS_ADMIN in the user namespace owning the UTS namespace. See HOST-SETUP.md Provenance.",
+			"includes": {},
+			"excludes": {}
+		},
+		{
+			"names": [
 				"lookup_dcookie",
 				"perf_event_open",
 				"quotactl",
 				"quotactl_fd",
-				"setdomainname",
-				"sethostname",
 				"setns"
 			],
 			"action": "SCMP_ACT_ERRNO",
