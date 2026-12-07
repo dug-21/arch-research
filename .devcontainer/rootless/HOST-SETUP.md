@@ -136,6 +136,12 @@ supply its connection config).
 - `crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`: Podman's default sysctls;
   the image's `containers.conf` sets `default_sysctls = []`.
 - Nested networking fails: confirm `/dev/net/tun` is present; otherwise use `podman run --network host`.
+- Container names don't resolve on a nested user network: `podman info --format '{{.Host.NetworkBackend}}'` must
+  print `netavark` (the image sets it in `containers.conf`). Networks or containers created under the old CNI
+  backend are not migrated: remove them (`podman network prune`, recreate containers) or `podman system reset`.
+- `netavark: iptables ...` errors: nested netavark programs iptables inside the rootless network namespace;
+  the host kernel must provide the iptables/nf_tables modules (it already does if the outer rootless engine
+  networks work).
 - `newuidmap ... write to uid_map failed: Operation not permitted`: the binaries must carry file capabilities, not setuid (Dockerfile does this). Also check `/etc/subuid` has `vscode:100000:65536`.
 - `fuse: device not found`: the container needs `--device /dev/fuse` (in `runArgs`).
 

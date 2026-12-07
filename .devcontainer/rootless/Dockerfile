@@ -8,6 +8,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential jq \
       podman buildah crun uidmap slirp4netns fuse-overlayfs catatonit libcap2-bin \
+      netavark aardvark-dns \
  && rm -rf /var/lib/apt/lists/*
 
 # yq (mikefarah): YAML evidence parsing
@@ -28,8 +29,11 @@ RUN chmod 0755 /usr/bin/newuidmap /usr/bin/newgidmap \
  && setcap cap_setgid+ep /usr/bin/newgidmap
 
 # No systemd in the container: use cgroupfs and file event logging for nested Podman.
+# netavark + aardvark-dns instead of CNI: names resolve between containers on user networks,
+# including --internal ones (CNI here has no dnsname plugin, so DNSEnabled was false). Outbound for
+# rootless stays slirp4netns; pasta (passt) is not needed for this and is not installed.
 RUN mkdir -p /etc/containers \
- && printf '[containers]\ndefault_sysctls = []\n\n[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n' > /etc/containers/containers.conf
+ && printf '[containers]\ndefault_sysctls = []\n\n[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n\n[network]\nnetwork_backend = "netavark"\n' > /etc/containers/containers.conf
 
 # Remove the agent's sudo. Container root is the host user under rootless Docker.
 RUN rm -f /etc/sudoers.d/vscode \
