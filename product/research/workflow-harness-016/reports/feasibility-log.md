@@ -159,3 +159,24 @@ host-executed repository hooks and tasks; new **EB-10.4** cross-Program reach; n
 - The cycle record shows only the `scope` phase while git shows synthesis; `cycle_type` reads `Delivery`.
 - Nothing on the board marks a live configuration running ahead of the firewall.
 - `gh` was not authenticated in the container.
+
+## 2026-12-07 — Post-rebuild checks (in-container; reference only, not gate evidence)
+
+Stack: Podman 4.9.3, netavark 1.4.0, aardvark-dns 1.4.0 (Debian packages).
+
+1. **Passes.** `NetworkBackend` = `netavark`; `podman network create --internal` succeeds with `DNSEnabled=true`,
+   and nested iptables raised no error.
+2. **Passes.** D3 resolves `server` by name; `--add-host` is removed and `run.sh` now asserts `DNSEnabled=true`
+   (branch commit). Run 2: exit 0, `responses=match`, `residue=none`. Run 1 reported `residue=FOUND`: those were
+   the two pinned base images (rust, alpine) pulled into storage the rebuild had wiped. `--network none` applies
+   to RUN steps, not the base pull. **For the validator:** pre-pull the bases before the `before` snapshot, or
+   the residue check gives a false positive on fresh storage.
+3. **Mostly passes, with one regression.** Run, exec and `--network none` work (no interface besides `lo`); HTTP
+   egress from an internal network is blocked. **REGRESSION:** aardvark-dns on an `--internal` network
+   **forwards external names upstream** (`example.com` resolved through 10.89.0.1, `NetworkDNSServers=[]`). That
+   opens a **DNS egress/exfiltration channel** that CNI, having no DNS, did not have. `--network none` still
+   blocks it. Untested: whether newer aardvark-dns stops forwarding for internal networks, or whether
+   `--dns`/a blackhole upstream closes the channel while keeping container names. **This must be resolved, or
+   declared an accepted risk, before the validator round.** The battery needs an explicit DNS-exfil item.
+4. **Not run.** D2 kit state is not restored yet; the worktree was recreated at
+   `/tmp/claude-1000/s/061626418410/scratchpad/wt016`.
