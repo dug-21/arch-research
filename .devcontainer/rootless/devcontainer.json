@@ -16,7 +16,7 @@
   },
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-    "ghcr.io/devcontainers/features/python:1": { "version": "latest", "installTools": true },
+    "ghcr.io/devcontainers/features/python:1": { "version": "latest", "installTools": false },
     "ghcr.io/devcontainers/features/github-cli:1": {}
     // No rust feature: its metadata injects seccomp=unconfined + SYS_PTRACE, overriding the pinned
     // profile below. Rust is installed in the Dockerfile instead. Check any new feature's
