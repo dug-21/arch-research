@@ -35,8 +35,33 @@ container's first process ignores SIGTERM.
 
 The fallback (`utsns = "host"` in the inner `containers.conf`, which gives weaker POC isolation) is **not needed**.
 
-**Next H4 steps, not yet run:** an image build (`podman build`); a D3 two-service stack that talks across
-services (test plan §5.2); the D2 rerun of mnstd-002's pipeline (§5.1).
+**H4 steps since:** build and D3 pass (next entry); the D2 rerun of mnstd-002's pipeline (§5.1) is outstanding.
+
+## 2026-12-07 — H4: image build and D3 two-service stack pass in-container (shakedown)
+
+Rig: `poc/d3/` on branch `research/workflow-harness-016` at `6c2c606` (test plan §5.2, FINDINGS-W4 §3). Bases
+pinned: `rust@sha256:1516edc7…6d391` (build stage), `alpine@sha256:69447917…f78bc` (runtime). Nested Podman 4.9.3,
+rootless, overlay. Run twice with a fixed nonce.
+
+| # | Check | Result |
+|---|---|---|
+| — | Plain `podman build` with a `RUN` step | rc 0 |
+| D3-1 | Two-stage build, `--network none` | exit 0, both runs; digests recorded (they differ between runs, as expected; not the claim) |
+| D3-2 | Internal network, server + client, no published port | client exit 0, `podman healthcheck run` exit 0 |
+| D3-3 | `responses.txt` equals expected | match (`pong:<nonce>:1..3`) |
+| D3-4 | Zero residue after tear-down (containers, networks, volumes, images) | none, both runs |
+| D3-5 | Second run byte-identical `responses.txt` | identical, sha256 `6db00133…01f8` |
+| — | Internal network blocks egress | `wget` to an external IP fails |
+
+**Findings from the shakedown:**
+1. **Nested Podman uses the CNI backend with no DNS plugin** (`DNSEnabled=false`), so container names don't
+   resolve on a user network. Declared workaround in the rig: the client pins the server's address with
+   `--add-host`. Image fix for the configuration record: install netavark + aardvark-dns in the devcontainer
+   image. Any compose-style POC that relies on service names fails here until then.
+2. **The first residue check missed the build-stage image** (1.04 GB survived tear-down) because the listing
+   omitted images. Fixed: the listing now includes `podman images -a`, and the rig labels and prunes its build
+   stage. The validator's D3-4 listing should include images too.
+3. Host-side residue (cgroups, processes as the engine account) is not observable from here; the validator owns it.
 
 ## 2026-12-07 — Inside-the-container pre-check (reference only)
 
@@ -53,7 +78,7 @@ The validator must redo everything host-side.
 - **H3 not run.** The read-only items looked contained. Two to declare: the `/vscode` volume must be in the
   configuration record (EB-5.1 requires an exact match); unmasking `/proc` leaves `/proc/keys`, `/sys/firmware`
   and `/proc/acpi` readable.
-- **H4 partial:** nested run, exec and network-none pass (above). Build, D3 and D2 are outstanding.
+- **H4 partial:** nested run, exec, network-none, build and D3 pass (above). D2 is outstanding.
 - **H5 fails, knowingly:** the definition and `.git/hooks` are agent-writable. An agent-added `initializeCommand`
   would run on the host as the **dedicated account** (VS Code connects as it), the same authority as container
   root.
