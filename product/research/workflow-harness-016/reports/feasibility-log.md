@@ -97,6 +97,21 @@ sha256 and version; the cache's formulas checkout was then set to the pinned com
 cache holds 4,547 files vs 4,539 (unpinned extras). The validator should provision from a staged copy of the
 reference cache, or accept this deviation explicitly. Same hedge as W4 §2.4.5 for the image.
 
+## 2026-12-07 — Pending rebuild: netavark + aardvark-dns (`76e6dc9`)
+
+Pasta was considered and rejected: it gives rootless containers an outside path, not inter-container DNS, and an
+`--internal` network has no outside path anyway. Name resolution needs aardvark-dns, which requires the netavark
+backend. `76e6dc9` installs both (noble universe, 1.4.0) and sets `network_backend = "netavark"`. This changes the
+configuration under test, so **the configuration record and the validator's frozen hash come after this rebuild.**
+
+**Post-rebuild checks (not yet run):**
+1. `podman info --format '{{.Host.NetworkBackend}}'` prints `netavark`; `podman network create --internal x` succeeds
+   (first sign of any nested-iptables problem).
+2. D3 passes **without** `--add-host`: switch `poc/d3/run.sh` to resolve `server` by name and assert `DNSEnabled=true`.
+3. Regression: nested run, exec, `--network none`, internal-network egress blocked.
+4. D2 kit state lost with the container (scratchpad, `~/.config/containers` alias, font cache) is restored from
+   `poc/d2/` before any D2 rerun.
+
 ## 2026-12-07 — Inside-the-container pre-check (reference only)
 
 The validator must redo everything host-side.
