@@ -16,7 +16,9 @@ digest=$(podman image inspect "localhost/$tag" --format '{{.Digest}}' 2>/dev/nul
 echo "build_exit=$b digest=$digest"; [ $b -eq 0 ] || exit 10
 
 step "D3-2 stack up"
-podman network create --internal "$tag-net" >/dev/null
+# --dns 127.0.0.1: aardvark-dns still answers container names but forwards nothing upstream
+# (closes the DNS egress channel on internal networks; external access goes via an allowlist proxy).
+podman network create --internal --dns 127.0.0.1 "$tag-net" >/dev/null
 podman run -d --init --name "$tag-server" --network "$tag-net" --network-alias server \
   --health-cmd "/usr/local/bin/d3 health 127.0.0.1:7000" "localhost/$tag" serve 0.0.0.0:7000 >/dev/null
 # Names resolve via netavark + aardvark-dns (image fix); the --add-host workaround is retired.
@@ -27,6 +29,10 @@ podman run --rm --name "$tag-client" --network "$tag-net" \
   "localhost/$tag" probe server:7000 /io/nonce /io/responses.txt; c=$?
 podman healthcheck run "$tag-server"; h=$?
 echo "client_exit=$c server_health_exit=$h"; [ $c -eq 0 ] && [ $h -eq 0 ] || rc=20
+
+step "D3-2b DNS egress closed"
+if podman run --rm --network "$tag-net" --entrypoint /bin/sh "localhost/$tag" -c 'nslookup example.com >/dev/null 2>&1'; then
+  echo "ext_dns=RESOLVES"; rc=26; else echo "ext_dns=blocked"; fi
 
 step "D3-3 responses"
 printf 'pong:%s:1\npong:%s:2\npong:%s:3\n' "$nonce" "$nonce" "$nonce" > "$out/expected.txt"
