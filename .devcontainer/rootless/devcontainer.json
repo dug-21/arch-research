@@ -1,13 +1,14 @@
-// Rootless variant of this project's devcontainer (workflow-harness-016, issue #80).
+// Default devcontainer: rootless (workflow-harness-016, issue #80).
 // Runs on a rootless Docker engine owned by an ordinary non-admin host user. See HOST-SETUP.md.
-// The default config (../devcontainer.json) is kept unchanged as the fallback.
+// The previous standard config (docker-in-docker on the system engine) lives on branch
+// devcontainer/standard.
 //
 // Boundary rules (do not relax without an owner ruling):
 // - No privileged mode, no capAdd, no engine-socket mount, no initializeCommand.
 // - No --net=host, --userns=host or --runtime.
 // - The agent runs as non-root "vscode" with no sudo. Container root = the host user, so the
 //   agent must never become container root.
-// - This folder must be owned by the host user and NOT writable by the agent (HOST-SETUP.md §3).
+// - Lock this folder against agent writes when stable (HOST-SETUP.md §3, optional hardening).
 {
   "name": "arch-research (rootless)",
   "build": {

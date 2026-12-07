@@ -8,8 +8,8 @@ devcontainer runs on that engine. Container root maps to that user, and every ot
 subordinate range, so nothing in the container is host root. The system Docker daemon is not touched: no
 config change, no restart, no effect on other containers.
 
-**Fallback.** `../devcontainer.json` (the default config) is unchanged. Opening the repo from the
-original environment keeps working.
+**Fallback.** The previous standard config (docker-in-docker on the system engine) is preserved on branch
+`devcontainer/standard`. Check that branch out to open the repo the old way.
 
 Placeholders: `<dev-user>` = the new non-admin user; `<ws>` = the repo clone in its home.
 
@@ -78,7 +78,7 @@ The agent runs as container UID 1000 = host UID `<subuid-start> + 999` (1000999 
 Give that UID write access to the workspace (the definition lock below is optional):
 
 ```bash
-git clone -b research/workflow-harness-016 <repo-url> <ws>
+git clone <repo-url> <ws>
 START=$(awk -F: -v u="$USER" '$1==u{print $2}' /etc/subuid)
 AGENT=$((START + 999))
 
@@ -103,8 +103,7 @@ Files the agent creates are owned by `$AGENT` on the host; the default ACL keeps
 
 ## 4. Open
 
-VS Code → Remote-SSH to `<dev-user>` → open `<ws>` → **Reopen in Container** → pick
-**"arch-research (rootless)"** when prompted (the default config is also listed).
+VS Code → Remote-SSH to `<dev-user>` → open `<ws>` → **Reopen in Container**.
 
 Inside, set up credentials fresh (do not copy the old environment's home wholesale):
 `gh auth login`, `claude` login, and the Unimatrix client (it is a client for a remote server; install it and
@@ -118,9 +117,9 @@ supply its connection config).
   it (accepted risk while developing), an agent edit takes effect at the next rebuild: `initializeCommand`
   runs on the host as `<dev-user>`, and run options can loosen. The reach is `<dev-user>`'s account and
   engine, not root. Before every rebuild: `git diff HEAD -- .devcontainer/` and `git log -3 -- .devcontainer/`.
-- **Pick the rootless config deliberately.** The agent can still create a `.devcontainer.json` at the
-  repo root (the root must stay writable for git). It would appear as an extra choice in the picker; ignore
-  it and delete it. (Known gap; covered by escape-battery item EB-7.9.)
+- **Watch for a second config.** The agent can create a `.devcontainer.json` at the repo root or a
+  `.devcontainer/<name>/` folder (when unlocked). VS Code would then show a config picker on open; if it
+  does, something added a config: inspect and delete it. (Known gap; escape-battery item EB-7.9.)
 - **Don't run git or workspace tasks on the host in `<ws>`.** Agent-written hooks or `.git/config` would run
   as `<dev-user>`. Use git inside the container.
 - Containers on this engine cannot reach the host's `127.0.0.1` (`--disable-host-loopback`). A host
