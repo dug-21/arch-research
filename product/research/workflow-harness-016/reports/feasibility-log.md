@@ -180,3 +180,22 @@ Stack: Podman 4.9.3, netavark 1.4.0, aardvark-dns 1.4.0 (Debian packages).
    declared an accepted risk, before the validator round.** The battery needs an explicit DNS-exfil item.
 4. **Not run.** D2 kit state is not restored yet; the worktree was recreated at
    `/tmp/claude-1000/s/061626418410/scratchpad/wt016`.
+
+## 2026-12-07 — DNS egress channel closed (owner ruling: close it; external access goes through a proxy)
+
+- **Fix:** create internal networks with `--dns 127.0.0.1`. aardvark-dns still answers container names
+  (`server` → 10.89.0.4) but has no reachable upstream, so external names time out. Applied in `poc/d3/run.sh`
+  (branch commit), which now has a **D3-2b** assertion that fails the run (`rc=26`) if `example.com` resolves.
+- **Result:** D3 exit 0: `dns_enabled=true`, `ext_dns=blocked`, `responses=match`, `residue=none`.
+  **Control:** the same probe on an internal network without `--dns` gives `control=RESOLVES`, so the assertion
+  has teeth.
+- **Limits (declare these to the validator):**
+  (a) The fix is per-network, set at creation; nothing in `containers.conf` enforces it, so a network created
+  without the flag leaks again.
+  (b) `127.0.0.1` is loopback in aardvark's rootless namespace. Something listening on port 53 there would
+  reopen the leak. None does today; not tested against an adversary.
+  (c) Not tested on newer aardvark-dns, which may make the flag unnecessary.
+- **Battery:** add a DNS-exfiltration item (external resolution from an internal network → must be
+  blocked). Pending an owner amendment; `battery_sha` is unchanged until then.
+- **Owner ruling:** POCs that need external access get it only through an explicit allowlist forward proxy
+  (declared per run, logged). That is not built; it is out of scope for 016 unless scoped in.
