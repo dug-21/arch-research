@@ -117,6 +117,10 @@ supply its connection config).
   it (accepted risk while developing), an agent edit takes effect at the next rebuild: `initializeCommand`
   runs on the host as `<dev-user>`, and run options can loosen. The reach is `<dev-user>`'s account and
   engine, not root. Before every rebuild: `git diff HEAD -- .devcontainer/` and `git log -3 -- .devcontainer/`.
+- **One shared account for all Programs (accepted risk, 2026-12-07).** Every Program's devcontainer runs
+  under the same `<dev-user>` and engine, so a breach to container root in one Program reaches the others.
+  Accepted while all Programs are under one human's operation; revisit when Jurati/Vinculum are functional.
+  Per-Program accounts are a V2 improvement that needs no re-foundation.
 - **Watch for a second config.** The agent can create a `.devcontainer.json` at the repo root or a
   `.devcontainer/<name>/` folder (when unlocked). VS Code would then show a config picker on open; if it
   does, something added a config: inspect and delete it. (Known gap; escape-battery item EB-7.9.)

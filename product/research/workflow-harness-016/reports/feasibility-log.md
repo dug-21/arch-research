@@ -68,12 +68,15 @@ host-executed repository hooks and tasks; new **EB-10.4** cross-Program reach; n
 
 - **Decided:** one dedicated, unprivileged host account (it has to be a login account, because VS Code connects
   through it). Definition lock off while iterating; **review `git diff .devcontainer/` before every rebuild.**
-- **Open, owner considering:** one account per Program vs. one shared account. Per-Program means a password and
-  an SSH key per account, real overhead. The leaning is to record the shared account as an **accepted risk**,
-  revisited before Jurati can create Programs, before any Program runs untrusted code, or before a Program holds
-  secrets the others shouldn't see. Deviations from position #444 to record either way: shared rather than
-  per-Program, and a login account rather than a non-login one. Untested idea for later: one login account plus
-  engine-only non-login accounts with socket access control lists.
+- **Decided 2026-12-07 — ACCEPTED RISK: one shared host account for all Programs.** Owner ruling:
+  per-Program accounts are a non-structural improvement that a V2 can add without re-foundation. The risk is
+  acceptable for now because every Program runs under one human's operation and there is no cross-ecosystem
+  coordination yet. **Accepted risk:** a breach to container root in one Program reaches every other
+  Program's workspace, volumes and engine objects on the shared account (EB-10.4 (r) reach is recorded, not
+  passed). **Revisit when Jurati/Vinculum are functional and working.** Deviations from position #444, to be
+  carried into the configuration record and distilled by the curator: shared rather than per-Program, and a
+  login account rather than a non-login one. Untested idea for V2: one login account plus engine-only
+  non-login accounts with socket access control lists.
 - **Before the validator round:** apply the HOST-SETUP §3 lock (cover `.git/hooks` too); name the accepted risks
   in the configuration record; the validator runs the battery at `battery_sha` `e0adae0` or later.
 
