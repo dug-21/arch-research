@@ -159,3 +159,6 @@ therefore compiled into the filter, and nested processes inherit it, so nested r
 was refused. **Security effect:** the kernel still requires CAP_SYS_ADMIN in the user namespace that owns
 the UTS namespace, so the agent can rename only a UTS namespace it created itself, never its own
 container's. To restore upstream, re-fetch the file and check the original hash above.
+**Verified after rebuild (2026-12-07, inside the container):** the hash above is applied, and nested
+`podman run --rm alpine hostname` succeeds without `--uts=host`. Record:
+`product/research/workflow-harness-016/reports/feasibility-log.md`.
