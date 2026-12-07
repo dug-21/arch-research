@@ -1,0 +1,12 @@
+# Two-stage, std-only, digest-pinned bases. Build with --network none once bases are staged.
+FROM docker.io/library/rust@sha256:1516edc7c08f794dd10cb88f2d23e07d1b95867cd381c1c2178030918166d391 AS build
+LABEL org.arch-research.d3-stage=build
+WORKDIR /src
+COPY Cargo.toml ./
+COPY src ./src
+RUN cargo build --release --offline
+
+FROM docker.io/library/alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+COPY --from=build /src/target/release/d3 /usr/local/bin/d3
+USER 65534:65534
+ENTRYPOINT ["/usr/local/bin/d3"]
