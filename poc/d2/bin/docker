@@ -1,0 +1,10 @@
+#!/bin/sh
+# D2 shakedown: Docker CLI compatibility wrapper (equivalent of podman-docker), outside the rig.
+# On `run`, map inner UID/GID 1000 to the invoking user (podman intermediate id 0) while the
+# container still runs as namespace root: the rig's root-then-chown then lands on vscode (U-21).
+if [ "$1" = run ]; then
+  shift
+  exec podman run --uidmap 0:1:1000 --uidmap 1000:0:1 --uidmap 1001:1001:64536 \
+                  --gidmap 0:1:1000 --gidmap 1000:0:1 --gidmap 1001:1001:64536 "$@"
+fi
+exec podman "$@"
