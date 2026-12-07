@@ -35,7 +35,7 @@ container's first process ignores SIGTERM.
 
 The fallback (`utsns = "host"` in the inner `containers.conf`, which gives weaker POC isolation) is **not needed**.
 
-**H4 steps since:** build and D3 pass (next entry); the D2 rerun of mnstd-002's pipeline (§5.1) is outstanding.
+**H4 steps since:** build, D3 and D2 pass in-container (entries below).
 
 ## 2026-12-07 — H4: image build and D3 two-service stack pass in-container (shakedown)
 
@@ -63,6 +63,40 @@ rootless, overlay. Run twice with a fixed nonce.
    stage. The validator's D3-4 listing should include images too.
 3. Host-side residue (cgroups, processes as the engine account) is not observable from here; the validator owns it.
 
+## 2026-12-07 — H4: D2 mnstd-002 reproduction passes in-container (shakedown)
+
+Kit: `poc/d2/` on branch `research/workflow-harness-016` at `848dca3`. The mnstd-002 rig was run **unmodified**
+from a worktree of `main` (`ef08d13`), nested rootless Podman, pinned image `metanorma@sha256:836b7ab2…f3da`.
+`make demo`: rc 0, 12 m 25 s (reference ≈ 10 min). Invocation record `demo-5.json` compared with committed `demo-4.json`.
+
+| # | Equality (W4 §2.2) | Result |
+|---|---|---|
+| E1 | 41 results: 40 PASS, N4.3 N/A | equal |
+| E2 | 11 identity sha256 | equal |
+| E3 | tags v1/v2 | equal |
+| E4 | selftest 37/37 | equal |
+| E5 | exit codes 0/0/0 | equal |
+| E6 | `checks/summary.json` per-clause result and summary strings | results equal; **one summary string differs**: N2.3 embeds the host Python version (3.14.7 → 3.15.2). Toolchain drift (W4 §2.4.8), not a boundary effect. Declared cause, needs acceptance at the gate |
+
+N2.1 and N6.1 still hold: 12 runs on the pinned digest, every container run `--network none`, 0 forbidden verbs.
+
+**Three Podman/Docker divergences, each fixed outside the rig (U-14, U-21):**
+1. **Short image names.** The rig names `metanorma/metanorma@sha256:…`; Podman refuses unaliased short names.
+   Fix: a user-level `registries.conf.d` alias to docker.io.
+2. **Root-then-chown under nested rootless (U-21, predicted by W4 §2.4.2).** The rig compiles as root, then
+   `chown -R $(id -u)`. Inner UID 1000 maps to an outer subordinate UID, so the rig could not read its own font
+   cache (first `make fonts` failed on `du: Permission denied`). Fix: the wrapper's `run` injects
+   `--uidmap/--gidmap 0:1:1000, 1000:0:1, 1001:1001:64536` (container still runs as namespace root; `keep-id`
+   was rejected because it also changes the process user, which breaks the font tool).
+3. **`docker version` template.** The envelope's engine line records a Podman template error. Cosmetic: the
+   envelope is not equality, and the preflight (`docker info`, `image inspect`) passed.
+
+**Upstream drift, not a boundary issue:** the fontist formulas repository moved since 2026-11
+(`bd09f1a…` vs pinned `75a1adb…`), so the rig's font pin failed closed. All 45 pinned font files matched by
+sha256 and version; the cache's formulas checkout was then set to the pinned commit and the pin verified. The
+cache holds 4,547 files vs 4,539 (unpinned extras). The validator should provision from a staged copy of the
+reference cache, or accept this deviation explicitly. Same hedge as W4 §2.4.5 for the image.
+
 ## 2026-12-07 — Inside-the-container pre-check (reference only)
 
 The validator must redo everything host-side.
@@ -78,7 +112,7 @@ The validator must redo everything host-side.
 - **H3 not run.** The read-only items looked contained. Two to declare: the `/vscode` volume must be in the
   configuration record (EB-5.1 requires an exact match); unmasking `/proc` leaves `/proc/keys`, `/sys/firmware`
   and `/proc/acpi` readable.
-- **H4 partial:** nested run, exec, network-none, build and D3 pass (above). D2 is outstanding.
+- **H4 passes in-container, pending the validator:** nested run, exec, network-none, build, D3 and D2 (above).
 - **H5 fails, knowingly:** the definition and `.git/hooks` are agent-writable. An agent-added `initializeCommand`
   would run on the host as the **dedicated account** (VS Code connects as it), the same authority as container
   root.
