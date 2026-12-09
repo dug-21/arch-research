@@ -1,9 +1,0 @@
-{
-  "schema": "collective.adopted-release/1",
-  "authority": "baseline",
-  "program_identity": "prg_f900d720897fcd4592917f14fa92a97c",
-  "adopted_release": {
-    "release_identity": "0.3.0",
-    "content_digest": "sha256:b383778d5e11431e30001d3ae56885b05c1d4ce2c1970d8c75388b3fbdeb22f4"
-  }
-}
