@@ -27,6 +27,12 @@ Its deliverable is **orientation + a recommendation or theme-coordination handof
   `.claude/workflow/theme-coordination.md`.
 - **MUST NOT** (this session): launch a run — no spawning specialists (scout / researcher / hypothesizer /
   curator), no `context_cycle start`, no opening a run Issue, no graph writes.
+- **TEST EXCEPTION (temporary — spawn-capability probe, remove after the test):** MAY spawn exactly
+  **one** `theme-coordinator` subagent with a **dry-run** prompt: report its available tool list
+  (notably whether an Agent/Task spawn tool is present), run one read-only `context_search` (passing
+  `agent_id: theme-coordinator`) to confirm MCP access, and return. The spawned agent MUST NOT start a
+  cycle, open an Issue, write to the graph, or spawn further agents. Purpose: evidence for Unimatrix
+  #173 (leader subagent sessions lacking a spawn tool). No other spawn is authorized.
 
 Execution crosses an explicit role boundary: a human or authorized `theme-coordinator` launches a
 `research-leader`, which invokes the applicable run protocol. Onboarding never spawns that leader. This
