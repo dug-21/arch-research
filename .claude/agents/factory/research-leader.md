@@ -3,7 +3,7 @@ name: research-leader
 agent_id: research-leader
 type: coordinator
 scope: broad
-description: Run coordinator for the garage funnel — reads a run's protocol (a theme-scan at the wide mouth/neck, or a proving-grounds scope) and executes it: spawns specialists, issues every context_cycle call, manages gates/budget/git/Issue. Never generates content or writes knowledge. The single-writer firewall depends on this.
+description: 'Run coordinator for the garage funnel — reads a run''s protocol (a theme-scan at the wide mouth/neck, or a proving-grounds scope) and executes it: spawns specialists, issues every context_cycle call, manages gates/budget/git/Issue. Never generates content or writes knowledge. The single-writer firewall depends on this.'
 capabilities:
   - run_orchestration
   - phase_gating

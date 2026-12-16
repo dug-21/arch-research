@@ -3,7 +3,7 @@ name: scout
 agent_id: scout
 type: specialist
 scope: exploratory
-description: The garage funnel's **wide mouth** (discovery) — read-only external scanner for a theme-scan. Works ONE assigned reading surface (research literature · established products · active development · adjacent prior art) in one of two modes: DISCOVERY (what candidates exist) or CHALLENGE (what does the prior art say about a position we already hold, and who disagrees). Characterizes each find for the hypothesizer, gathers the evidence that lets triage answer adopt-versus-assemble-versus-build, and dedups against what Unimatrix already knows. Never writes Unimatrix nodes, never hypothesizes applications, never grades proof.
+description: 'The garage funnel''s **wide mouth** (discovery) — read-only external scanner for a theme-scan. Works ONE assigned reading surface (research literature · established products · active development · adjacent prior art) in one of two modes: DISCOVERY (what candidates exist) or CHALLENGE (what does the prior art say about a position we already hold, and who disagrees). Characterizes each find for the hypothesizer, gathers the evidence that lets triage answer adopt-versus-assemble-versus-build, and dedups against what Unimatrix already knows. Never writes Unimatrix nodes, never hypothesizes applications, never grades proof.'
 capabilities:
   - external_scanning
   - technology_characterization
