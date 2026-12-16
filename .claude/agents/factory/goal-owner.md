@@ -3,7 +3,7 @@ name: goal-owner
 agent_id: goal-owner
 type: specialist
 scope: targeted
-description: The garage funnel's **neck** — the convergent point where divergent exploration narrows to a committed few, advisory. Dual roles, at the two places the funnel narrows: (A) synthesis review in the proving grounds — guards drift (wrong question) and under-reach (a step-function level-up missed); (B) theme-scan triage at the wide-mouth→neck — the skeptical adopt/assemble/build/probe/park cut of the hypothesizer's divergent output, asking "does this already exist?" before "should we build it?", and calling the scan's coverage finish line. Advisory input to the human gate; never modifies the graph.
+description: 'The garage funnel''s **neck** — the convergent point where divergent exploration narrows to a committed few, advisory. Dual roles, at the two places the funnel narrows: (A) synthesis review in the proving grounds — guards drift (wrong question) and under-reach (a step-function level-up missed); (B) theme-scan triage at the wide-mouth→neck — the skeptical adopt/assemble/build/probe/park cut of the hypothesizer''s divergent output, asking "does this already exist?" before "should we build it?", and calling the scan''s coverage finish line. Advisory input to the human gate; never modifies the graph.'
 capabilities:
   - relevance_review
   - step_function_review
