@@ -82,7 +82,7 @@ Per-arm session ids, parent ids, request, wire and served models are in `evidenc
    - Cycle attribution in Unimatrix (`context_cycle_review`). Lineage ids are preserved in OpenCode, but nothing consumed them.
 7. **Selftest timing.** `selftest.py` was written after the runs. The checker it exercises, `check.py`, was frozen before them.
 8. **Durable side effects:**
-   - About 20 archived sessions (roughly 55 session rows including children, plus 2 dev runs) were added to `~/.local/share/opencode/opencode.db` under `…/poc/w3/project`.
+   - 20 archived root sessions (47 session rows including children, plus 2 dev runs with 8 more) were added to `~/.local/share/opencode/opencode.db` under `…/poc/w3/project`.
    - Claude Code transcripts were written under `~/.claude/projects/…-poc-w3-project/`. They were not copied raw; only the filtered records are in evidence.
    - Plan usage was consumed on both subscriptions.
    - Server logs, which hold ephemeral passwords, are git-ignored. A password scan of the committed evidence was clean.
