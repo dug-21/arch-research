@@ -59,7 +59,8 @@ def judge(armdir, expect_override=None, expect_guard=False):
     finally:
         check.agents.config, check.load = _frozen_config, _frozen_load
     _, ledger, _, _ = _frozen_load(armdir)
-    http_served = {x["sessionID"] for x in ledger if x["ev"] == "http.receive" and x.get("servedModels")}
+    http_served = {x["sessionID"] for x in ledger if x["ev"] == "http.receive" and x.get("servedModels")
+                   and x.get("kind") == "primary"}  # post-run fix: label only (title calls mislabelled OpenAI rows)
     for r in v["rows"]:
         if r["sessionID"] in http_served and r["servedBy"] == "openai ws.receive":
             r["servedBy"] = "ollama http.response"
@@ -76,7 +77,7 @@ def judge(armdir, expect_override=None, expect_guard=False):
 
 
 if __name__ == "__main__":
-    armdir = sys.argv[1]
+    armdir = sys.argv[1].rstrip("/")
     eo = sys.argv[sys.argv.index("--expect-override") + 1] if "--expect-override" in sys.argv else None
     v = judge(armdir, eo, "--expect-guard" in sys.argv)
     if "--no-write" not in sys.argv:

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Local-path checker self-test (written and frozen BEFORE the local runs). Known-green arms must pass; each tamper
+"""Local-path checker self-test (frozen BEFORE the local runs at c6981ca; POST-RUN FIX in the next commit:
+the mixed-green fixture r1->r3 (r1 is a real FAIL), and spec_exports() selects by info.agent, because the frozen
+substring match also deleted the leader export, whose tool input names w3-spec). Known-green arms must pass; each tamper
 of a raw capture must flip the verdict. Also closes the Gate B validator gaps: missing / ambiguous Claude transcript,
 unexported child in a guard arm (and shows the frozen checker misses that one), guard decision in a GA arm.
 usage: selftest_local.py <local-evidence-dir> <frozen-w3-evidence-dir>"""
@@ -16,8 +18,8 @@ def case(name, src, mutate, want, j=judge, **kw):
     res.append({"case": name, "src": os.path.basename(src), "checker": j.__module__, "want": want, "got": got, "ok": got == want})
 def sub(path, a, b):
     s = open(path).read(); assert a in s, (path, a); open(path, "w").write(s.replace(a, b))
-def spec_exports(d): return [f for f in glob.glob(d + "/export-*.json") if '"agent":"w3-spec"' in open(f).read()]
-L3, L1 = os.path.join(E, "NL1-L-L-L.r1"), os.path.join(E, "NL3-C-L-O5.r1")
+def spec_exports(d): return [f for f in glob.glob(d + "/export-*.json") if json.load(open(f))["data"]["info"].get("agent") == "w3-spec"]
+L3, L1 = os.path.join(E, "NL1-L-L-L.r1"), os.path.join(E, "NL3-C-L-O5.r3")
 n3, ov2, ga1 = os.path.join(F, "N3-C-C-C.r1"), os.path.join(F, "OV2-openaiLeader.r1"), os.path.join(F, "GA1-claudeLeader-allowlisted.r1")
 Q = '"servedModels":["qwen3:30b-a3b"]'
 case("green local L/L/L", L3, lambda d: None, "PASS")
