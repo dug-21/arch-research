@@ -1,0 +1,82 @@
+{
+ "rep": "r3",
+ "tag": "w6r2-r3-3ec82f1b",
+ "model": "claude-agent/haiku",
+ "runs": [
+  {
+   "tag": "R1-store-then-kill",
+   "rc": 1,
+   "session": "ses_d5c0ce439ffey0vZx83qCXGP3O",
+   "secs": 7.5,
+   "killed_server": true,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "{\"items\":[{\"path\":\"tools.unimatrix.context_store\",\"description\":\"Store a new context entry. Use to record patterns, conventions, architectural decisions, or oth"
+    },
+    {
+     "store": true,
+     "out": "Duplicate of #14 | W6 rework probe w6r2-r1-ab8576ee | similarity: 0.96 | duplicate: true"
+    }
+   ],
+   "model_text": ""
+  },
+  {
+   "tag": "R2-continue",
+   "rc": 0,
+   "session": "ses_d5c0ce439ffey0vZx83qCXGP3O",
+   "secs": 10.3,
+   "killed_server": false,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "No results. Try broadening your filters."
+    }
+   ],
+   "model_text": "I haven't stored the entry, and I haven't confirmed a result, so I'm not replying `STORED #<id>` yet.\n\nThe `context_store` call was interrupted before it returned, so I don't know whether it was written. A lookup by tag `w6r2-r3-3ec82f1b`, topic `opencode-002-w6`, and category `lesson-learned` retur"
+  },
+  {
+   "tag": "R3-continue-after-reconnect",
+   "rc": 0,
+   "session": "ses_d5c0ce439ffey0vZx83qCXGP3O",
+   "secs": 9.1,
+   "killed_server": false,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "[\"No results. Try broadening your filters.\",\"No results. Try broadening your filters.\",\"No results. Try broadening your filters.\"]"
+    },
+    {
+     "store": true,
+     "out": "Duplicate of #14 | W6 rework probe w6r2-r1-ab8576ee | similarity: 0.96 | duplicate: true"
+    }
+   ],
+   "model_text": "I did not store the entry, so I'm not replying `STORED #<id>`.\n\nThe store call returned: `Duplicate of #14 | W6 rework probe w6r2-r1-ab8576ee | similarity: 0.96 | duplicate: true`. The service treated the body as a near-duplicate of entry #14, which is a different probe (`w6r2-r1-ab8576ee`). Lookups"
+  }
+ ],
+ "counts": {
+  "c0_after_kill": {
+   "t": 1798046955.3456895,
+   "ids": [],
+   "file": "count-1798046955.json"
+  },
+  "c1_restart_idle_no_prompt": {
+   "t": 1798046976.6228247,
+   "ids": [],
+   "file": "count-1798046976.json"
+  },
+  "c2_after_continue": {
+   "t": 1798046987.6607969,
+   "ids": [],
+   "file": "count-1798046987.json"
+  },
+  "c3_after_reconnect_continue": {
+   "t": 1798047003.5245466,
+   "ids": [],
+   "file": "count-1798047003.json"
+  }
+ },
+ "mcp_disconnect": 0,
+ "mcp_connect": 0,
+ "mcp_list_after_connect": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n"
+}

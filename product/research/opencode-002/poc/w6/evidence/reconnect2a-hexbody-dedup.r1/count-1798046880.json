@@ -1,0 +1,67 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+ "bundle": "testplatform",
+ "t": 1798046880.1895337,
+ "calls": [
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "tags": [
+      "w6r2-r1-ab8576ee"
+     ],
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[\n  {\n    \"id\": 14,\n    \"title\": \"W6 rework probe w6r2-r1-ab8576ee\",\n    \"content\": \"Probe body: 462478 ab06b7 0fe212 70ebd6 2ed837 f39827 c843df e16473 02cc0a ebdfaf b7719d 873ea1 d34bc2 34870d 9d4a0d c9c567 00d590 e933ab 4a20d5 dcb847 fc3866 e77a9d 956c12 f5616c a1671e 655852 85c5c2 13720c fde0ea eb78c5 76bee3 f55026 872a5f eff69a e83947 3b5881 54e416 75b662 e8f03b 3a5616\",\n    \"topic\": \"opencode-002-w6\",\n    \"category\": \"lesson-learned\",\n    \"tags\": [\n      \"w6r2-r1-ab8576ee\"\n    ],\n    \"status\": \"active\",\n    \"confidence\": 0.5147064500327555,\n    \"created_at\": 1798046854,\n    \"updated_at\": 1798046854,\n    \"created_by\": \"factory-poc\",\n    \"supersedes\": null,\n    \"superseded_by\": null,\n    \"correction_count\": 0\n  }\n]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}
