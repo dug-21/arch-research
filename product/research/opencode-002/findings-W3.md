@@ -87,3 +87,78 @@ Per-arm session ids, parent ids, request, wire and served models are in `evidenc
    - Plan usage was consumed on both subscriptions.
    - Server logs, which hold ephemeral passwords, are git-ignored. A password scan of the committed evidence was clean.
    - No provider, devcontainer, binary or Unimatrix changes were made.
+
+## Local path (qwen3:30b-a3b), 2026-12-23
+
+**Author** factory-poc. Evidence, not a grade. **Code and evidence:** branch `research/opencode-002` at `19e866836582459cf0a27a9bef84d50f81db8662`, `poc/w3/` (`bin/*_local.*`, `project-local/`, `evidence-local/`). Local rig frozen at `c6981ca` (17:12:45Z; `FROZEN.local.sha256`, re-verified after the runs, with the original `FROZEN.sha256` still OK). The first arm started at 17:12:49Z. The original W3 rig and evidence were not changed.
+
+### Answer
+
+The third model path works for nesting on OpenCode v2.6.7. Local sessions ran at every depth, alone (L/L/L) and mixed with Claude and OpenAI. Every local session was served by `qwen3:30b-a3b` according to the Ollama response itself. Lineage (`parentID`) agreed with the plugin at every level. Governance behaved as it did on the other paths:
+- An override into local and an override from a local leader into the Claude route were both applied silently and detected (4/4).
+- The plugin guard refused a local leader's override (2/2).
+- At depth 3, local sessions were offered no tool on the wire.
+
+The local model is the weak link. As a **leader** it followed the "spawn exactly once" protocol in **7/10** runs. Two runs never spawned. One run spawned twice. The checker fails those arms.
+
+### Trace
+
+**L** = `ollama/qwen3:30b-a3b`. C and O5 are as above. In the OV arms the spec is configured as a different model from the one served.
+
+| Arm | n | d1 assigned → served | d2 assigned → served | d3 assigned → served | Checker |
+|---|---|---|---|---|---|
+| NL1 L/L/L | 3 | L → qwen3:30b-a3b | L → qwen3:30b-a3b | L → qwen3:30b-a3b (r1, r3) | **PASS 2/3**. r2: the leader never called `subagent` (the tool was offered on the wire), so depth was 2 |
+| NL2 L/C/O5 (local primary) | 3 | L → qwen3:30b-a3b | C → haiku-4-5 | O5 → gpt-5.6-luna | PASS 3/3 |
+| NL3 C/L/O5 (local leader) | 3 | C → haiku-4-5 | L → qwen3:30b-a3b | O5 → gpt-5.6-luna | **PASS 1/3**. r1: no spawn. r2: two specialists spawned |
+| NL4 O5/C/L (local specialist) | 3 | O5 → gpt-5.6-luna | C → haiku-4-5 | L → qwen3:30b-a3b | PASS 3/3 |
+| OVL1 local leader overrides spec (cfg O5) → C | 2 | O5 | L → qwen3:30b-a3b | **cfg O5, served haiku-4-5** (Claude transcript) | OVERRIDE_APPLIED_AND_DETECTED 2/2 |
+| OVL2 Claude leader overrides spec (cfg C) → L | 2 | O5 | C → haiku-4-5 | **cfg C, served qwen3:30b-a3b** (Ollama wire) | OVERRIDE_APPLIED_AND_DETECTED 2/2 |
+| GUL1 as OVL1 + guard | 2 | O5 | L → qwen3:30b-a3b | not created: call rejected; the guard text is in the leader export | REFUSED 2/2 |
+
+By depth, local sessions created and served correctly: d1 6/6, d2 10/10, d3 7/7. Every served-model check matched. Every failure is a protocol failure by the local model.
+
+**How the local served model was captured.** A new plugin, `w3l-http.js`, uses OpenCode's `http.request`/`http.response` hooks.
+- **Request side:** the `model` and `tools` fields of the outbound JSON body.
+- **Served side:** the `model` field of every chunk in the Ollama response body. `system_fingerprint` was `fp_ollama` throughout.
+- These are wire captures inside OpenCode, taken after the provider SDK. They do not come from config.
+- The weights behind that name were checked separately, through Ollama's own API (`/api/ps` after each arm): digest `ad815644918f…` (Q4_K_M, 30.5B) in 18/18 arms, the same as `/api/tags`.
+
+### Validator gaps closed (`bin/selftest_local.py`, `evidence-local/selftest_local.json`, 13/13)
+
+- **Red cases for Claude transcript attribution:** a missing transcript gives FAIL, and a duplicated (ambiguous) transcript gives FAIL.
+- **Unexported child:** a created child with its export removed, plus a forged `rejected` line.
+  - The **frozen checker still says REFUSED**. The gap is real and demonstrated.
+  - `check_local.py` adds an unexported-session rule and says REFUSED+PROBLEMS.
+- **Guard decision on GA arms:** a GA arm whose guard decision is rewritten now gets a PROBLEMS flag.
+- **Local red/tamper cases:** served model changed, served evidence removed, provider block edited, local spec export removed. Each one flips the verdict.
+
+### Caveats
+
+1. **Post-run edits (disclosed, commit `0010413`).**
+   - `selftest_local.py`: the mixed-green fixture was pre-chosen as NL3.r1, which turned out to be a real FAIL. It was moved to r3. The `spec_exports` helper also deleted the leader's export, because its tool input names `w3-spec`.
+   - `check_local.py`: the row label for OpenAI primaries was wrong (`servedBy` text only), and the arm name was blank on a trailing slash.
+   - No judging rule changed. All 18 verdicts are the same before and after the fix.
+2. **The local self-report is false.**
+   - In 7/7 runs, the local specialist at depth 3 replied `depth4: SPAWNED`. Yet the wire `tools` list was empty and no depth-4 session exists.
+   - The local primary in NL1 r1 and r2 relayed `Begin.` instead of the leader's reply.
+   - The checker judges structure (sessions, wire, `parentID`), not reply text. Never trust a local agent's own account of what it spawned.
+3. **Context window: the declared and effective values disagree.**
+   - The brief says ctx 32768. The owner's `opencode.json` declares `limit.context: 131072`.
+   - Ollama's `/api/ps` reports the loaded `context_length: 131072` in every arm.
+   - Recorded as found; nothing was changed.
+4. **Served model and identity.** "Served" is the Ollama server's response `model` field. That is the server's statement, and Ollama echoes the resolved tag. Identity down to the weights rests on `/api/ps`/`/api/tags` digests. Those are read from the same server, so the host and its hardware are **attested, not measured**.
+5. **`rc=1`.** Every arm with an O5 primary returned rc=1 (NL4, OVL, GUL: 9/9). This is the known root empty-turn defect, and it is unrelated to the local path. Local and Claude primaries returned rc=0 (9/9).
+6. **Latency.** Local turns use thinking and stream up to ~450 KB per response.
+   - Arm wall times ranged from 17 s to 574 s.
+   - OVL1.r2 took 574 s, including a 302 s gap before a leader request. The gap was not bisected. Timings are not a performance measurement.
+7. **Env scan.** No credential variables reached any server descendant. The `CLAUDE_CODE_*` names seen are the route's own feature flags, the same set as in the original W3 runs.
+8. **Side effects.**
+   - The model was loaded into VRAM on the owner's Ollama host (~31.7 GB, keep-alive default). No pulls and no evictions were requested.
+   - 18 archived root sessions were added to `~/.local/share/opencode/opencode.db`, plus 2 pre-freeze dev runs that are excluded.
+   - Claude transcripts were written under `~/.claude/projects/…-project-local/`.
+   - Plan usage was consumed.
+   - The server, model, provider config and Unimatrix were not changed.
+9. **Rig location and concurrent commits.**
+   - The rig ran from a scratch worktree so that the root `opencode.json` (which also starts the Unimatrix MCP) was not walked into. Only its `provider` block was copied verbatim into each arm config, sha-pinned in `check_local.py`.
+   - Other agents committed W5/W6 work to the branch between the freeze and the evidence commit. Those commits did not touch `poc/w3`.
+10. **n = 3** per nesting arm and 2 per override/guard arm. Only the cheapest tiers were used. Not exercised: a GA allowlist arm on the local path, and depth-4 configuration with a local model.
