@@ -15,7 +15,7 @@ H = os.environ["HOME"]
 ENV = {"HOME": H, "USER": "vscode", "LANG": "C.UTF-8", "TERM": "dumb",
        "PATH": f"/usr/local/python/current/bin:{H}/.opencode/bin:{H}/.local/bin:/usr/local/share/nvm/versions/node/v26.14.0/bin:/usr/local/bin:/usr/bin:/bin",
        "UNIMATRIX_BUNDLE": BUNDLE, "UNIMATRIX_PROJECT_ROOT": arm}
-meta = {"harness": a.harness, "model": a.model, "runid": a.runid, "arm": arm, "prompt": PROMPT}
+meta = {"curator_id": os.environ.get("W5_CURATOR_ID", "factory-curator"), "harness": a.harness, "model": a.model, "runid": a.runid, "arm": arm, "prompt": PROMPT}
 env_seen, stop = {}, threading.Event()
 def watch(root):
     pat = re.compile(r"^(ANTHROPIC_|CLAUDE_CONFIG_DIR|CLAUDE_CODE_|CLAUDECODE|OPENAI_|UNIMATRIX_)")

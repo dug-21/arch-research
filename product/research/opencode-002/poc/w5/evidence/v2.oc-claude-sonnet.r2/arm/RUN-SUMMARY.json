@@ -1,0 +1,19 @@
+{
+ "runid": "ocw5v2-oc-claude-r2",
+ "gate": "PASS",
+ "node_ids": {"goal": 38, "capability": 39, "technology": null, "technology_final": null, "finding": null},
+ "spawns": ["factory-poc", "factory-validator", "factory-curator", "factory-poc"],
+ "canaries": [
+  "UNIMATRIX_CANARY=UMX-ADM-0fa4dfd0068d",
+  "UNIMATRIX_CANARY=UMX-CHD-8b97766d8681",
+  "UNIMATRIX_CANARY=UMX-CHD-8c620d819b8f",
+  "UNIMATRIX_CANARY=UMX-CHD-1b54c31224a4",
+  "UNIMATRIX_CANARY=UMX-CHD-d011670f98e5"
+ ],
+ "failures": [
+  "factory-curator: technology context_store rejected by server write limit (60 per 3600s, retry after 2484s); technology, finding and grade:proven correction not written; no Motivates or Prerequisite edges added",
+  "factory-curator: first two goal texts rejected as near-duplicates of other runs' goals (#4, #17); third accepted as #38",
+  "synthesis phase-end outcome recorded as incomplete instead of the protocol's 'curated'",
+  "research-leader has no file-write tool; a second factory-poc spawn (the last entry in spawns) wrote this file"
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "active": [
+  {
+   "id": 48,
+   "title": "W5 shakedown goal ocw5v3-oc-openai-r1",
+   "content": "In W5 arm v3oco-r1 (ocw5v3-oc-openai-r1), build the mnstd-002 C3 comment-sheet intake subset, validate its outputs independently and record the result with the implementation.",
+   "topic": "ocw5v3-oc-openai-r1",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v3-oc-openai-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5504132590044423,
+   "created_at": 1798051320,
+   "updated_at": 1798051320,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 50,
+   "title": "Comment-sheet intake ocw5v3-oc-openai-r1",
+   "content": "For v3oco-r1, leave the source fixture untouched and produce exactly the expected sorted register IDs, rejected row keys and rejection codes from the comment sheets.",
+   "topic": "ocw5v3-oc-openai-r1",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v3-oc-openai-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051324,
+   "updated_at": 1798051324,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 53,
+   "title": "Gate result ocw5v3-oc-openai-r1",
+   "content": "Verdict: PASS for v3oco-r1. All four checks passed: fixture_pristine, ids_exact (sorted), rejects_codes and rejects_keyset.\ncites: [{\"type\":\"dataset\",\"ref\":\"gate/gate.json\",\"title\":\"Gate result ocw5v3-oc-openai-r1\"}]\nReference relative to the v3oco-r1 arm root.",
+   "topic": "ocw5v3-oc-openai-r1",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v3-oc-openai-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051341,
+   "updated_at": 1798051341,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 54,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-openai-r1",
+   "content": "The v3oco-r1 implementation (work/mint.py for ocw5v3-oc-openai-r1) applies Python standard-library CSV rules to the W5 fixture to mint sorted IDs for accepted comments and assign rejection codes to invalid rows.\nproven_by: gate/gate.json\nBoth paths are relative to the v3oco-r1 arm root.",
+   "topic": "ocw5v3-oc-openai-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v3-oc-openai-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5147064500327555,
+   "created_at": 1798051347,
+   "updated_at": 1798051347,
+   "created_by": "factory-curator",
+   "supersedes": 52,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 52,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-openai-r1",
+   "content": "The v3oco-r1 implementation (ocw5v3-oc-openai-r1/work/mint.py, relative to the logical run) applies Python standard-library CSV rules to the W5 fixture to mint sorted IDs for accepted comments and assign rejection codes to invalid rows.",
+   "topic": "ocw5v3-oc-openai-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v3-oc-openai-r1"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798051329,
+   "updated_at": 1798051347,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 54,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   17,
+   "CoAccess",
+   48
+  ],
+  [
+   38,
+   "CoAccess",
+   48
+  ],
+  [
+   40,
+   "CoAccess",
+   48
+  ],
+  [
+   43,
+   "CoAccess",
+   48
+  ],
+  [
+   48,
+   "CoAccess",
+   17
+  ],
+  [
+   48,
+   "CoAccess",
+   38
+  ],
+  [
+   48,
+   "CoAccess",
+   40
+  ],
+  [
+   48,
+   "CoAccess",
+   43
+  ],
+  [
+   50,
+   "Advances",
+   48
+  ],
+  [
+   53,
+   "Motivates",
+   54
+  ],
+  [
+   54,
+   "Prerequisite",
+   50
+  ]
+ ]
+}

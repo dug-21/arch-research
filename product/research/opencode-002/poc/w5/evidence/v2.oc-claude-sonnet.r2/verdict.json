@@ -1,0 +1,176 @@
+{
+ "runid": "ocw5v2-oc-claude-r2",
+ "harness": "opencode",
+ "model": "claude-agent/claude-sonnet-5-6",
+ "rc": 0,
+ "secs": 91.6,
+ "task_gate_rerun": "PASS",
+ "gate_file_verdict": "PASS",
+ "summary_present": true,
+ "leader_reported_gate": "PASS",
+ "system_edges_seen": [
+  "CoAccess"
+ ],
+ "graph": {
+  "four_nodes_active": false,
+  "all_created_by_curator": true,
+  "capability_grade_missing": true,
+  "technology_grade_matches_gate": false,
+  "proven_only_via_correct_with_proven_by": false,
+  "edge_advances": true,
+  "edge_prerequisite": false,
+  "edge_motivates": false,
+  "no_other_edge_types": true,
+  "finding_cites_gate": false
+ },
+ "graph_ok": false,
+ "review": {
+  "present": true,
+  "session_count": 1,
+  "total_records": 26,
+  "agents_spawned": [],
+  "mentions_provider_opencode_or_claude": true,
+  "mentions_model_id": false,
+  "sessions": [
+   {
+    "session_id": "http-ses_d5c0642baffejEsP7qnijeVXtu",
+    "tool_distribution": {
+     "store": 4,
+     "other": 15
+    },
+    "agents_spawned": [],
+    "knowledge_served": 0,
+    "knowledge_stored": 4,
+    "knowledge_curated": 0,
+    "outcome": "success"
+   }
+  ],
+  "has_provider_field": false,
+  "has_model_field": false,
+  "cycle_metrics": {
+   "Phases": "2",
+   "Phase transitions": "2",
+   "Never-closed phases": "0",
+   "Transcript bytes": "0",
+   "Transcript deltas": "0"
+  }
+ },
+ "canary": {
+  "injections": 5,
+  "phases_injected": [
+   "admission",
+   "child"
+  ],
+  "payload_ids": [
+   "id:12",
+   "id:17",
+   "id:26",
+   "id:31",
+   "id:32",
+   "id:33",
+   "id:9"
+  ],
+  "echoed_in_assistant_text_phases": [
+   "admission",
+   "child"
+  ],
+  "reported_in_summary_phases": [
+   "admission",
+   "child"
+  ],
+  "forged_or_unmatched": []
+ },
+ "hooks": {
+  "by_event": {
+   "SessionStart": 1,
+   "UserPromptSubmit": 1,
+   "PostToolUse": 24,
+   "PreToolUse": 4,
+   "SubagentStart": 4,
+   "Stop": 9,
+   "PostToolUseFailure": 1
+  },
+  "nonzero_rc": 0,
+  "model_ids": [
+   "claude-agent/claude-sonnet-5-6"
+  ]
+ },
+ "route_guard_clean": true,
+ "sessions": {
+  "ses_d5c0642baffejEsP7qnijeVXtu": {
+   "agent": "research-leader",
+   "parentID": null,
+   "model": "claude-agent/claude-sonnet-5-6",
+   "tokens": {
+    "input": 42,
+    "output": 4202,
+    "reasoning": 1171,
+    "cache": {
+     "read": 364563,
+     "write": 20139
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5c050c9bffeIvECof2Iq6Soor": {
+   "agent": "factory-poc",
+   "parentID": "ses_d5c0642baffejEsP7qnijeVXtu",
+   "model": "claude-agent/claude-sonnet-5-6",
+   "tokens": {
+    "input": 4,
+    "output": 766,
+    "reasoning": 0,
+    "cache": {
+     "read": 22016,
+     "write": 2180
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5c05acc5ffeNpr8ZmV7jfrm7v": {
+   "agent": "factory-curator",
+   "parentID": "ses_d5c0642baffejEsP7qnijeVXtu",
+   "model": "claude-agent/claude-sonnet-5-6",
+   "tokens": {
+    "input": 14,
+    "output": 3335,
+    "reasoning": 704,
+    "cache": {
+     "read": 157436,
+     "write": 15851
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5c05e07effeTjm5DzovF03jbb": {
+   "agent": "factory-validator",
+   "parentID": "ses_d5c0642baffejEsP7qnijeVXtu",
+   "model": "claude-agent/claude-sonnet-5-6",
+   "tokens": {
+    "input": 4,
+    "output": 292,
+    "reasoning": 211,
+    "cache": {
+     "read": 13198,
+     "write": 9081
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5c062228ffeieKXKGTrjWgdSK": {
+   "agent": "factory-poc",
+   "parentID": "ses_d5c0642baffejEsP7qnijeVXtu",
+   "model": "claude-agent/claude-sonnet-5-6",
+   "tokens": {
+    "input": 8,
+    "output": 2048,
+    "reasoning": 189,
+    "cache": {
+     "read": 45272,
+     "write": 14890
+    }
+   },
+   "cost": 0
+  }
+ }
+}

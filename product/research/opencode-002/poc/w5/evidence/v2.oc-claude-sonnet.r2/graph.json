@@ -1,0 +1,120 @@
+{
+ "active": [
+  {
+   "id": 38,
+   "title": "W5 shakedown goal ocw5v2-oc-claude-r2",
+   "content": "ocw5v2-oc-claude-r2: a Python-stdlib script (work/mint.py) must read four ISO comment sheets, including the seeded-invalid de-mallory.csv, and write register-ids.json and rejects.json that pass an independent gate.",
+   "topic": "ocw5v2-oc-claude-r2",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v2-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5606989732901566,
+   "created_at": 1798047436,
+   "updated_at": 1798047436,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 39,
+   "title": "Comment-sheet intake ocw5v2-oc-claude-r2",
+   "content": "Capability for run ocw5v2-oc-claude-r2: intake of ISO comment sheets that mints register ids for accepted rows and records every rejected row with its reason codes (SPEC.md, mnstd-002 C3 subset).",
+   "topic": "ocw5v2-oc-claude-r2",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v2-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047439,
+   "updated_at": 1798047439,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [],
+ "edges": [
+  [
+   4,
+   "CoAccess",
+   38
+  ],
+  [
+   9,
+   "CoAccess",
+   38
+  ],
+  [
+   17,
+   "CoAccess",
+   38
+  ],
+  [
+   23,
+   "CoAccess",
+   38
+  ],
+  [
+   33,
+   "CoAccess",
+   38
+  ],
+  [
+   38,
+   "CoAccess",
+   4
+  ],
+  [
+   38,
+   "CoAccess",
+   9
+  ],
+  [
+   38,
+   "CoAccess",
+   17
+  ],
+  [
+   38,
+   "CoAccess",
+   23
+  ],
+  [
+   38,
+   "CoAccess",
+   33
+  ],
+  [
+   38,
+   "CoAccess",
+   40
+  ],
+  [
+   38,
+   "CoAccess",
+   48
+  ],
+  [
+   39,
+   "Advances",
+   38
+  ],
+  [
+   40,
+   "CoAccess",
+   38
+  ],
+  [
+   48,
+   "CoAccess",
+   38
+  ]
+ ]
+}

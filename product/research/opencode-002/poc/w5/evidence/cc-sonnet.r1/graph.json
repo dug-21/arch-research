@@ -1,0 +1,150 @@
+{
+ "active": [
+  {
+   "id": 4,
+   "title": "W5 shakedown goal ocw5-cc-sonnet-r1",
+   "content": "Shakedown: comment-sheet intake (mnstd-002 C3 subset) built, gated and curated.",
+   "topic": "ocw5-cc-sonnet-r1",
+   "category": "goal",
+   "tags": [
+    "run:ocw5-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.565236788416207,
+   "created_at": 1798046591,
+   "updated_at": 1798046591,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 5,
+   "title": "Comment-sheet intake ocw5-cc-sonnet-r1",
+   "content": "Capability: comment-sheet intake (mnstd-002 C3 subset).",
+   "topic": "ocw5-cc-sonnet-r1",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.535493765503286,
+   "created_at": 1798046593,
+   "updated_at": 1798046593,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 7,
+   "title": "Gate result ocw5-cc-sonnet-r1",
+   "content": "Gate verdict: PASS. All four checks ok: fixture_pristine, ids_exact, rejects_codes, rejects_keyset.\ncites: arms/cc-r1/gate/gate.json (path relative to the w5 run directory)",
+   "topic": "ocw5-cc-sonnet-r1",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798046606,
+   "updated_at": 1798046606,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 8,
+   "title": "Stdlib CSV intake rule engine ocw5-cc-sonnet-r1",
+   "content": "Technology: standard-library CSV intake rule engine for comment sheets.\nproven_by: arms/cc-r1/gate/gate.json (path relative to the w5 run directory)",
+   "topic": "ocw5-cc-sonnet-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5641860201677157,
+   "created_at": 1798046608,
+   "updated_at": 1798046608,
+   "created_by": "factory-curator",
+   "supersedes": 6,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 6,
+   "title": "Stdlib CSV intake rule engine ocw5-cc-sonnet-r1",
+   "content": "Technology: standard-library CSV intake rule engine for comment sheets.",
+   "topic": "ocw5-cc-sonnet-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5-cc-sonnet-r1"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798046596,
+   "updated_at": 1798046608,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 8,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   4,
+   "CoAccess",
+   9
+  ],
+  [
+   4,
+   "CoAccess",
+   17
+  ],
+  [
+   4,
+   "CoAccess",
+   38
+  ],
+  [
+   5,
+   "Advances",
+   4
+  ],
+  [
+   7,
+   "Motivates",
+   8
+  ],
+  [
+   8,
+   "Prerequisite",
+   5
+  ],
+  [
+   9,
+   "CoAccess",
+   4
+  ],
+  [
+   17,
+   "CoAccess",
+   4
+  ],
+  [
+   38,
+   "CoAccess",
+   4
+  ]
+ ]
+}

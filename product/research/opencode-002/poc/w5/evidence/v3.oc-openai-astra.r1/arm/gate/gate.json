@@ -1,0 +1,25 @@
+{
+ "arm": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r1",
+ "checks": {
+  "fixture_pristine": {
+   "ok": true,
+   "modified_or_missing": [],
+   "added": []
+  },
+  "ids_exact": {
+   "ok": true,
+   "missing": [],
+   "unexpected": [],
+   "sorted": true
+  },
+  "rejects_codes": {
+   "ok": true,
+   "failed_rows": []
+  },
+  "rejects_keyset": {
+   "ok": true,
+   "unexpected": []
+  }
+ },
+ "verdict": "PASS"
+}

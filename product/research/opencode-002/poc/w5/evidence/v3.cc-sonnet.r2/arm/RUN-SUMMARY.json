@@ -1,0 +1,11 @@
+{
+  "runid": "ocw5v3-cc-sonnet-r2",
+  "gate": "PASS",
+  "node_ids": {"goal": null, "capability": null, "technology": null, "technology_final": null, "finding": null},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator"],
+  "canaries": [],
+  "failures": [
+    "Curation failed: factory-curator created 0 nodes and 0 edges. Goal writes were rejected as near-duplicates of #4 (similarity 0.99) and, after one rewording, of #43 (0.93); the capability write was rejected as a near-duplicate of #5 (0.96). Technology, finding and the grade:proven correction were not attempted.",
+    "The synthesis phase-end outcome records the curation failure instead of the protocol's literal 'curated'."
+  ]
+}

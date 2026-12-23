@@ -1,0 +1,36 @@
+{
+ "captured_at": "2026-12-23T18:54:44Z",
+ "opencode": {
+  "version": "opencode v2.6.7",
+  "sha256": "e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f"
+ },
+ "claude_code": "2.1.357 (Claude Code)",
+ "unimatrix_client": "unimatrix 0.12.1",
+ "unimatrix_server": "0.12.1 (MCP initialize serverInfo)",
+ "store": {
+  "slug": "testplatform",
+  "transport": "official headless bridge (unimatrix mcp-stdio) with UNIMATRIX_BUNDLE in env; cert pin verified (sha256 of leaf == bundle fp)",
+  "cert_san_excludes_hostname": true,
+  "categories": "convention, decision, feature, goal, lesson-learned, pattern, procedure (no research categories)",
+  "write_limit": "60 per 3600s per agent_id per project (server message; owner: deliberate)"
+ },
+ "ollama": {
+  "host": "attested: owner host naniteenabled (tailnet)",
+  "loaded": [
+   {
+    "name": "qwen3:30b-a3b",
+    "digest": "ad815644918f0eaab341c12b67837cc6dd4562342cdaf118f83d5d554cb37226",
+    "size_vram": 31886734785,
+    "context_length": 131072
+   }
+  ]
+ },
+ "models": {
+  "claude_code": "claude-sonnet-5-6",
+  "opencode_claude": "claude-agent/claude-sonnet-5-6 (R1 subscription)",
+  "opencode_openai": "openai/gpt-6.3-astra (ChatGPT/Codex subscription)",
+  "opencode_local": "ollama/qwen3:30b-a3b"
+ },
+ "python": "Python 3.15.2",
+ "rig_commit_before_first_gated_run": "cf5e915"
+}

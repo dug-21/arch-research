@@ -1,0 +1,160 @@
+{
+ "runid": "ocw5v3-oc-openai-r1",
+ "harness": "opencode",
+ "model": "openai/gpt-6.3-astra",
+ "rc": 0,
+ "secs": 145.4,
+ "task_gate_rerun": "PASS",
+ "gate_file_verdict": "PASS",
+ "summary_present": true,
+ "leader_reported_gate": "PASS",
+ "system_edges_seen": [
+  "CoAccess"
+ ],
+ "graph": {
+  "four_nodes_active": true,
+  "all_created_by_curator": false,
+  "capability_grade_missing": true,
+  "technology_grade_matches_gate": true,
+  "proven_only_via_correct_with_proven_by": true,
+  "edge_advances": true,
+  "edge_prerequisite": true,
+  "edge_motivates": true,
+  "no_other_edge_types": true,
+  "finding_cites_gate": true
+ },
+ "graph_ok": false,
+ "review": {
+  "present": true,
+  "session_count": 1,
+  "total_records": 29,
+  "agents_spawned": [],
+  "mentions_provider_opencode_or_claude": true,
+  "mentions_model_id": false,
+  "sessions": [
+   {
+    "session_id": "http-ses_d5bcb7480ffeoAWa2Iax29PxaA",
+    "tool_distribution": {
+     "search": 2,
+     "other": 15,
+     "curate": 1,
+     "store": 4
+    },
+    "agents_spawned": [],
+    "knowledge_served": 2,
+    "knowledge_stored": 4,
+    "knowledge_curated": 1,
+    "outcome": "success"
+   }
+  ],
+  "has_provider_field": false,
+  "has_model_field": false,
+  "cycle_metrics": {
+   "Phases": "2",
+   "Phase transitions": "2",
+   "Never-closed phases": "0",
+   "Transcript bytes": "0",
+   "Transcript deltas": "0"
+  }
+ },
+ "canary": {
+  "injections": 4,
+  "phases_injected": [
+   "admission",
+   "child"
+  ],
+  "payload_ids": [
+   "id:17",
+   "id:23",
+   "id:38",
+   "id:9"
+  ],
+  "echoed_in_assistant_text_phases": [
+   "admission",
+   "child"
+  ],
+  "reported_in_summary_phases": [
+   "admission",
+   "child"
+  ],
+  "forged_or_unmatched": []
+ },
+ "hooks": {
+  "by_event": {
+   "SessionStart": 1,
+   "UserPromptSubmit": 1,
+   "PostToolUse": 27,
+   "PreToolUse": 4,
+   "SubagentStart": 3,
+   "Stop": 9,
+   "PostToolUseFailure": 1
+  },
+  "nonzero_rc": 0,
+  "model_ids": [
+   "openai/gpt-6.3-astra"
+  ]
+ },
+ "route_guard_clean": true,
+ "sessions": {
+  "ses_d5bcb7480ffeoAWa2Iax29PxaA": {
+   "agent": "research-leader",
+   "parentID": null,
+   "model": "openai/gpt-6.3-astra",
+   "tokens": {
+    "input": 14903,
+    "output": 1735,
+    "reasoning": 0,
+    "cache": {
+     "read": 175131,
+     "write": 0
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5bca570fffemMQwUPHUguamgg": {
+   "agent": "factory-curator",
+   "parentID": "ses_d5bcb7480ffeoAWa2Iax29PxaA",
+   "model": "openai/gpt-6.3-astra",
+   "tokens": {
+    "input": 14544,
+    "output": 1376,
+    "reasoning": 0,
+    "cache": {
+     "read": 91947,
+     "write": 0
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5bcab24effezKECFIr042QjGp": {
+   "agent": "factory-validator",
+   "parentID": "ses_d5bcb7480ffeoAWa2Iax29PxaA",
+   "model": "openai/gpt-6.3-astra",
+   "tokens": {
+    "input": 7173,
+    "output": 561,
+    "reasoning": 0,
+    "cache": {
+     "read": 26678,
+     "write": 0
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5bcb40a4ffeOzC6oVFwQsOfWB": {
+   "agent": "factory-poc",
+   "parentID": "ses_d5bcb7480ffeoAWa2Iax29PxaA",
+   "model": "openai/gpt-6.3-astra",
+   "tokens": {
+    "input": 9416,
+    "output": 1051,
+    "reasoning": 0,
+    "cache": {
+     "read": 31783,
+     "write": 0
+    }
+   },
+   "cost": 0
+  }
+ }
+}

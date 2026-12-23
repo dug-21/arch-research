@@ -1,0 +1,99 @@
+{
+ "harness": "opencode",
+ "model": "openai/gpt-6.3-astra",
+ "runid": "ocw5-oc-openai-r1",
+ "arm": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1",
+ "prompt": "You are the research-leader for shakedown run ocw5-oc-openai-r1. Read /tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1/SHAKEDOWN.md and execute it exactly, step by step, from start to finish.",
+ "started": 1798046773.6334984,
+ "rc": 0,
+ "secs": 17.9,
+ "root": "ses_d5c0f8b82ffe1Cq9tcw399Jbyz",
+ "sessions": {
+  "ses_d5c0f8b82ffe1Cq9tcw399Jbyz": {
+   "data": {
+    "id": "ses_d5c0f8b82ffe1Cq9tcw399Jbyz",
+    "projectID": "287fc901475d696dd2a630395cc33df628fb7c66",
+    "agent": "research-leader",
+    "model": {
+     "id": "gpt-6.3-astra",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 11823,
+     "output": 182,
+     "reasoning": 69,
+     "cache": {
+      "read": 54112,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798046774401,
+     "updated": 1798046791443,
+     "busy": 1798046775233,
+     "idle": 1798046791452,
+     "archived": 1798046774407
+    },
+    "title": "OCW5 OpenAI shakedown run",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+    }
+   }
+  }
+ },
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  },
+  {
+   "cmd": "git",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/oco-r1"
+   }
+  }
+ ],
+ "finished": 1798046797.2013314
+}

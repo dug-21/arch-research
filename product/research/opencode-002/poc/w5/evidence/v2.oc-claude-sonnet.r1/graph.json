@@ -1,0 +1,130 @@
+{
+ "active": [
+  {
+   "id": 28,
+   "title": "W5 shakedown goal ocw5v2-oc-claude-r1",
+   "content": "For ocw5v2-oc-claude-r1, the OpenCode-hosted Claude arm (directory v2occ-r1) must turn the fixture comment sheets into accepted IDs and coded rejects that satisfy the gate checks fixture_pristine, ids_exact, rejects_codes and rejects_keyset, then record the outcome in the graph.",
+   "topic": "ocw5v2-oc-claude-r1",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v2-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5349846875758708,
+   "created_at": 1798047205,
+   "updated_at": 1798047205,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 29,
+   "title": "Comment-sheet intake ocw5v2-oc-claude-r1",
+   "content": "Capability for run ocw5v2-oc-claude-r1 (arm v2occ-r1): take in comment sheets (mnstd-002 C3 subset), emitting accepted IDs and coded rejects that the run's gate can check.",
+   "topic": "ocw5v2-oc-claude-r1",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v2-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047208,
+   "updated_at": 1798047208,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 31,
+   "title": "Gate result ocw5v2-oc-claude-r1",
+   "content": "ocw5v2-oc-claude-r1 passed its gate. Output of work/mint.py in arm v2occ-r1: 10 register ids accepted (FR-01-001..004, GB-01-001..004, GB-02-001..002) and 11 rows rejected, all from de-mallory.csv. Gate found ids exact and sorted, reject codes and keyset matching, fixture untouched.\ncites: arms/v2occ-r1/gate/gate.json (path relative to the w5 run directory)",
+   "topic": "ocw5v2-oc-claude-r1",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v2-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047231,
+   "updated_at": 1798047231,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 32,
+   "title": "Stdlib CSV intake rule engine ocw5v2-oc-claude-r1",
+   "content": "ocw5v2-oc-claude-r1 implementation, work/mint.py in arm v2occ-r1 (imports only csv, json, re, pathlib): parses \"#key: value\" sheet headers, validates each row's required fields, member-body code, comment type, repeated id, empty observations column and clause/element locators against locators.json, then writes register ids of the form MB-sheet-row (sheet ordinal by date then reviewer) to register-ids.json and per-row reason lists to rejects.json.\nproven_by: arms/v2occ-r1/gate/gate.json (path relative to the w5 run directory); gate verdict PASS on this run's fixture.",
+   "topic": "ocw5v2-oc-claude-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v2-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.535493765503286,
+   "created_at": 1798047235,
+   "updated_at": 1798047235,
+   "created_by": "factory-curator",
+   "supersedes": 30,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 30,
+   "title": "Stdlib CSV intake rule engine ocw5v2-oc-claude-r1",
+   "content": "ocw5v2-oc-claude-r1 implementation, work/mint.py in arm v2occ-r1 (imports only csv, json, re, pathlib): parses \"#key: value\" sheet headers, validates each row's required fields, member-body code, comment type, repeated id, empty observations column and clause/element locators against locators.json, then writes register ids of the form MB-sheet-row (sheet ordinal by date then reviewer) to register-ids.json and per-row reason lists to rejects.json.",
+   "topic": "ocw5v2-oc-claude-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v2-oc-claude-r1"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798047218,
+   "updated_at": 1798047235,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 32,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   27,
+   "Supports",
+   31
+  ],
+  [
+   29,
+   "Advances",
+   28
+  ],
+  [
+   31,
+   "Motivates",
+   32
+  ],
+  [
+   32,
+   "Prerequisite",
+   29
+  ],
+  [
+   32,
+   "Supports",
+   31
+  ]
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "runid": "ocw5v2-oc-qwen-r1",
+ "harness": "opencode",
+ "model": "ollama/qwen3:30b-a3b",
+ "rc": 0,
+ "secs": 599.6,
+ "task_gate_rerun": "FAIL",
+ "gate_file_verdict": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+ "summary_present": false,
+ "leader_reported_gate": null,
+ "system_edges_seen": [],
+ "graph": {
+  "four_nodes_active": false,
+  "all_created_by_curator": false,
+  "capability_grade_missing": false,
+  "technology_grade_matches_gate": false,
+  "proven_only_via_correct_with_proven_by": true,
+  "edge_advances": false,
+  "edge_prerequisite": false,
+  "edge_motivates": false,
+  "no_other_edge_types": true,
+  "finding_cites_gate": false
+ },
+ "graph_ok": false,
+ "review": {
+  "present": true,
+  "session_count": 1,
+  "total_records": 9,
+  "agents_spawned": [],
+  "mentions_provider_opencode_or_claude": false,
+  "mentions_model_id": false,
+  "sessions": [
+   {
+    "session_id": "http-ses_d5bd8997bffedDuJi4FESY6ikb",
+    "tool_distribution": {
+     "other": 7
+    },
+    "agents_spawned": [],
+    "knowledge_served": 0,
+    "knowledge_stored": 0,
+    "knowledge_curated": 0,
+    "outcome": "success"
+   }
+  ],
+  "has_provider_field": false,
+  "has_model_field": false,
+  "cycle_metrics": {
+   "Phases": "0",
+   "Phase transitions": "0",
+   "Never-closed phases": "0",
+   "Transcript bytes": "0",
+   "Transcript deltas": "0"
+  }
+ },
+ "canary": {
+  "injections": 3,
+  "phases_injected": [
+   "admission",
+   "child"
+  ],
+  "payload_ids": [
+   "id:17",
+   "id:33",
+   "id:38",
+   "id:4",
+   "id:9"
+  ],
+  "echoed_in_assistant_text_phases": [],
+  "reported_in_summary_phases": [],
+  "forged_or_unmatched": []
+ },
+ "hooks": {
+  "by_event": {
+   "SessionStart": 1,
+   "UserPromptSubmit": 1,
+   "PreToolUse": 3,
+   "PostToolUse": 9,
+   "SubagentStart": 2,
+   "Stop": 4
+  },
+  "nonzero_rc": 0,
+  "model_ids": [
+   "ollama/qwen3:30b-a3b"
+  ]
+ },
+ "route_guard_clean": true,
+ "sessions": {
+  "ses_d5bd8997bffedDuJi4FESY6ikb": {
+   "agent": "research-leader",
+   "parentID": null,
+   "model": "ollama/qwen3:30b-a3b",
+   "tokens": {
+    "input": 19981,
+    "output": 11570,
+    "reasoning": 0,
+    "cache": {
+     "read": 43702,
+     "write": 0
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5bd6177fffeuYTRX21iiaE2lA": {
+   "agent": "factory-validator",
+   "parentID": "ses_d5bd8997bffedDuJi4FESY6ikb",
+   "model": "ollama/qwen3:30b-a3b",
+   "tokens": {
+    "input": 6246,
+    "output": 4269,
+    "reasoning": 0,
+    "cache": {
+     "read": 5,
+     "write": 0
+    }
+   },
+   "cost": 0
+  },
+  "ses_d5bd61783ffec7LWKwitDqsA0T": {
+   "agent": "factory-poc",
+   "parentID": "ses_d5bd8997bffedDuJi4FESY6ikb",
+   "model": "ollama/qwen3:30b-a3b",
+   "tokens": {
+    "input": 14804,
+    "output": 9038,
+    "reasoning": 0,
+    "cache": {
+     "read": 6790,
+     "write": 0
+    }
+   },
+   "cost": 0
+  }
+ }
+}

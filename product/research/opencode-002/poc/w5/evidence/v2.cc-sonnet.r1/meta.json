@@ -1,0 +1,427 @@
+{
+ "harness": "claude",
+ "model": "claude-sonnet-5-6",
+ "runid": "ocw5v2-cc-sonnet-r1",
+ "arm": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+ "prompt": "You are the research-leader for shakedown run ocw5v2-cc-sonnet-r1. Read /tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1/SHAKEDOWN.md and execute it exactly, step by step, from start to finish.",
+ "started": 1798047049.685285,
+ "rc": 0,
+ "secs": 99.3,
+ "env_descendants": [
+  {
+   "cmd": "claude",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "CLAUDE_CODE_LAUNCHED_BY_SESSION_IDS": "<set,len=36>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "zsh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDECODE": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+    "CLAUDE_CODE_AGENT": "<set,len=15>",
+    "CLAUDE_CODE_MESSAGING_TOKEN": "<set,len=32>",
+    "CLAUDE_CODE_SESSION_ATTENDED": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_SESSION": "<set,len=1>",
+    "CLAUDE_CODE_CHILD_NOTES_DIR": "<set,len=120>",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "CLAUDE_CODE_SESSION_ID": "<set,len=36>",
+    "CLAUDECODE": "<set,len=1>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v2cc-r1",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "<set,len=1>",
+    "CLAUDE_CODE_PERSONS_COREDUMP_FILTER": "<set,len=4>",
+    "CLAUDE_CODE_MESSAGING_SOCKET": "<set,len=26>"
+   }
+  }
+ ],
+ "finished": 1798047148.946445
+}

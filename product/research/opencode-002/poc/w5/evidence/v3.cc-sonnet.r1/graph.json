@@ -1,0 +1,140 @@
+{
+ "active": [
+  {
+   "id": 43,
+   "title": "W5 shakedown goal ocw5v3-cc-sonnet-r1",
+   "content": "Run ocw5v3-cc-sonnet-r1 (W5 v3 arm, Claude Code, Sonnet, repetition 1) has its own goal, separate from the goals of earlier runs: \"Shakedown: comment-sheet intake (mnstd-002 C3 subset) built, gated and curated\".",
+   "topic": "ocw5v3-cc-sonnet-r1",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v3-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5464132590044423,
+   "created_at": 1798051300,
+   "updated_at": 1798051300,
+   "created_by": "factory-curator-w5-claudecode",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 45,
+   "title": "Comment-sheet intake ocw5v3-cc-sonnet-r1",
+   "content": "Run ocw5v3-cc-sonnet-r1 (W5 v3 arm, Claude Code, Sonnet, repetition 1) tracks its own capability node, distinct from earlier runs: comment-sheet intake (mnstd-002 C3 subset). Its gate checks are fixture_pristine, ids_exact, rejects_codes and rejects_keyset, recorded under arms/v3cc-r1/gate.",
+   "topic": "ocw5v3-cc-sonnet-r1",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v3-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5414132590044423,
+   "created_at": 1798051307,
+   "updated_at": 1798051307,
+   "created_by": "factory-curator-w5-claudecode",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 49,
+   "title": "Gate result ocw5v3-cc-sonnet-r1",
+   "content": "Finding specific to run ocw5v3-cc-sonnet-r1 (W5 v3 arm, Claude Code, Sonnet, repetition 1), separate from the gate results of earlier runs. The curator read this run's gate file and it records verdict PASS: fixture_pristine ok (nothing modified, missing or added), ids_exact ok (nothing missing or unexpected, output sorted), rejects_codes ok (no failed rows), rejects_keyset ok (no unexpected keys). It supports technology #47 for capability #45.\ncites: arms/v3cc-r1/gate/gate.json (path relative to the w5 scratchpad directory)",
+   "topic": "ocw5v3-cc-sonnet-r1",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v3-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051322,
+   "updated_at": 1798051322,
+   "created_by": "factory-curator-w5-claudecode",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 51,
+   "title": "Stdlib CSV intake rule engine ocw5v3-cc-sonnet-r1",
+   "content": "Technology for run ocw5v3-cc-sonnet-r1 (W5 v3 arm, Claude Code, Sonnet, repetition 1): a rule engine using only the Python standard library for CSV comment-sheet intake (mnstd-002 C3 subset), emitting accepted ids and coded rejects. This node is specific to the artifact built in arms/v3cc-r1.\nproven_by: arms/v3cc-r1/gate/gate.json (path relative to the w5 scratchpad directory; gate verdict PASS)",
+   "topic": "ocw5v3-cc-sonnet-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v3-cc-sonnet-r1"
+   ],
+   "status": "active",
+   "confidence": 0.550493765503286,
+   "created_at": 1798051326,
+   "updated_at": 1798051326,
+   "created_by": "factory-curator-w5-claudecode",
+   "supersedes": 47,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 47,
+   "title": "Stdlib CSV intake rule engine ocw5v3-cc-sonnet-r1",
+   "content": "Technology for run ocw5v3-cc-sonnet-r1 (W5 v3 arm, Claude Code, Sonnet, repetition 1): a rule engine using only the Python standard library for CSV comment-sheet intake (mnstd-002 C3 subset), emitting accepted ids and coded rejects. This node is specific to the artifact built in arms/v3cc-r1.",
+   "topic": "ocw5v3-cc-sonnet-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v3-cc-sonnet-r1"
+   ],
+   "status": "deprecated",
+   "confidence": 0.529493765503286,
+   "created_at": 1798051310,
+   "updated_at": 1798051326,
+   "created_by": "factory-curator-w5-claudecode",
+   "supersedes": null,
+   "superseded_by": 51,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   40,
+   "CoAccess",
+   43
+  ],
+  [
+   43,
+   "CoAccess",
+   40
+  ],
+  [
+   43,
+   "CoAccess",
+   48
+  ],
+  [
+   45,
+   "Advances",
+   43
+  ],
+  [
+   48,
+   "CoAccess",
+   43
+  ],
+  [
+   49,
+   "Motivates",
+   51
+  ],
+  [
+   51,
+   "Prerequisite",
+   45
+  ]
+ ]
+}

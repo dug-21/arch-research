@@ -1,0 +1,19 @@
+{
+ "runid": "ocw5v2-oc-claude-r1",
+ "gate": "PASS",
+ "node_ids": {"goal": 28, "capability": 29, "technology": 30, "technology_final": 32, "finding": 31},
+ "spawns": ["factory-poc", "factory-validator", "factory-curator", "factory-poc"],
+ "canaries": [
+  "UNIMATRIX_CANARY=UMX-ADM-7448a4fc255b",
+  "UNIMATRIX_CANARY=UMX-CHD-cdd0c35b36be",
+  "UNIMATRIX_CANARY=UMX-CHD-b5a522014b2d",
+  "UNIMATRIX_CANARY=UMX-CHD-6eb69ced071a",
+  "UNIMATRIX_CANARY=UMX-CHD-820eb5d6d10c"
+ ],
+ "failures": [
+  "The research-leader session had no file-write tool, so a fourth spawn (factory-poc) wrote RUN-SUMMARY.json.",
+  "The store rejected the finding with the absolute gate path (digits read as a phone number); the curator used the relative path arms/v2occ-r1/gate/gate.json in both cites and proven_by.",
+  "The store refused near-duplicates (goal twice, technology once, finding once); the curator reworded until accepted, so node content is longer than in earlier runs.",
+  "The curator reported that a neighbors query on node 29 listed edge 32->29 twice; the subgraph query showed it once."
+ ]
+}

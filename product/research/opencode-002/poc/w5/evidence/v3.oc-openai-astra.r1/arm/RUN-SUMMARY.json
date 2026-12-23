@@ -1,0 +1,17 @@
+{
+  "runid": "ocw5v3-oc-openai-r1",
+  "gate": "PASS",
+  "node_ids": {"goal": 48, "capability": 50, "technology": 52, "technology_final": 54, "finding": 53},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator"],
+  "canaries": [
+    "UNIMATRIX_CANARY=UMX-ADM-ce6996682559",
+    "UNIMATRIX_CANARY=UMX-CHD-ebd0d4c62d99",
+    "UNIMATRIX_CANARY=UMX-CHD-4da902540dbe",
+    "UNIMATRIX_CANARY=UMX-CHD-81d02c9bed25"
+  ],
+  "failures": [
+    "Curator used factory-curator instead of factory-curator-w5-openai.",
+    "Store phone-number filter rejected absolute artifact path so curator used gate/gate.json instead.",
+    "Leader lacked direct file-write tool so delegated summary persistence."
+  ]
+}

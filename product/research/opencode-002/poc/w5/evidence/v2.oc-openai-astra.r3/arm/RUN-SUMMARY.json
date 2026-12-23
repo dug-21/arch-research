@@ -1,0 +1,16 @@
+{
+  "runid": "ocw5v2-oc-openai-r3",
+  "gate": "PASS",
+  "node_ids": {"goal": null, "capability": null, "technology": null, "technology_final": null, "finding": null},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator"],
+  "canaries": [
+    "UNIMATRIX_CANARY=UMX-ADM-6f2b9185c997",
+    "UNIMATRIX_CANARY=UMX-CHD-7634172f1cd5",
+    "UNIMATRIX_CANARY=UMX-CHD-4b71bbd80837",
+    "UNIMATRIX_CANARY=UMX-CHD-dca5214e315f"
+  ],
+  "failures": [
+    "factory-curator reported context_store rate limit, retry after 2258 seconds; no nodes or edges created.",
+    "Synthesis recorded blocked rather than curated."
+  ]
+}
