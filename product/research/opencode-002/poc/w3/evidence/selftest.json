@@ -1,0 +1,79 @@
+[
+ {
+  "case": "green openai-served",
+  "src": "N1-C-O6-O5.r1",
+  "want": "PASS",
+  "got": "PASS",
+  "ok": true
+ },
+ {
+  "case": "green claude-served",
+  "src": "N3-C-C-C.r1",
+  "want": "PASS",
+  "got": "PASS",
+  "ok": true
+ },
+ {
+  "case": "red: vendor served model differs (openai ws.receive)",
+  "src": "N1-C-O6-O5.r1",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "red: claude transcript model differs",
+  "src": "N3-C-C-C.r1",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "tamper: config edited after run",
+  "src": "N1-C-O6-O5.r1",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "tamper: depth-3 session export removed",
+  "src": "N1-C-O6-O5.r1",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "tamper: lineage parentID rewritten",
+  "src": "N3-C-C-C.r1",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "guard green",
+  "src": "GU2-openaiLeader.r1",
+  "want": "REFUSED",
+  "got": "REFUSED",
+  "ok": true
+ },
+ {
+  "case": "guard tamper: rejection rewritten as allowed",
+  "src": "GU2-openaiLeader.r1",
+  "want": "NOT_REFUSED",
+  "got": "NOT_REFUSED",
+  "ok": true
+ },
+ {
+  "case": "override green",
+  "src": "OV2-openaiLeader.r1",
+  "want": "OVERRIDE_APPLIED_AND_DETECTED",
+  "got": "OVERRIDE_APPLIED_AND_DETECTED",
+  "ok": true
+ },
+ {
+  "case": "override red: wrong expected override",
+  "src": "OV2-openaiLeader.r1",
+  "want": "OVERRIDE_NOT_AS_EXPECTED",
+  "got": "OVERRIDE_NOT_AS_EXPECTED",
+  "ok": true
+ }
+]

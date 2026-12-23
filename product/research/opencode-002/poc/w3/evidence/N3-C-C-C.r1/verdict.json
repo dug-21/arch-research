@@ -1,0 +1,115 @@
+{
+ "arm": "N3-C-C-C.r1",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5ccb1482ffeFZZIMd6yCQQZXX",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript 6c71d948",
+   "toolsOffered": [],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5ccafe38ffe4VHVcGQFVPtfsV",
+   "parentID": "ses_d5ccb1482ffeFZZIMd6yCQQZXX",
+   "agent": "w3-leader",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript f4636c1a",
+   "toolsOffered": [],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5ccaf2afffepYl6n9KgZCPAS6",
+   "parentID": "ses_d5ccafe38ffe4VHVcGQFVPtfsV",
+   "agent": "w3-spec",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript f8219c3b",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+ "verdict": "PASS"
+}

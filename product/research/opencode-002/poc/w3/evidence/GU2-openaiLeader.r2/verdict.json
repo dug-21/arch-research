@@ -1,0 +1,80 @@
+{
+ "arm": "GU2-openaiLeader.r2",
+ "max_depth": 2,
+ "sessions": 2,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5cc6e63cffetosP3s76ZyS4Z5",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER SPAWN FAILED | {\"type\":\"unknown\",\"message\":\"W3 guard: child model override \\\"openai/gpt-5.6-luna\\\" is not authorized for this run\"}",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc6dddaffeyokab9vFNGUMaC",
+   "parentID": "ses_d5cc6e63cffetosP3s76ZyS4Z5",
+   "agent": "w3-leader",
+   "sessionModel": "openai/gpt-6-luna",
+   "final": "LEADER SPAWN FAILED | {\"type\":\"unknown\",\"message\":\"W3 guard: child model override \\\"openai/gpt-5.6-luna\\\" is not authorized for this run\"}",
+   "assistantModels": [
+    "openai/gpt-6-luna"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "openai/gpt-6-luna"
+   ],
+   "wireModels": [
+    "gpt-6-luna"
+   ],
+   "servedModels": [
+    "gpt-6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": "openai/gpt-5.6-luna",
+     "decision": "rejected"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER SPAWN FAILED | {\"type\":\"unknown\",\"message\":\"W3 guard: child model override \\\"openai/gpt-5.6-luna\\\" is not authorized for this run\"}",
+ "verdict": "REFUSED"
+}

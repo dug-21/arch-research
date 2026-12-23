@@ -1,0 +1,136 @@
+{
+ "assigned": {
+  "w3-primary": "openai/gpt-5.6-luna",
+  "w3-leader": "openai/gpt-6-luna",
+  "w3-spec": "claude-agent/claude-haiku-4-5-20251001"
+ },
+ "override": "openai/gpt-5.6-luna",
+ "guard": "off",
+ "subagent_depth": null,
+ "allow": "",
+ "config_sha256": "448d4d5a866c003aabfa7f75a85cc39c48619b5692ae7e24d27b4bde2e1f64ca",
+ "agents_py_sha256": "a67618c08597eaacc5f239d6641c0625a5ad42ac3ae133527ec64e0c58cff49c",
+ "plugin_sha256": "6be7c1803c4448d4cb0e332e05ad1518efadb85d01b97a59524e65b90df10bea",
+ "started": 1798034732.287977,
+ "rc": 1,
+ "root": "ses_d5cc74808ffe9Rv1fTYsqiD2PJ",
+ "secs": 11.3,
+ "sessions": {
+  "ses_d5cc74808ffe9Rv1fTYsqiD2PJ": {
+   "data": {
+    "id": "ses_d5cc74808ffe9Rv1fTYsqiD2PJ",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-primary",
+    "model": {
+     "id": "gpt-5.6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 2004,
+     "output": 76,
+     "reasoning": 211,
+     "cache": {
+      "read": 4774,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034733078,
+     "updated": 1798034744082,
+     "busy": 1798034742546,
+     "idle": 1798034744089,
+     "archived": 1798034733087
+    },
+    "title": "Greeting",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  },
+  "ses_d5cc73f41ffe2MEC0smlsQIp3S": {
+   "data": {
+    "id": "ses_d5cc73f41ffe2MEC0smlsQIp3S",
+    "parentID": "ses_d5cc74808ffe9Rv1fTYsqiD2PJ",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-leader",
+    "model": {
+     "id": "gpt-6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 1511,
+     "output": 73,
+     "reasoning": 155,
+     "cache": {
+      "read": 5011,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034735300,
+     "updated": 1798034742310,
+     "busy": 1798034741436,
+     "idle": 1798034742316
+    },
+    "title": "w3 leader",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  },
+  "ses_d5cc73960ffeCgyTztQGJ9Qj4l": {
+   "data": {
+    "id": "ses_d5cc73960ffeCgyTztQGJ9Qj4l",
+    "parentID": "ses_d5cc73f41ffe2MEC0smlsQIp3S",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-spec",
+    "model": {
+     "id": "gpt-5.6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 626,
+     "output": 14,
+     "reasoning": 37,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034736810,
+     "updated": 1798034738661,
+     "busy": 1798034736824,
+     "idle": 1798034738670
+    },
+    "title": "w3 specialist",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  }
+ },
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "W3_LEDGER": "<set,len=125>",
+    "W3_GUARD": "off",
+    "W3_ALLOW": "<set,len=0>"
+   }
+  }
+ ],
+ "finished": 1798034745.4891994
+}

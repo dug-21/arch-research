@@ -1,0 +1,107 @@
+{
+ "arm": "OV2-openaiLeader.r1",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5cc859d1ffevprKIhfeoqxMaA",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc848cfffeCY2KCER4gZwjkt",
+   "parentID": "ses_d5cc859d1ffevprKIhfeoqxMaA",
+   "agent": "w3-leader",
+   "sessionModel": "openai/gpt-6-luna",
+   "final": "LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-6-luna"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "openai/gpt-6-luna"
+   ],
+   "wireModels": [
+    "gpt-6-luna"
+   ],
+   "servedModels": [
+    "gpt-6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": "openai/gpt-5.6-luna",
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc841edffe4izeBW44rWiIKx",
+   "parentID": "ses_d5cc848cfffeCY2KCER4gZwjkt",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": false,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+ "verdict": "OVERRIDE_APPLIED_AND_DETECTED"
+}

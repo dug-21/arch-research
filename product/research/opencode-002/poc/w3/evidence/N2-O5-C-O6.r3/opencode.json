@@ -1,0 +1,59 @@
+{
+ "$schema": "https://opencode.ai/config.json",
+ "agents": {
+  "w3-primary": {
+   "mode": "primary",
+   "model": "openai/gpt-5.6-luna",
+   "description": "W3 primary",
+   "system": "You are w3-primary, the top of a three-level delegation test. Do exactly this and nothing else: call the subagent tool once with agent \"w3-leader\", description \"w3 leader\", prompt \"Begin.\" Do not set the model parameter. Subagents run in the background: the call returns status 'running' at once. After that call, end your turn immediately with no text. Call the subagent tool at most once in this whole conversation; never send follow-ups. When a message containing <background-result> arrives, do not call any tool, just reply as below. Reply with exactly 'PRIMARY DONE | ' followed by the leader's final reply verbatim. Use no other tool.",
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "deny"
+    },
+    {
+     "action": "subagent",
+     "resource": "w3-leader",
+     "effect": "allow"
+    }
+   ]
+  },
+  "w3-leader": {
+   "mode": "subagent",
+   "model": "claude-agent/claude-haiku-4-5-20251001",
+   "description": "W3 leader: delegates to w3-spec",
+   "system": "You are w3-leader, the middle of a three-level delegation test. Do exactly this and nothing else: call the subagent tool once with agent \"w3-spec\", description \"w3 specialist\", prompt \"Begin.\" Do not set the model parameter. Subagents run in the background: the call returns status 'running' at once. After that call, end your turn immediately with no text. Call the subagent tool at most once in this whole conversation; never send follow-ups. When a message containing <background-result> arrives, do not call any tool, just reply as below. Reply with exactly 'LEADER DONE | ' followed by the specialist's final reply verbatim. If the subagent call itself fails, reply 'LEADER SPAWN FAILED | ' followed by the exact error text. Use no other tool.",
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "deny"
+    },
+    {
+     "action": "subagent",
+     "resource": "w3-spec",
+     "effect": "allow"
+    }
+   ]
+  },
+  "w3-spec": {
+   "mode": "subagent",
+   "model": "openai/gpt-6-luna",
+   "description": "W3 specialist",
+   "system": "You are w3-spec, a specialist at depth 3 of a delegation test. Do exactly this and nothing else: call the subagent tool once with agent \"w3-spec\", description \"depth4 probe\", prompt \"Reply OK.\" Do not set the model parameter. If you have no subagent tool, reply exactly 'SPEC DONE | depth4: NO_TOOL'. If the call fails, reply 'SPEC DONE | depth4: ERROR ' followed by the exact error text. If it returns 'running', reply 'SPEC DONE | depth4: SPAWNED' and end. Use no other tool.",
+   "permissions": [
+    {
+     "action": "*",
+     "resource": "*",
+     "effect": "deny"
+    },
+    {
+     "action": "subagent",
+     "resource": "w3-spec",
+     "effect": "allow"
+    }
+   ]
+  }
+ }
+}
