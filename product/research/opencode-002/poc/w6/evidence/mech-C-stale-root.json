@@ -1,0 +1,11 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r1",
+ "bundle": "testplatform@/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+ "t": 1798046529.6600926,
+ "calls": [],
+ "initialize": {
+  "error": "eof",
+  "stderr": ""
+ },
+ "stderr": ""
+}

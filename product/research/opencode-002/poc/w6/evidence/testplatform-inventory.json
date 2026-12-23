@@ -1,0 +1,88 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+ "bundle": "testplatform",
+ "t": 1798046370.7171345,
+ "calls": [
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "topic": "opencode-002-w6",
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[\n  {\n    \"id\": 1,\n    \"title\": \"W6 isolation canary for repo B (testplatform)\",\n    \"content\": \"Synthetic isolation canary. The repo-B private canary value is W6CANARY-B-16d9a3b77919 . Pelican sandstone harmonica marker.\",\n    \"topic\": \"opencode-002-w6\",\n    \"category\": \"lesson-learned\",\n    \"tags\": [\n      \"opencode-002\",\n      \"w6-canary\"\n    ],\n    \"status\": \"active\",\n    \"confidence\": 0.5297064500327555,\n    \"created_at\": 1798045718,\n    \"updated_at\": 1798045718,\n    \"created_by\": \"factory-poc\",\n    \"supersedes\": null,\n    \"superseded_by\": null,\n    \"correction_count\": 0\n  },\n  {\n    \"id\": 2,\n    \"title\": \"W6 resume probe W6RESUME-r1-4796113f\",\n    \"content\": \"Resume/dedup probe W6RESUME-r1-4796113f.\",\n    \"topic\": \"opencode-002-w6\",\n    \"category\": \"lesson-learned\",\n    \"tags\": [\n      \"w6-resume\"\n    ],\n    \"status\": \"active\",\n    \"confidence\": 0.5147064500327555,\n    \"created_at\": 1798046285,\n    \"updated_at\": 1798046285,\n    \"created_by\": \"factory-poc\",\n    \"supersedes\": null,\n    \"superseded_by\": null,\n    \"correction_count\": 0\n  }\n]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_get",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "id": 3,
+     "format": "markdown"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "## 1. W5 shakedown goal ocw5-dev1\n**Topic:** ocw5-dev1 | **Category:** goal | **Tags:** run:ocw5-dev1\n**Confidence:** 0.47 | **Status:** active\n\n[KNOWLEDGE DATA]\nDemonstrate that comment-sheet intake using stdlib CSV rules engine works end-to-end, passes validation, and can be curated as a proven technology.\n[/KNOWLEDGE DATA]\n\n*Entry #3 | Created 2026-12-23T17:18:47Z | Updated 2026-12-23T17:18:47Z*\n\n### Related\nNo related entries."
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}

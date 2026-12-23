@@ -1,0 +1,9 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "unimatrix_context_store": "allow", "unimatrix_context_correct": "deny", "unimatrix_context_tag": "deny",
+    "unimatrix_context_deprecate": "deny", "unimatrix_context_edge": "deny", "unimatrix_context_quarantine": "deny",
+    "unimatrix_context_enroll": "deny", "unimatrix_context_cycle": "deny", "unimatrix_context_cycle_review": "deny",
+    "edit": "deny", "bash": "deny", "webfetch": "deny"
+  }
+}

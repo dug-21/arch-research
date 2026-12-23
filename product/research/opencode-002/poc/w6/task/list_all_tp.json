@@ -1,0 +1,1 @@
+[{"name":"context_lookup","arguments":{"agent_id":"factory-poc","topic":"opencode-002-w6","format":"json","limit":50}},{"name":"context_get","arguments":{"agent_id":"factory-poc","id":3,"format":"markdown"}}]

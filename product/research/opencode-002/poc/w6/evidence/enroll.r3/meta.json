@@ -1,0 +1,87 @@
+{
+ "rep": "r3",
+ "repo_c": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3",
+ "steps": [
+  {
+   "step": "write opencode.json (enroll_c.sh)",
+   "secs": 0.005
+  },
+  {
+   "step": "repeat enrollment (idempotence)",
+   "secs": 0.004
+  }
+ ],
+ "pre_B": {
+  "tag": "iso-B",
+  "rc": 0,
+  "session": "ses_d5c13d6f0ffeaEbbOaBbztErv3",
+  "secs": 8.3,
+  "killed_server": false
+ },
+ "C_first": {
+  "tag": "iso-C",
+  "rc": 0,
+  "session": "ses_d5c13b6b9ffeTJj6vUwwUcd17X",
+  "secs": 12.2,
+  "killed_server": false
+ },
+ "bridges_after_C": [
+  {
+   "pid": 3584108,
+   "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+   "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+   "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+   "UNIMATRIX_BUNDLE": "<set,len=440>",
+   "claude_env_leak": []
+  },
+  {
+   "pid": 3584372,
+   "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+   "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3",
+   "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3",
+   "UNIMATRIX_BUNDLE": "<set,len=440>",
+   "claude_env_leak": []
+  }
+ ],
+ "C_repeat": {
+  "tag": "iso-C2",
+  "rc": 0,
+  "session": "ses_d5c13875dffeEbFb66y8ZiznKu",
+  "secs": 6.5,
+  "killed_server": false
+ },
+ "A_after": {
+  "tag": "iso-A",
+  "rc": 0,
+  "session": "ses_d5c136dd3ffe5tYJQ0WyREyrY2",
+  "secs": 9.6,
+  "killed_server": false
+ },
+ "bridges_end": [
+  {
+   "pid": 3584108,
+   "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+   "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+   "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+   "UNIMATRIX_BUNDLE": "<set,len=440>",
+   "claude_env_leak": []
+  },
+  {
+   "pid": 3584372,
+   "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+   "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3",
+   "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3",
+   "UNIMATRIX_BUNDLE": "<set,len=440>",
+   "claude_env_leak": []
+  },
+  {
+   "pid": 3584829,
+   "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+   "cwd": "/workspaces/arch-research",
+   "UNIMATRIX_PROJECT_ROOT": null,
+   "UNIMATRIX_BUNDLE": null,
+   "claude_env_leak": []
+  }
+ ],
+ "opencode_json_c": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"mcp\": {\n    \"unimatrix\": {\n      \"type\": \"local\",\n      \"command\": [\"sh\", \"-c\", \"exec \\\"$HOME/.unimatrix/bin/unimatrix\\\" mcp-stdio\"],\n      \"environment\": {\n        \"UNIMATRIX_BUNDLE\": \"{file:~/.unimatrix/testplatform/host.bundle}\",\n        \"UNIMATRIX_PROJECT_ROOT\": \"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-c-r3\"\n      },\n      \"enabled\": true\n    }\n  }\n}\n"
+}

@@ -1,0 +1,31 @@
+{
+ "captured_at": "2026-12-23T17:22:51Z",
+ "opencode_version": "opencode v2.6.7",
+ "opencode_sha256": "e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f",
+ "unimatrix_client": "0.12.1",
+ "unimatrix_server_reported": "0.12.1 (serverInfo, both stores)",
+ "node": "v26.14.0",
+ "model": "claude-agent/haiku (OpenCode Claude Agent provider, subscription delegation)",
+ "repo_A": {
+  "path": "/workspaces/arch-research",
+  "head": "0c291f3ac0b863b6ed3b0c5505f2e5c477d1e3e8",
+  "binding": "~/.unimatrix/416a3d71d27ae1c1/remote.json (cwd-hash cloud credential)",
+  "mcp_url": "https://unimatrix-1.impala-hoki.ts.net:8443/v1/arch-research",
+  "fingerprint": "sha256:4b768e12e29dfcc03b5b45f38fc9709188cea3aa36cba8915aaac77a7c019892",
+  "opencode_json_sha256": "8168806001b85aa3086a99a43edc1e03b84cc2f20fc499b43dfc683da6212edf",
+  "opencode_json_tracked": false
+ },
+ "repo_B": {
+  "path": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+  "head": "1a6999a0ad037d6ae01aca16048bec0ec3fb0046",
+  "binding": "opencode.json mcp.environment UNIMATRIX_BUNDLE={file:~/.unimatrix/testplatform/host.bundle} + UNIMATRIX_PROJECT_ROOT (headless tier)",
+  "bundle_decoded_nonsecret": {
+   "mcp_url": "https://unimatrix-1.impala-hoki.ts.net:8443/v1/testplatform",
+   "observe_url": "https://unimatrix-1.impala-hoki.ts.net:8443/v1/testplatform/observe",
+   "fp": "sha256:4b768e12e29dfcc03b5b45f38fc9709188cea3aa36cba8915aaac77a7c019892"
+  }
+ },
+ "global_opencode_config_mcp": "none (~/.config/opencode has only service.json)",
+ "overlay": "OPENCODE_CONFIG=task/overlay.readonly.json (write tools denied) except reconnect arms: task/overlay.b-store.json (repo B only)",
+ "servers": "private opencode serve, env -i scrubbed, ports 4961 (B) 4962 (A) 4963 (shared, cwd w6-neutral); owner background service not used"
+}

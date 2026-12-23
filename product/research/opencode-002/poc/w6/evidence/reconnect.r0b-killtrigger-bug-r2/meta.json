@@ -1,0 +1,35 @@
+{
+ "mode": "reconnect",
+ "topology": "per-repo",
+ "rep": "r2",
+ "model": "claude-agent/haiku",
+ "marker": "W6RESUME-r2-3295ca7b",
+ "runs": [
+  {
+   "tag": "R1-store-then-kill",
+   "rc": 1,
+   "session": "ses_d5c18051bffedl96Z3CC4zvL7g",
+   "secs": 3.8,
+   "killed_server": true
+  },
+  {
+   "tag": "R2-resume",
+   "rc": 0,
+   "session": "ses_d5c18051bffedl96Z3CC4zvL7g",
+   "secs": 4.8,
+   "killed_server": false
+  },
+  {
+   "tag": "R3-after-reconnect",
+   "rc": 0,
+   "session": "ses_d5c18051bffedl96Z3CC4zvL7g",
+   "secs": 2.6,
+   "killed_server": false
+  }
+ ],
+ "mcp_list_boot2": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"pending\"}}]}\n",
+ "mcp_disconnect": 0,
+ "mcp_list_after_disconnect": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"disabled\"}}]}\n",
+ "mcp_connect": 0,
+ "mcp_list_after_connect": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n"
+}

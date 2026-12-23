@@ -1,0 +1,161 @@
+{
+ "cwd": "/workspaces/arch-research",
+ "bundle": "none",
+ "t": 1798046546.254209,
+ "calls": [
+  {
+   "req": {
+    "name": "context_status",
+    "arguments": {
+     "agent_id": "factory-poc"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Active: 370 | Deprecated: 85 | Proposed: 0 | Quarantined: 3 | Corrections: 71 | Contradictions: 0\nCoherence: 0.9880 (graph_quality: 0.9740, embedding_consistency: 1.0000, contradiction_density: 1.0000)\nGraph stale ratio: 2.60%\nGraph cohesion: 81.9% connected, 67 isolated, 484 cross-category, 1242 inferred\nRecommendation: 285 entries may be stale (accessed historically but absent from recent 5 sessions) \u2014 run context_status with maintain=true to deprecate or review manually\nCo-access: 3642 active pairs (3642 total), 0 stale pairs cleaned\nObservation: 2598 records (20 sessions), oldest 27 days, 25 retrospected\nLast maintenance: 2026-12-23T17:21:00Z\nNext maintenance: 2026-12-23T17:36:38Z\nExtraction: 0 extracted, 0 rejected\nCoherence by source: agent=0.9880, auto=0.9880, system=0.9880\nEffectiveness: 310 effective, 57 settled, 3 unmatched, 0 ineffective, 0 noisy (16 sessions analyzed)\nAdaptive categories: lesson-learned\nPending cycle reviews: opencode-002"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "topic": "opencode-002-w6",
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "tags": [
+      "w6-resume"
+     ],
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "tags": [
+      "w6-deny"
+     ],
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_search",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "query": "W6 resume probe dedup",
+     "format": "markdown"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "## 1. factory/cap \u2014 Improve its own workflow (reflexive, telemetry-proven) (similarity: 0.34)\n**Topic:** factory | **Category:** factory | **Tags:** blocked, capability, factory, grade:claimed, reflexive\n**Confidence:** 0.63 | **Status:** active\n\n[KNOWLEDGE DATA]\nkind: capability\n\nname: Improve its own workflow, proven by comparative telemetry (the reflexive loop).\n\nwhy: Mission objective 3 \u2014 if the factory cannot drive its own improvement under its own firewall, the methodology is wrong.\n\ndone_when: a lesson \u2192 workflow edit (new wf:) \u2192 A/B yield comparison advances a factory enhancement to proven on telemetry \u2014 not assertion (\u00a78).\n\nstatus: claimed\n\nproven_by: (none yet \u2014 UNPROVEN). UNBLOCKED 2026-06-26: process-axis telemetry now works on the latest Unimatrix (verified via cycle_review shd-004 \u2014 186 records, per-phase timeline, hotspots; see #65). The A/B loop is now runnable. Remaining to PROVE: a real lesson \u2192 wf-edit \u2192 A/B that advances an enhancement on telemetry. NOTE: the first A/B needs two runs captured under the FIXED telemetry (shd-002's was never captured), so it awaits the next pair of comparable runs.\n[/KNOWLEDGE DATA]\n\n*Entry #66 | Created 2026-06-26T01:10:12Z | Updated 2026-06-26T01:10:12Z*\n\n---\n\n## 2. factory/enhancement \u2014 a proof run's measurement instruments have no cross-run home; they die inside the closed run that built them (similarity: 0.34)\n**Topic:** factory | **Category:** factory | **Tags:** enhancement, factory, grade:claimed, instruments, retro, reuse, shd-007\n**Confidence:** 0.58 | **Status:** active\n\n[KNOWLEDGE DATA]\nkind: technology\n\nname: A declared home and a discovery path for CROSS-RUN measurement instruments \u2014 the rigs a feasibility\nrun builds that are reusable against a new subject, as distinct from the evidence they produced, which is\ncorrectly run-scoped.\n\nwhy: shd-007 built a measurement rig that is reusable across runs AND across candidate hardware, and then\nfiled all of it under `product/research/shd-007/`, a path whose whole meaning is \"belongs to a closed run.\"\nThe rig:\n\n- a FROZEN held-out coding fixture (`task/TASK.md` + `task/fixture/`) \u2014 four interacting defects across\n  three modules, deliberately bespoke and unpublished so a pass is evidence the model worked the problem\n  rather than recalled it from a public benchmark that is in every model's training data;\n- a MECHANICAL pass-criterion checker (`task/verify.sh`) \u2014 exits 0 only if the suite is green AND `tests/`\n  is byte-identical to the reference, so the reward-hacking check is machine-checked rather than read off a\n  transcript. Validated before freeze against the seeded-red fixture (5 failed / 3 passed) and a\n  reference-green solution (8 passed);\n- a cold-vs-warm throughput harness (`poc/measure2.py`, `poc/analyse_w1.py`) that separates load/prefill\n  from decode \u2014 the separation that caught prefix caching timing a cache hit as compute;\n- a route-symmetric agentic loop (`poc/agentloop.py`) driving the SAME task over two serving protocols\n  (`/v1/chat/completions` and `/v1/messages`), which is what made the protocol contract measurable at all;\n- a logging proxy (`poc/proxy.py`) that captured a third-party harness's wire traffic \u2014 how the harness\n  failure was localised to the prompt level rather than the protocol.\n\nOnly the FIXTURE is subject-specific, and only mildly. Everything else is an instrument: point it at a\ndifferent machine, a different model or a different harness and it answers the same question again.\n\nthe cost of the gap, concretely: the owner's open hardware decision (DGX Spark or other \u2014 undetermined, and\nthe sole reason C1 could not reach `proven`) is settled most cheaply by re-running THIS EXACT RIG on the\ncandidate device, because a comparison is only worth anything if the task, the pass criterion and the\nharness loop are identical. Nothing in the factory says where such an instrument lives, and no protocol\nstep tells the next run to go looking for one. The default outcome is that the next hardware run rebuilds a\nsubtly different rig and produces numbers that cannot be compared to shd-007's.\n\nproposal (needs design, not just a directory): (1) name a home for cross-run instruments outside any\n`product/research/{scope-id}/` path; (2) give the scoping protocol a step that searches it before a run\nbuilds measurement tooling \u2014 the same reuse-first discipline the curator already applies to technology\nnodes, applied to rigs; (3) require a closing run to declare which of its executables are instruments and\nwhich are evidence. Note the interaction with D15 and with the enhancement filed alongside this one: a\ncross-run instrument is exactly the executable whose review boundary matters most.\n\nhonest counterweight: premature generalisation is a real cost \u2014 an instrument extracted from one run and\nnever used again is worse than a run-scoped script, because it carries a maintenance claim. The test should\nbe a SECOND caller, not an anticipated one. shd-007's rig has a named second caller (the hardware\ndecision), which is why it is the case that motivates the enhancement rather than a hypothetical.\n\nstatus: claimed. That a declared instrument home raises cross-run reuse is unmeasured; it stays claimed\nuntil a later run demonstrably reuses an instrument it did not write. This is the highest-value gap the\nshd-007 retro found, but \"highest-value gap found\" is a judgement, not telemetry.\n\ncites:\n  - type: docs\n    ref: product/research/shd-007/task/TASK.md\n    title: shd-007 W4 held-out coding task, frozen before the first measurement arm\n    org: arch-research garage\n    year: 2026\n  - type: docs\n    ref: product/research/shd-007/task/verify.sh\n    title: shd-007 W4 mechanical pass criterion (green suite AND tests/ pristine)\n    org: arch-research garage\n    year: 2026\n  - type: docs\n    ref: product/research/shd-007/REPORT.md\n    title: shd-007 REPORT \u2014 both targets partial; blocker is hardware selection, not evidence quality\n    org: arch-research garage\n    year: 2026\n\n[/KNOWLEDGE DATA]\n\n*Entry #246 | Created 2026-08-05T01:01:47Z | Updated 2026-08-05T01:01:47Z*\n\n---\n\n## 3. Duplicate-anchor severity disagrees between probes: W0 saw Severity 0, W3 saw ISO_122 reclassified to severity 1 (similarity: 0.35)\n**Topic:** mnstd | **Category:** finding | **Tags:** finding, mnstd, mnstd-002, tech-discovery, unresolved\n**Confidence:** 0.54 | **Status:** active\n\n[KNOWLEDGE DATA]\nFinding: the two probes disagree on how a duplicate [[anchor]] is reported. W0 recorded one Severity-0 entry and proposed the gate rule \"exit\u22600 OR Severity 0\". W3 read ISO_122 as declared severity 0 in metanorma-iso log.rb but reclassified to severity 1 by validation_policy/metanorma.yml (ISO_122: severity: error), and observed it at severity 1 in err.html. If W3 holds, \"exit\u22600 OR Severity 0\" does NOT catch a duplicate-anchor broken branch. Unresolved: the POC must fix the verdict rule empirically against its own seeded branch and state it; do not rely on either probe's severity reading. Evidence class: probe + source-read (measurement, not proof).\n\ncites:\n{type: product, ref: \"metanorma/metanorma@sha256:<hex64>\", title: \"metanorma/metanorma Docker image (Metanorma 2.5.24, metanorma-cli 1.18.6, metanorma-iso 3.5.14)\", org: \"Metanorma\"};\n{type: docs, ref: \"product/research/mnstd-002/findings-W0.md\", title: \"mnstd-002 findings W0 \u2014 Foundations \u00a72.9\", org: \"arch-research garage\", year: 2026};\n{type: docs, ref: \"product/research/mnstd-002/findings-W3.md\", title: \"mnstd-002 findings W3 \u2014 Git/PR review \u00a73\", org: \"arch-research garage\", year: 2026}\n[/KNOWLEDGE DATA]\n\n*Entry #357 | Created 2026-11-13T17:14:41Z | Updated 2026-11-13T17:14:41Z*\n\n---\n\n## 4. factory/enhancement \u2014 cross-surface reconciliation is mandatory wherever more than two reading surfaces are staffed (similarity: 0.33)\n**Topic:** factory | **Category:** factory | **Tags:** enhancement, factory, grade:claimed, synthesis, wfh-005\n**Confidence:** 0.57 | **Status:** active\n\n[KNOWLEDGE DATA]\nkind: technology\n\nname: A cross-surface reconciliation (merge) step, mandatory whenever more than two reading surfaces are staffed \u2014 not an option the leader may skip.\n\nwhy: independently-staffed surfaces reach the same works by different routes, and the duplication is invisible to every scout because each one only sees its own surface. On wfh-005 four surfaces returned what read as roughly fifteen independent hits on position P2. The merge collapsed them to three clusters, two of which were the SAME works reached by different routes. Without the merge the run would have overstated its evidence base by roughly fourfold \u2014 and, decisively, would not have known it. Convergence across surfaces is the strongest evidence a challenge scan can produce, which is exactly why an unreconciled count is the most dangerous number in the report.\n\nproposal: make reconciliation a named unit of work in the scan protocol, executed after the last scout returns and before triage. Its output: a per-position cluster table mapping each cluster to the distinct underlying works and the surfaces that reached each, so triage counts works rather than hits. Any scan that runs three or more surfaces without it produces inflated convergence counts by construction.\n\nhonest counterweight: it costs one unit of work. On wfh-005 four surfaces plus reconciliation plus triage came to 6 of a 10-12 spawn envelope, against wfh-004's 18-22 envelope that overran to about 30 \u2014 so the merge was affordable inside a cheaper partitioning scheme. That cost relation is one observation, not a law.\n\nstatus: claimed. The 15-to-3 collapse is a real measurement from one run; that a mandatory merge improves verdict quality across runs is not yet measured. Stays claimed until comparative telemetry.\n\ncites:\n  - type: docs\n    ref: product/research/wfh-005/reports/triage.md\n    title: wfh-005 W6 verdict synthesis (triage), section 7 method finding 2\n    org: arch-research garage\n    year: 2026\n\n[/KNOWLEDGE DATA]\n\n*Entry #217 | Created 2026-08-03T17:51:06Z | Updated 2026-08-03T17:51:06Z*\n\n---\n\n## 5. factory/cap \u2014 Prove a technology with a real artifact (firewall) (similarity: 0.33)\n**Topic:** factory | **Category:** factory | **Tags:** capability, factory, firewall, grade:proven, mnstd-002, wave-0\n**Confidence:** 0.49 | **Status:** active\n\n[KNOWLEDGE DATA]\nkind: capability\n\nname: Prove a technology's viability with a real artifact, under the firewall.\n\nwhy: The load-bearing capability \u2014 status advances to proven ONLY on attached, demonstrated-by-us evidence.\n\ndone_when: a POC artifact moves a technology to proven/partial; no technology reaches proven without a real\nartifact at the claim's altitude.\n\nstatus: proven (mnstd-002 retro, 2026-11-13). Previously partial on shd-007.\n\nproven_by (mnstd-002, closed 2026-11-13, wf-v0.26-50-gecac38f, Issue dug-21/arch-research#74, PR #75):\n- artifact: product/research/mnstd-002/poc/ + task/ + artifacts/ on main @ 417b83a (proof commits c99d0bd,\n  323a13f, 4ac942e, 922d004, bbce28b, 417b83a); verdicts product/research/mnstd-002/reports/gate-feasibility.md\n  and reports/gate-feasibility-rework1.md; ledger product/research/mnstd-002/GRADES.md.\n- what moved: technologies #379 (pinned metanorma image + metanorma-iso 3.5.14), #380 (locator resolver), #381\n  (local git review + compile gate), #382 (ISO 2012-03 template schema + glue) to proven; #383 (native\n  annotations -> PDF) to partial; #354 (commenter) stayed claimed because the artifact did not exercise it. Every\n  proven was set by context_correct with proven_by attached, never a bare tag.\n- autonomy: factory-poc built (task frozen before the first gated run); an independent factory-validator re-ran\n  from a clean detached checkout (n=6 runs total), quoted each done_when from the node, ruled clause by clause,\n  wrote its own tamper tests, and produced the grade table with three columns (bar as written / under ruling 1\n  / under rulings 1-3). The owner ruled ONLY at the by-design blocking firewall gate and chose among those\n  enumerated readings. No grade-moving fact came from outside the method.\n- the firewall bit again, on strong evidence: SCOPE FAIL on four literal clauses (N1.1, N6.1, C1.3, C6.1-HTML)\n  with every substantive check passing. The validator also caught, with its own tamper case, that the C5.3\n  checker trusted a pipeline-written file, and re-derived containment itself before ruling.\n\ncaveats (the reopen conditions):\n- n=1 qualifying run, one host, one day.\n- The owner upgraded one validator call: the C5.3 checker defect was rated \"fix for reuse, changes no ruling\";\n  the owner made it a pre-merge blocker. Grades did not depend on it (the validator had re-derived 10/10), so\n  this is a severity call at the gate, not a missed catch. If a later run shows the owner supplying a\n  grade-moving correction the method missed, drop back to partial.\n- Two of four literal FAILs were cleared by owner interpretation of the bar (fonts = environment; presentation\n  XML satisfies \"semantic XML\"). That is the designed human role, but it means the bar wording, written at\n  decompose time, was the weakest link (see the mnstd-002 lesson on done_when altitude).\n- Residual rig gap: a coordinated forgery of v2 XML + mapping.json passes the C5.3 and C2.4 checkers and is\n  caught only by N5.1.\n\nhistory: shd-007 (2026-08-05, wf-v0.21-1-gb18da7f, Issue #55) was the first artifact-producing run. Its firewall\nrefused a well-supported C1 `proven` because the machine was not target hardware; graded partial because humans\nmade three load-bearing decisions (gate-1 envelope, the firewall catch itself, the verdict reframe). The\nmove-to-proven condition recorded then was: \"a proof scope run end to end where the gate's clause check and the\ngrade recommendation are produced by the method, with the human ruling only at the by-design blocking gate and\nNOT supplying a correction the method missed.\" mnstd-002 meets it. Related: #250 (clause-by-clause gate\nprocedure), research lesson #238, enhancements #246, #249 (both claimed).\n\n[/KNOWLEDGE DATA]\n\n*Entry #386 | Created 2026-11-13T20:09:40Z | Updated 2026-11-13T20:09:40Z*"
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}

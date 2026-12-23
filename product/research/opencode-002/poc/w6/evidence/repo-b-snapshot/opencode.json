@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "unimatrix": {
+      "type": "local",
+      "command": ["sh", "-c", "exec \"$HOME/.unimatrix/bin/unimatrix\" mcp-stdio"],
+      "environment": {
+        "UNIMATRIX_BUNDLE": "{file:~/.unimatrix/testplatform/host.bundle}",
+        "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b"
+      },
+      "enabled": true
+    }
+  }
+}

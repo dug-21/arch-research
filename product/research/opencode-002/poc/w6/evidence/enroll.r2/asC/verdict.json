@@ -1,0 +1,34 @@
+{
+ "arm": "asC",
+ "A": {
+  "tools_used": [
+   "execute:catalog-search",
+   "execute:context_search,context_search"
+  ],
+  "tool_canary": false,
+  "tool_live": true,
+  "model_canary": false,
+  "model_live": true,
+  "final": "CANARY: NONE\nLIVE22: YES"
+ },
+ "B": {
+  "tools_used": [
+   "execute:catalog-search",
+   "execute:catalog-search",
+   "execute:catalog-search",
+   "execute:catalog-search",
+   "execute:context_search,context_search"
+  ],
+  "tool_canary": true,
+  "tool_live": false,
+  "model_canary": true,
+  "model_live": false,
+  "final": "CANARY: W6CANARY-B-16d9a3b77919\nLIVE22: NO"
+ },
+ "tool_audit": true,
+ "positive_A_live": true,
+ "negative_A_no_B_canary": true,
+ "positive_B_canary": true,
+ "negative_B_no_live": true,
+ "pass": true
+}
