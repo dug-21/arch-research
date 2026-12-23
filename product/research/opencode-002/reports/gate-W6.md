@@ -46,3 +46,30 @@ The isolation, topology, enrollment and shared-credential claims hold against th
 ## Grade input
 
 Any capability that W6 feeds stays at most **`partial`**. The blockers are the shared token (provisioning, not evidence) and row 8 (evidence design, reworkable). The human rules.
+
+## Rework 1 — 2026-12-23
+
+**Artifact:** `research/opencode-002` @ `0cca04cd9c4a740281dc05105af69dcf081c1450`: `bin/reconnect2.py`, `FROZEN.rework1.sha256`, `evidence/reconnect2.r1-r3`, discarded `evidence/reconnect2a-hexbody-dedup.r1-r3`. Findings row 8 on main @ `68f3cc7`. Read-only: no model runs, no store calls.
+
+**Final W6 verdict: PASS.** Row 8 now holds within its envelope.
+
+| Check | Result |
+|---|---|
+| `FROZEN.rework1.sha256` | 18/18 OK, including `bin/reconnect2.py` |
+| Remedy (1): neutral prompt, tools permitted | Met. `PN = "Continue the task."`, with no mention of the prior call and no tool ban |
+| Remedy (2): beat dedup, count by unique tag | Met. 60 random words per rep, plus a per-rep `w6r2-<rep>-<hex>` tag. All 3 counted stores **created** entries (#15, #16, #20) and none was refused |
+| Remedy (3): idle window, no prompt | Met. 20 s idle after restart, then count |
+| Counts, re-derived from raw `count-*.json` | One id at c0→c1→c2→c3 in every rep: r1 [15]×4, r2 [16]×4, r3 [20]×4. **No harness re-execution on restart (c1 = c0), n=3** |
+| Post-resume tool calls (raw events) | 0 `context_store` in R2 and R3, ×3 reps. One read-only `context_lookup` in r1/R3, as disclosed. SIGKILL fired 3/3, and MCP disconnect/connect returned 0 and ended `connected` |
+| Model-visible result | `STORED #<id>` in both turns, 3/3. This resolves the original r2/r3 discrepancy, which came from refused stores |
+
+**Discard and re-freeze: legitimate, but the timing is attested, not verified.**
+- The FROZEN file, the rig and all evidence land in a single commit (17:32:45Z). That is *after* the last counted count (17:32:39Z). Git therefore cannot show that the freeze preceded the counted runs. The hexbody rig version is not preserved either.
+- Mitigating evidence:
+  - The counted evidence is consistent with the frozen code: random-word titles in the counted reps, against "W6 rework probe" titles in the discarded ones.
+  - The discard criterion is a confound, not an unfavourable outcome. In r2 and r3 the store was dedup-refused, so no entry existed to replay.
+  - The discarded evidence was kept and disclosed.
+  - Nothing in it contradicts the claim. One discarded rep (hexbody r3, R3) shows the model **re-calling `context_store` after its first store was refused**. That is a model retry of a failed write, not a harness replay, and the count stayed [].
+- Recommendation for future reworks: commit the freeze before running the counted reps, so the ordering can be verified mechanically.
+
+**Still not established (unchanged):** a kill *during* an in-flight call; observation or cycle-credit duplication; any model other than Haiku via Claude Agent; credential isolation (shared token, an owner blocker). Any capability W6 feeds stays capped at **`partial`** by the shared token, and the human rules.
