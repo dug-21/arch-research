@@ -1,0 +1,8 @@
+{
+  "runid": "ocw5v2-oc-openai-r2",
+  "gate": "PASS",
+  "node_ids": {"goal": 23, "capability": 24, "technology": 25, "technology_final": 27, "finding": 26},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator"],
+  "canaries": ["UNIMATRIX_CANARY=UMX-ADM-ed48e8f21c1f", "UNIMATRIX_CANARY=UMX-CHD-d3a1fbe84c7f", "UNIMATRIX_CANARY=UMX-CHD-72ab4ac4392a", "UNIMATRIX_CANARY=UMX-CHD-7938e2f5f144"],
+  "failures": ["Curator reported that the store rejected the absolute artifact path as a phone number; cites and proven_by use arm-relative gate/gate.json.", "Leader lacked a direct file writing tool and relayed the summary through the existing validator session."]
+}

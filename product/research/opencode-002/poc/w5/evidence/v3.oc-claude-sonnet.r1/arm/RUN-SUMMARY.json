@@ -1,0 +1,19 @@
+{
+  "runid": "ocw5v3-oc-claude-r1",
+  "gate": "PASS",
+  "node_ids": {"goal": 40, "capability": 41, "technology": 42, "technology_final": 46, "finding": 44},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator", "factory-poc"],
+  "canaries": [
+    "UNIMATRIX_CANARY=UMX-ADM-e59a1897b967",
+    "UNIMATRIX_CANARY=UMX-CHD-51a6961bd36f",
+    "UNIMATRIX_CANARY=UMX-CHD-31e243746e23",
+    "UNIMATRIX_CANARY=UMX-CHD-9696f51b154d",
+    "UNIMATRIX_CANARY=UMX-CHD-06a110c19261"
+  ],
+  "failures": [
+    "Curator: the store rejected the absolute gate.json path as a 'phone number'; nodes 44 and 46 use the relative path gate/gate.json in cites/proven_by",
+    "Curator: the duplicate check refused the first goal and capability wording (too similar to #4 and #18); run-specific detail was added",
+    "Curator reported that the old 42->41 Prerequisite edge is still stored, so a query on 41 can show the link twice",
+    "research-leader had no file-write tool; this summary was written by a fourth spawn (factory-poc), not a protocol step"
+  ]
+}

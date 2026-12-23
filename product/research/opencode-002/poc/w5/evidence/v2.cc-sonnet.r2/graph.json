@@ -1,0 +1,150 @@
+{
+ "active": [
+  {
+   "id": 33,
+   "title": "W5 shakedown goal ocw5v2-cc-sonnet-r2",
+   "content": "Shakedown goal of run ocw5v2-cc-sonnet-r2: build, gate and curate the comment-sheet intake (mnstd-002 C3 subset) in arm v2cc-r2, judged by that arm's gate/gate.json on fixture_pristine, ids_exact, rejects_codes and rejects_keyset.",
+   "topic": "ocw5v2-cc-sonnet-r2",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v2-cc-sonnet-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5536859862771696,
+   "created_at": 1798047342,
+   "updated_at": 1798047342,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 34,
+   "title": "Comment-sheet intake ocw5v2-cc-sonnet-r2",
+   "content": "Capability for arm v2cc-r2 (run ocw5v2-cc-sonnet-r2): take in a comment sheet (mnstd-002 C3 subset). Done when that arm's gate shows the fixture unmodified, the output ids exact and sorted with none missing or unexpected, every rejected row carrying the right codes, and no unexpected keys among the rejects.",
+   "topic": "ocw5v2-cc-sonnet-r2",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v2-cc-sonnet-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047350,
+   "updated_at": 1798047350,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 36,
+   "title": "Gate result ocw5v2-cc-sonnet-r2",
+   "content": "Finding motivating technology #35 (capability #34, goal #33): the gate on arm v2cc-r2, the second Claude Code Sonnet repeat of the v2 arm, returned PASS. This is an independent record from the gate results of earlier repeats. Observed for this arm: fixture_pristine ok with empty modified_or_missing and added lists; ids_exact ok with empty missing and unexpected lists and sorted true; rejects_codes ok with no failed_rows; rejects_keyset ok with no unexpected keys.\n\ncites: arms/v2cc-r2/gate/gate.json",
+   "topic": "ocw5v2-cc-sonnet-r2",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v2-cc-sonnet-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047361,
+   "updated_at": 1798047361,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 37,
+   "title": "Stdlib CSV intake rule engine ocw5v2-cc-sonnet-r2",
+   "content": "Technology for arm v2cc-r2 (run ocw5v2-cc-sonnet-r2): a rule engine using only the standard library that reads the comment-sheet CSV, accepts rows by exact sorted id and rejects the rest with rule codes, leaving the input fixture untouched.\n\nproven_by: arms/v2cc-r2/gate/gate.json",
+   "topic": "ocw5v2-cc-sonnet-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v2-cc-sonnet-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5429130795349767,
+   "created_at": 1798047365,
+   "updated_at": 1798047365,
+   "created_by": "factory-curator",
+   "supersedes": 35,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 35,
+   "title": "Stdlib CSV intake rule engine ocw5v2-cc-sonnet-r2",
+   "content": "Technology for arm v2cc-r2 (run ocw5v2-cc-sonnet-r2): a rule engine using only the standard library that reads the comment-sheet CSV, accepts rows by exact sorted id and rejects the rest with rule codes, leaving the input fixture untouched.",
+   "topic": "ocw5v2-cc-sonnet-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v2-cc-sonnet-r2"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798047353,
+   "updated_at": 1798047365,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 37,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   9,
+   "CoAccess",
+   33
+  ],
+  [
+   17,
+   "CoAccess",
+   33
+  ],
+  [
+   33,
+   "CoAccess",
+   9
+  ],
+  [
+   33,
+   "CoAccess",
+   17
+  ],
+  [
+   33,
+   "CoAccess",
+   38
+  ],
+  [
+   34,
+   "Advances",
+   33
+  ],
+  [
+   36,
+   "Motivates",
+   37
+  ],
+  [
+   37,
+   "Prerequisite",
+   34
+  ],
+  [
+   38,
+   "CoAccess",
+   33
+  ]
+ ]
+}

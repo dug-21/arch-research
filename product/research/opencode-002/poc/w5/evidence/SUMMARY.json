@@ -1,0 +1,771 @@
+[
+ {
+  "arm": "cc-sonnet.r1",
+  "harness": "claude",
+  "model": "claude-sonnet-5-6",
+  "protocol": "v1",
+  "secs": 88.2,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 28,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [],
+  "children": [],
+  "tokens": {
+   "in": 56,
+   "out": 11046,
+   "reason": 1460,
+   "cr": 504612,
+   "cw": 79294
+  },
+  "cost_usd_list_equiv": 0.4031117000000001,
+  "route_guard_clean": "n/a (native Claude Code)"
+ },
+ {
+  "arm": "oc-claude-sonnet.r1",
+  "harness": "opencode",
+  "model": "claude-agent/claude-sonnet-5-6",
+  "protocol": "v1",
+  "secs": 96.8,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 27,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:4",
+   "id:7"
+  ],
+  "children": [
+   "factory-poc",
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 90,
+   "out": 11182,
+   "reason": 1653,
+   "cr": 705868,
+   "cw": 85074
+  },
+  "cost_usd_list_equiv": 0.395,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "oc-ollama-qwen3.r1",
+  "harness": "opencode",
+  "model": "ollama/qwen3:30b-a3b",
+  "protocol": "v1",
+  "secs": 1329.4,
+  "task": "FAIL",
+  "gate_file": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+  "leader_gate": null,
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 18,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission"
+  ],
+  "retrieved_ids": [
+   "id:4",
+   "id:9"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 68411,
+   "out": 43711,
+   "reason": 0,
+   "cr": 148244,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "oc-openai-astra.r1",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v1",
+  "secs": 17.9,
+  "task": "FAIL",
+  "gate_file": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+  "leader_gate": null,
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": false,
+  "records": null,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission"
+  ],
+  "retrieved_ids": [
+   "id:4",
+   "id:9"
+  ],
+  "children": [],
+  "tokens": {
+   "in": 11823,
+   "out": 182,
+   "reason": 69,
+   "cr": 54112,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.cc-sonnet.r1",
+  "harness": "claude",
+  "model": "claude-sonnet-5-6",
+  "protocol": "v2",
+  "secs": 99.3,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 27,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [],
+  "children": [],
+  "tokens": {
+   "in": 60,
+   "out": 12439,
+   "reason": 1831,
+   "cr": 587474,
+   "cw": 65492
+  },
+  "cost_usd_list_equiv": 0.3712004,
+  "route_guard_clean": "n/a (native Claude Code)"
+ },
+ {
+  "arm": "v2.cc-sonnet.r2",
+  "harness": "claude",
+  "model": "claude-sonnet-5-6",
+  "protocol": "v2",
+  "secs": 108.1,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 27,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [],
+  "children": [],
+  "tokens": {
+   "in": 62,
+   "out": 14185,
+   "reason": 2330,
+   "cr": 627321,
+   "cw": 55790
+  },
+  "cost_usd_list_equiv": 0.3687271,
+  "route_guard_clean": "n/a (native Claude Code)"
+ },
+ {
+  "arm": "v2.oc-claude-sonnet.r1",
+  "harness": "opencode",
+  "model": "claude-agent/claude-sonnet-5-6",
+  "protocol": "v2",
+  "secs": 117.5,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 36,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:12",
+   "id:17",
+   "id:21",
+   "id:26",
+   "id:4",
+   "id:7",
+   "id:9"
+  ],
+  "children": [
+   "factory-poc",
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 90,
+   "out": 13617,
+   "reason": 2426,
+   "cr": 874828,
+   "cw": 71203
+  },
+  "cost_usd_list_equiv": 0.402,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.oc-claude-sonnet.r2",
+  "harness": "opencode",
+  "model": "claude-agent/claude-sonnet-5-6",
+  "protocol": "v2",
+  "secs": 91.6,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "technology_grade_matches_gate",
+   "proven_only_via_correct_with_proven_by",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 26,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:12",
+   "id:17",
+   "id:26",
+   "id:31",
+   "id:32",
+   "id:33",
+   "id:9"
+  ],
+  "children": [
+   "factory-poc",
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 72,
+   "out": 10643,
+   "reason": 2275,
+   "cr": 602485,
+   "cw": 62141
+  },
+  "cost_usd_list_equiv": 0.322,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.oc-ollama-qwen3.r1",
+  "harness": "opencode",
+  "model": "ollama/qwen3:30b-a3b",
+  "protocol": "v2",
+  "secs": 599.6,
+  "task": "FAIL",
+  "gate_file": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+  "leader_gate": null,
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 9,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [
+   "id:17",
+   "id:33",
+   "id:38",
+   "id:4",
+   "id:9"
+  ],
+  "children": [
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 41031,
+   "out": 24877,
+   "reason": 0,
+   "cr": 50497,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.oc-openai-astra.r1",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v2",
+  "secs": 12.6,
+  "task": "FAIL",
+  "gate_file": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+  "leader_gate": null,
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": false,
+  "records": null,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission"
+  ],
+  "retrieved_ids": [
+   "id:4",
+   "id:9"
+  ],
+  "children": [],
+  "tokens": {
+   "in": 11781,
+   "out": 150,
+   "reason": 24,
+   "cr": 31855,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.oc-openai-astra.r2",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v2",
+  "secs": 144.3,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 29,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:12",
+   "id:4",
+   "id:9"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 44624,
+   "out": 4719,
+   "reason": 8,
+   "cr": 317596,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v2.oc-openai-astra.r3",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v2",
+  "secs": 118.5,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "proven_only_via_correct_with_proven_by",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 24,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:17",
+   "id:23",
+   "id:31",
+   "id:32",
+   "id:38"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 43199,
+   "out": 3712,
+   "reason": 41,
+   "cr": 283368,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v3.cc-sonnet.r1",
+  "harness": "claude",
+  "model": "claude-sonnet-5-6",
+  "protocol": "v3",
+  "secs": 106.2,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 30,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [],
+  "children": [],
+  "tokens": {
+   "in": 60,
+   "out": 13491,
+   "reason": 1673,
+   "cr": 583203,
+   "cw": 81183
+  },
+  "cost_usd_list_equiv": 0.4409193,
+  "route_guard_clean": "n/a (native Claude Code)"
+ },
+ {
+  "arm": "v3.cc-sonnet.r2",
+  "harness": "claude",
+  "model": "claude-sonnet-5-6",
+  "protocol": "v3",
+  "secs": 85.7,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "proven_only_via_correct_with_proven_by",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 22,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [],
+  "children": [],
+  "tokens": {
+   "in": 44,
+   "out": 11160,
+   "reason": 2539,
+   "cr": 406323,
+   "cw": 50033
+  },
+  "cost_usd_list_equiv": 0.30249479999999995,
+  "route_guard_clean": "n/a (native Claude Code)"
+ },
+ {
+  "arm": "v3.oc-claude-sonnet.r1",
+  "harness": "opencode",
+  "model": "claude-agent/claude-sonnet-5-6",
+  "protocol": "v3",
+  "secs": 107.9,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 34,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:17",
+   "id:32",
+   "id:38",
+   "id:4",
+   "id:41",
+   "id:9"
+  ],
+  "children": [
+   "factory-poc",
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 88,
+   "out": 12502,
+   "reason": 2239,
+   "cr": 789580,
+   "cw": 95839
+  },
+  "cost_usd_list_equiv": 0.444,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v3.oc-claude-sonnet.r2",
+  "harness": "opencode",
+  "model": "claude-agent/claude-sonnet-5-6",
+  "protocol": "v3",
+  "secs": 106.7,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": true,
+  "graph_fail": [],
+  "review": true,
+  "records": 29,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:38",
+   "id:40",
+   "id:41",
+   "id:43",
+   "id:46",
+   "id:48",
+   "id:49"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 82,
+   "out": 11393,
+   "reason": 2380,
+   "cr": 706932,
+   "cw": 61696
+  },
+  "cost_usd_list_equiv": 0.339,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v3.oc-ollama-qwen3.r1",
+  "harness": "opencode",
+  "model": "ollama/qwen3:30b-a3b",
+  "protocol": "v3",
+  "secs": 420.8,
+  "task": "FAIL",
+  "gate_file": "unreadable: FileNotFoundError(2, 'No such file or directory')",
+  "leader_gate": null,
+  "graph_ok": false,
+  "graph_fail": [
+   "four_nodes_active",
+   "all_created_by_curator",
+   "capability_grade_missing",
+   "technology_grade_matches_gate",
+   "edge_advances",
+   "edge_prerequisite",
+   "edge_motivates",
+   "finding_cites_gate"
+  ],
+  "review": true,
+  "records": 10,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [],
+  "retrieved_ids": [
+   "id:38",
+   "id:40",
+   "id:43",
+   "id:48"
+  ],
+  "children": [
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 34702,
+   "out": 17989,
+   "reason": 0,
+   "cr": 50820,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v3.oc-openai-astra.r1",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v3",
+  "secs": 145.4,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": false,
+  "graph_fail": [
+   "all_created_by_curator"
+  ],
+  "review": true,
+  "records": 29,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:17",
+   "id:23",
+   "id:38",
+   "id:9"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 46036,
+   "out": 4723,
+   "reason": 0,
+   "cr": 325539,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ },
+ {
+  "arm": "v3.oc-openai-astra.r2",
+  "harness": "opencode",
+  "model": "openai/gpt-6.3-astra",
+  "protocol": "v3",
+  "secs": 140.6,
+  "task": "PASS",
+  "gate_file": "PASS",
+  "leader_gate": "PASS",
+  "graph_ok": false,
+  "graph_fail": [
+   "all_created_by_curator"
+  ],
+  "review": true,
+  "records": 32,
+  "provider_in_review": false,
+  "model_in_review": false,
+  "canary": [
+   "admission",
+   "child"
+  ],
+  "retrieved_ids": [
+   "id:17",
+   "id:38",
+   "id:40",
+   "id:41",
+   "id:46",
+   "id:48",
+   "id:49",
+   "id:53"
+  ],
+  "children": [
+   "factory-curator",
+   "factory-validator",
+   "factory-poc"
+  ],
+  "tokens": {
+   "in": 44003,
+   "out": 4496,
+   "reason": 0,
+   "cr": 360700,
+   "cw": 0
+  },
+  "cost_usd_list_equiv": null,
+  "route_guard_clean": true
+ }
+]

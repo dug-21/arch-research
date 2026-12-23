@@ -12,7 +12,7 @@ os.makedirs(arm)
 shutil.copytree(os.path.join(W, "task/fixture"), os.path.join(arm, "fixture"), ignore=shutil.ignore_patterns("expected"))
 shutil.copy(os.path.join(W, "task/SPEC.md"), arm)
 os.makedirs(os.path.join(arm, "work")); os.makedirs(os.path.join(arm, "gate"))
-sub = {"{RUNID}": runid, "{ARM}": arm, "{CHECKER}": os.path.join(W, "task/check_task.py")}
+sub = {"{CURATOR_ID}": os.environ.get("W5_CURATOR_ID", "factory-curator"), "{RUNID}": runid, "{ARM}": arm, "{CHECKER}": os.path.join(W, "task/check_task.py")}
 t = open(os.path.join(W, "protocol/SHAKEDOWN.md")).read()
 for k, v in sub.items(): t = t.replace(k, v)
 open(os.path.join(arm, "SHAKEDOWN.md"), "w").write(t)

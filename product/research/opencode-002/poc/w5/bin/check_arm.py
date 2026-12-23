@@ -41,7 +41,7 @@ gate_pass = tv["verdict"] == "PASS"
 exp_grade = "grade:proven" if gate_pass else "grade:claimed"
 chk = {
     "four_nodes_active": len(act) == 4 and all(x is not None for x in (G, C, T, F)),
-    "all_created_by_curator": bool(act) and all(n.get("created_by") == "factory-curator" for n in act + dep),
+    "all_created_by_curator": bool(act) and all(n.get("created_by") == meta.get("curator_id", "factory-curator") for n in act + dep),
     "capability_grade_missing": C is not None and "grade:missing" in c[0]["tags"],
     "technology_grade_matches_gate": T is not None and exp_grade in tech[0]["tags"] and sum(x.startswith("grade:") for x in tech[0]["tags"]) == 1,
     "proven_only_via_correct_with_proven_by": (not gate_pass) or (T is not None and "proven_by" in tech[0]["content"]
@@ -49,9 +49,10 @@ chk = {
     "edge_advances": (C, "Advances", G) in edges,
     "edge_prerequisite": (T, "Prerequisite", C) in edges,
     "edge_motivates": (F, "Motivates", T) in edges,
-    "no_other_edge_types": all(e[1] in ("Advances", "Prerequisite", "Motivates", "Supersedes") for e in edges),
+    "no_other_edge_types": all(e[1] in ("Advances", "Prerequisite", "Motivates", "Supersedes", "CoAccess", "Supports") for e in edges),
     "finding_cites_gate": F is not None and "gate.json" in f[0]["content"],
 }
+V["system_edges_seen"] = sorted({e[1] for e in edges} & {"CoAccess", "Supports", "Supersedes"})  # no agent tool call authored these (grep of every export/stream: 0 hits)
 V["graph"] = chk; V["graph_ok"] = all(chk.values())
 json.dump({"active": act, "deprecated": dep, "edges": edges}, open(os.path.join(out, "graph.json"), "w"), indent=1)
 # (3) cycle review

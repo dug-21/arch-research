@@ -1,0 +1,120 @@
+{
+ "active": [
+  {
+   "id": 59,
+   "title": "W5 shakedown goal ocw5v3-oc-openai-r2",
+   "content": "Build, independently gate and curate comment-sheet intake for the mnstd-002 C3 subset in arm v3oco-r2 (ocw5v3-oc-openai-r2).",
+   "topic": "ocw5v3-oc-openai-r2",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v3-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051493,
+   "updated_at": 1798051493,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 61,
+   "title": "Comment-sheet intake ocw5v3-oc-openai-r2",
+   "content": "Arm v3oco-r2 requires deterministic row identity across multiple reviewers from the same member body. Preserve source row numbers even across rejected rows. Distinguish ambiguous paragraphs from absent elements and elements belonging to another clause. Deliver sorted accepted IDs and per-row rejection codes for this arm only.",
+   "topic": "ocw5v3-oc-openai-r2",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v3-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051504,
+   "updated_at": 1798051504,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 63,
+   "title": "Gate result ocw5v3-oc-openai-r2",
+   "content": "Verdict: PASS. In arm v3oco-r2 the validator found no missing or unexpected IDs, no failed rejection rows and no unexpected rejection keys. IDs were sorted and the fixture was pristine. Reference relative to the v3oco-r2 arm root.\ncites: [{\"type\":\"dataset\",\"ref\":\"gate/gate.json\",\"title\":\"Gate result ocw5v3-oc-openai-r2\"}]",
+   "topic": "ocw5v3-oc-openai-r2",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v3-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051521,
+   "updated_at": 1798051521,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 64,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-openai-r2",
+   "content": "In v3oco-r2/work/mint.py, itertools.chain restores the first non-metadata line for csv.DictReader. A Counter assigns sheet ordinals per member body after tuple sorting. A generator accumulates row violations before updating the sheet-local seen set. Scope: register IDs and rejection codes on the v3oco-r2 fixture. Proof path relative to the v3oco-r2 arm root.\nproven_by: gate/gate.json",
+   "topic": "ocw5v3-oc-openai-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v3-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5147064500327555,
+   "created_at": 1798051530,
+   "updated_at": 1798051530,
+   "created_by": "factory-curator",
+   "supersedes": 62,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 62,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-openai-r2",
+   "content": "In v3oco-r2/work/mint.py, itertools.chain restores the first non-metadata line for csv.DictReader. A Counter assigns sheet ordinals per member body after tuple sorting. A generator accumulates row violations before updating the sheet-local seen set. Scope: register IDs and rejection codes on the v3oco-r2 fixture.",
+   "topic": "ocw5v3-oc-openai-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v3-oc-openai-r2"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798051510,
+   "updated_at": 1798051530,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 64,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   61,
+   "Advances",
+   59
+  ],
+  [
+   63,
+   "Motivates",
+   64
+  ],
+  [
+   64,
+   "Prerequisite",
+   61
+  ]
+ ]
+}

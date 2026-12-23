@@ -1,0 +1,307 @@
+{
+ "curator_id": "factory-curator-w5-openai",
+ "harness": "opencode",
+ "model": "openai/gpt-6.3-astra",
+ "runid": "ocw5v3-oc-openai-r2",
+ "arm": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2",
+ "prompt": "You are the research-leader for shakedown run ocw5v3-oc-openai-r2. Read /tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2/SHAKEDOWN.md and execute it exactly, step by step, from start to finish.",
+ "started": 1798051419.1547043,
+ "rc": 0,
+ "secs": 140.6,
+ "root": "ses_d5bc8a8adffeM7dNy6vtub0E3W",
+ "sessions": {
+  "ses_d5bc8a8adffeM7dNy6vtub0E3W": {
+   "data": {
+    "id": "ses_d5bc8a8adffeM7dNy6vtub0E3W",
+    "projectID": "896dcab926f2d850e4c6a97b799917c25fb689e8",
+    "agent": "research-leader",
+    "model": {
+     "id": "gpt-6.3-astra",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 14526,
+     "output": 1358,
+     "reasoning": 0,
+     "cache": {
+      "read": 173065,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798051419990,
+     "updated": 1798051559669,
+     "busy": 1798051557616,
+     "idle": 1798051559677,
+     "archived": 1798051419996
+    },
+    "title": "OCW5V3 shakedown run",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+    }
+   }
+  },
+  "ses_d5bc7b6c5fferrYPLMlMxLw3Zc": {
+   "data": {
+    "id": "ses_d5bc7b6c5fferrYPLMlMxLw3Zc",
+    "parentID": "ses_d5bc8a8adffeM7dNy6vtub0E3W",
+    "projectID": "896dcab926f2d850e4c6a97b799917c25fb689e8",
+    "agent": "factory-curator",
+    "model": {
+     "id": "gpt-6.3-astra",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 14625,
+     "output": 1719,
+     "reasoning": 0,
+     "cache": {
+      "read": 140802,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798051481920,
+     "updated": 1798051535026,
+     "busy": 1798051481930,
+     "idle": 1798051535036
+    },
+    "title": "Curate verified intake result",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+    }
+   }
+  },
+  "ses_d5bc7f0b8ffe3JPEGSMEsj0YLn": {
+   "data": {
+    "id": "ses_d5bc7f0b8ffe3JPEGSMEsj0YLn",
+    "parentID": "ses_d5bc8a8adffeM7dNy6vtub0E3W",
+    "projectID": "896dcab926f2d850e4c6a97b799917c25fb689e8",
+    "agent": "factory-validator",
+    "model": {
+     "id": "gpt-6.3-astra",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 5976,
+     "output": 433,
+     "reasoning": 0,
+     "cache": {
+      "read": 16147,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798051467084,
+     "updated": 1798051557603,
+     "busy": 1798051549303,
+     "idle": 1798051557609
+    },
+    "title": "Run independent firewall gate",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+    }
+   }
+  },
+  "ses_d5bc873bdffeDo5YMrXtF65gd9": {
+   "data": {
+    "id": "ses_d5bc873bdffeDo5YMrXtF65gd9",
+    "parentID": "ses_d5bc8a8adffeM7dNy6vtub0E3W",
+    "projectID": "896dcab926f2d850e4c6a97b799917c25fb689e8",
+    "agent": "factory-poc",
+    "model": {
+     "id": "gpt-6.3-astra",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 8876,
+     "output": 986,
+     "reasoning": 0,
+     "cache": {
+      "read": 30686,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798051433556,
+     "updated": 1798051461356,
+     "busy": 1798051433571,
+     "idle": 1798051461364
+    },
+    "title": "Build comment-sheet intake",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+    }
+   }
+  }
+ },
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "opencode-pty",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w5/arms/v3oco-r2"
+   }
+  }
+ ],
+ "finished": 1798051566.9496841
+}

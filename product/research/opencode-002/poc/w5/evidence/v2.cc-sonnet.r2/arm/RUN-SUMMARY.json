@@ -1,0 +1,12 @@
+{
+  "runid": "ocw5v2-cc-sonnet-r2",
+  "gate": "PASS",
+  "node_ids": {"goal": 33, "capability": 34, "technology": 35, "technology_final": 37, "finding": 36},
+  "spawns": ["factory-poc", "factory-validator", "factory-curator"],
+  "canaries": [],
+  "failures": [
+    "Curator report: the store rejected content containing the full scratchpad path (digit run read as a phone number); finding cites and technology proven_by use the shortened path arms/v2cc-r2/gate/gate.json instead of the absolute path the protocol specifies",
+    "Curator report: short wording for goal, capability and finding was rejected as near-duplicate of earlier runs' entries; run-specific detail was added until accepted",
+    "Curator report: finding #36 text still names superseded technology #35 (resolves to #37)"
+  ]
+}

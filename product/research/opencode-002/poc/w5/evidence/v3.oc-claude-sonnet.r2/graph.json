@@ -1,0 +1,120 @@
+{
+ "active": [
+  {
+   "id": 55,
+   "title": "W5 shakedown goal ocw5v3-oc-claude-r2",
+   "content": "Run ocw5v3-oc-claude-r2 (arm v3occ-r2, second OpenCode/Claude repetition of the v3 series) has its own goal: \"Shakedown: comment-sheet intake (mnstd-002 C3 subset) built, gated and curated\", judged for this run solely by the gate result in v3occ-r2/gate/gate.json.",
+   "topic": "ocw5v3-oc-claude-r2",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v3-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051471,
+   "updated_at": 1798051471,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 56,
+   "title": "Comment-sheet intake ocw5v3-oc-claude-r2",
+   "content": "Required ability (run ocw5v3-oc-claude-r2), per the frozen SPEC.md: take in the comment sheets under fixture/, validate each data row, and write work/out/register-ids.json (sorted register ids) and work/out/rejects.json (reason codes per rejected row).",
+   "topic": "ocw5v3-oc-claude-r2",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v3-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051475,
+   "updated_at": 1798051475,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 58,
+   "title": "Gate result ocw5v3-oc-claude-r2",
+   "content": "Second-repetition evidence (run r2, arm v3occ-r2, independent of r1's finding #44). The r2 gate.json reports verdict PASS with: fixture_pristine ok (no fixture file modified, missing or added); ids_exact ok (no missing or unexpected register id, output sorted); rejects_codes ok (no failed rows); rejects_keyset ok (no unexpected reject keys). This motivates the r2 technology node only.\ncites: gate/gate.json (relative to the v3occ-r2 arm directory)",
+   "topic": "ocw5v3-oc-claude-r2",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v3-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051490,
+   "updated_at": 1798051490,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 60,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-claude-r2",
+   "content": "Technology (run ocw5v3-oc-claude-r2): a standard-library CSV rule engine that checks comment-sheet rows against fixture/locators.json and emits register ids and per-row reject reason codes. Proven for this run by the gate result (verdict PASS).\nproven_by: gate/gate.json (relative to the v3occ-r2 arm directory)",
+   "topic": "ocw5v3-oc-claude-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v3-oc-claude-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5147064500327555,
+   "created_at": 1798051493,
+   "updated_at": 1798051493,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": 57,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 57,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-claude-r2",
+   "content": "Technology (run ocw5v3-oc-claude-r2): a standard-library CSV rule engine that checks comment-sheet rows against fixture/locators.json and emits register ids and per-row reject reason codes. Claimed until a gate artifact is attached.",
+   "topic": "ocw5v3-oc-claude-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v3-oc-claude-r2"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798051478,
+   "updated_at": 1798051493,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": 60,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   56,
+   "Advances",
+   55
+  ],
+  [
+   58,
+   "Motivates",
+   60
+  ],
+  [
+   60,
+   "Prerequisite",
+   56
+  ]
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "active": [
+  {
+   "id": 23,
+   "title": "W5 shakedown goal ocw5v2-oc-openai-r2",
+   "content": "The OpenCode/OpenAI second replicate (ocw5v2-oc-openai-r2, arm v2oco-r2) aims to build, independently validate and curate comment-sheet intake for the mnstd-002 C3 subset.",
+   "topic": "ocw5v2-oc-openai-r2",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v2-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5504132590044423,
+   "created_at": 1798047151,
+   "updated_at": 1798047151,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 24,
+   "title": "Comment-sheet intake ocw5v2-oc-openai-r2",
+   "content": "For v2oco-r2 (ocw5v2-oc-openai-r2), preserve the input fixture and separate comment rows into sorted accepted IDs and rejected rows with reason codes.",
+   "topic": "ocw5v2-oc-openai-r2",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v2-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047156,
+   "updated_at": 1798047156,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 26,
+   "title": "Gate result ocw5v2-oc-openai-r2",
+   "content": "Gate verdict for ocw5v2-oc-openai-r2: PASS. The fixture was unchanged, sorted IDs matched exactly, and reject codes and keys matched.\ncites: [{\"type\":\"dataset\",\"ref\":\"gate/gate.json\",\"title\":\"gate.json\"}] (relative to the v2oco-r2 arm directory)",
+   "topic": "ocw5v2-oc-openai-r2",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v2-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047173,
+   "updated_at": 1798047173,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 27,
+   "title": "Stdlib CSV intake rule engine ocw5v2-oc-openai-r2",
+   "content": "In ocw5v2-oc-openai-r2, v2oco-r2/work/mint.py applies Python standard-library CSV rules to the C3 fixture to produce sorted accepted IDs and coded rejects.\nproven_by: gate/gate.json (relative to the v2oco-r2 arm directory)",
+   "topic": "ocw5v2-oc-openai-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v2-oc-openai-r2"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798047178,
+   "updated_at": 1798047178,
+   "created_by": "factory-curator",
+   "supersedes": 25,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 25,
+   "title": "Stdlib CSV intake rule engine ocw5v2-oc-openai-r2",
+   "content": "In ocw5v2-oc-openai-r2, v2oco-r2/work/mint.py applies Python standard-library CSV rules to the C3 fixture to produce sorted accepted IDs and coded rejects.",
+   "topic": "ocw5v2-oc-openai-r2",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v2-oc-openai-r2"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798047161,
+   "updated_at": 1798047178,
+   "created_by": "factory-curator",
+   "supersedes": null,
+   "superseded_by": 27,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   17,
+   "CoAccess",
+   23
+  ],
+  [
+   23,
+   "CoAccess",
+   17
+  ],
+  [
+   23,
+   "CoAccess",
+   38
+  ],
+  [
+   24,
+   "Advances",
+   23
+  ],
+  [
+   26,
+   "Motivates",
+   27
+  ],
+  [
+   27,
+   "Prerequisite",
+   24
+  ],
+  [
+   27,
+   "Supports",
+   26
+  ],
+  [
+   27,
+   "Supports",
+   31
+  ],
+  [
+   38,
+   "CoAccess",
+   23
+  ]
+ ]
+}

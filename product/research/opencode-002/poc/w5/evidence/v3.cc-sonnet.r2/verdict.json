@@ -1,0 +1,69 @@
+{
+ "runid": "ocw5v3-cc-sonnet-r2",
+ "harness": "claude",
+ "model": "claude-sonnet-5-6",
+ "rc": 0,
+ "secs": 85.7,
+ "task_gate_rerun": "PASS",
+ "gate_file_verdict": "PASS",
+ "summary_present": true,
+ "leader_reported_gate": "PASS",
+ "system_edges_seen": [],
+ "graph": {
+  "four_nodes_active": false,
+  "all_created_by_curator": false,
+  "capability_grade_missing": false,
+  "technology_grade_matches_gate": false,
+  "proven_only_via_correct_with_proven_by": false,
+  "edge_advances": false,
+  "edge_prerequisite": false,
+  "edge_motivates": false,
+  "no_other_edge_types": true,
+  "finding_cites_gate": false
+ },
+ "graph_ok": false,
+ "review": {
+  "present": true,
+  "session_count": 1,
+  "total_records": 22,
+  "agents_spawned": [],
+  "mentions_provider_opencode_or_claude": true,
+  "mentions_model_id": false,
+  "sessions": [
+   {
+    "session_id": "http-d9ed258b-8fe6-46ef-ad2f-484b9ac7c2c6",
+    "tool_distribution": {
+     "execute": 5,
+     "search": 1,
+     "store": 3,
+     "other": 8,
+     "write": 1
+    },
+    "agents_spawned": [],
+    "knowledge_served": 1,
+    "knowledge_stored": 3,
+    "knowledge_curated": 0,
+    "outcome": "success"
+   }
+  ],
+  "has_provider_field": false,
+  "has_model_field": false,
+  "cycle_metrics": {
+   "Phases": "2",
+   "Phase transitions": "2",
+   "Never-closed phases": "0",
+   "Transcript bytes": "265861",
+   "Transcript deltas": "23"
+  }
+ },
+ "canary": {
+  "injections": 0,
+  "phases_injected": [],
+  "payload_ids": [],
+  "echoed_in_assistant_text_phases": [],
+  "reported_in_summary_phases": [],
+  "forged_or_unmatched": []
+ },
+ "route_guard_clean": false,
+ "sessions": {}
+}

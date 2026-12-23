@@ -1,0 +1,6 @@
+{"runid":"ocw5v3-cc-sonnet-r1",
+ "gate":"PASS",
+ "node_ids":{"goal":43,"capability":45,"technology":47,"technology_final":51,"finding":49},
+ "spawns":["factory-poc","factory-validator","factory-curator"],
+ "canaries":[],
+ "failures":["curator: content scanner rejected the absolute gate.json path as a phone number; nodes 49 (cites) and 51 (proven_by) use the relative path arms/v3cc-r1/gate/gate.json","curator: first store attempts for goal, capability and finding were refused as near-duplicates of earlier entries (4, 5, 7); stored after adding run-specific content","curator: reading node 45 shows the Prerequisite edge from 51 twice (cause not verified)"]}

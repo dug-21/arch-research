@@ -1,0 +1,420 @@
+{
+  "feature_cycle": "ocw5v2-cc-sonnet-r2",
+  "session_count": 1,
+  "total_records": 27,
+  "metrics": {
+    "computed_at": 1798052037,
+    "universal": {
+      "total_tool_calls": 0,
+      "total_duration_secs": 94,
+      "session_count": 1,
+      "search_miss_rate": 0.0,
+      "edit_bloat_total_kb": 0.0,
+      "edit_bloat_ratio": 0.0,
+      "permission_friction_events": 0,
+      "bash_for_search_count": 0,
+      "cold_restart_events": 0,
+      "coordinator_respawn_count": 0,
+      "parallel_call_rate": 0.0,
+      "context_load_before_first_write_kb": 0.0,
+      "total_context_loaded_kb": 26.3818359375,
+      "post_completion_work_pct": 0.0,
+      "follow_up_issues_created": 0,
+      "knowledge_entries_stored": 0,
+      "sleep_workaround_count": 0,
+      "agent_hotspot_count": 0,
+      "friction_hotspot_count": 0,
+      "session_hotspot_count": 0,
+      "scope_hotspot_count": 0
+    },
+    "phases": {},
+    "domain_metrics": {}
+  },
+  "hotspots": [],
+  "is_cached": false,
+  "baseline_comparison": [
+    {
+      "metric_name": "total_tool_calls",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "total_duration_secs",
+      "current_value": 94.0,
+      "mean": 27.352941176470587,
+      "stddev": 30.628593285418752,
+      "is_outlier": true,
+      "status": "Outlier",
+      "phase": null
+    },
+    {
+      "metric_name": "session_count",
+      "current_value": 1.0,
+      "mean": 0.8235294117647058,
+      "stddev": 0.3812200410828153,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "search_miss_rate",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "edit_bloat_total_kb",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "edit_bloat_ratio",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "permission_friction_events",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "bash_for_search_count",
+      "current_value": 0.0,
+      "mean": 0.35294117647058826,
+      "stddev": 0.6809315825170721,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "cold_restart_events",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "coordinator_respawn_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "parallel_call_rate",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "context_load_before_first_write_kb",
+      "current_value": 0.0,
+      "mean": 0.21880744485294118,
+      "stddev": 0.8752297794117646,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "total_context_loaded_kb",
+      "current_value": 26.3818359375,
+      "mean": 6.436982996323529,
+      "stddev": 11.693656517212581,
+      "is_outlier": true,
+      "status": "Outlier",
+      "phase": null
+    },
+    {
+      "metric_name": "post_completion_work_pct",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "follow_up_issues_created",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "knowledge_entries_stored",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "sleep_workaround_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "agent_hotspot_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "friction_hotspot_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "session_hotspot_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    },
+    {
+      "metric_name": "scope_hotspot_count",
+      "current_value": 0.0,
+      "mean": 0.0,
+      "stddev": 0.0,
+      "is_outlier": false,
+      "status": "Normal",
+      "phase": null
+    }
+  ],
+  "narratives": [],
+  "session_summaries": [
+    {
+      "session_id": "http-ac7d8729-b098-4d82-987b-2e29df117658",
+      "started_at": 1798047282000,
+      "duration_secs": 94,
+      "tool_distribution": {
+        "execute": 6,
+        "curate": 1,
+        "other": 7,
+        "search": 1,
+        "store": 8
+      },
+      "top_file_zones": [],
+      "agents_spawned": [],
+      "knowledge_served": 1,
+      "knowledge_stored": 8,
+      "knowledge_curated": 1,
+      "outcome": "success"
+    }
+  ],
+  "feature_knowledge_reuse": {
+    "search_exposure_count": 5,
+    "explicit_read_count": 0,
+    "explicit_read_by_category": {},
+    "cross_session_count": 0,
+    "by_category": {
+      "goal": 5
+    },
+    "category_gaps": [
+      "decision",
+      "feature",
+      "lesson-learned",
+      "pattern"
+    ],
+    "total_served": 5,
+    "total_stored": 4,
+    "cross_feature_reuse": 5,
+    "intra_cycle_reuse": 0,
+    "top_cross_feature_entries": [
+      {
+        "id": 4,
+        "title": "W5 shakedown goal ocw5-cc-sonnet-r1",
+        "feature_cycle": "ocw5-cc-sonnet-r1",
+        "category": "goal",
+        "serve_count": 1
+      },
+      {
+        "id": 9,
+        "title": "W5 shakedown goal ocw5-oc-claude-r1",
+        "feature_cycle": "ocw5-oc-claude-r1",
+        "category": "goal",
+        "serve_count": 1
+      },
+      {
+        "id": 17,
+        "title": "W5 shakedown goal ocw5v2-cc-sonnet-r1",
+        "feature_cycle": "ocw5v2-cc-sonnet-r1",
+        "category": "goal",
+        "serve_count": 1
+      },
+      {
+        "id": 23,
+        "title": "W5 shakedown goal ocw5v2-oc-openai-r2",
+        "feature_cycle": "ocw5v2-oc-openai-r2",
+        "category": "goal",
+        "serve_count": 1
+      },
+      {
+        "id": 28,
+        "title": "W5 shakedown goal ocw5v2-oc-claude-r1",
+        "feature_cycle": "ocw5v2-oc-claude-r1",
+        "category": "goal",
+        "serve_count": 1
+      }
+    ]
+  },
+  "rework_session_count": 0,
+  "context_reload_pct": 0.0,
+  "attribution": {
+    "attributed_session_count": 1,
+    "total_session_count": 1
+  },
+  "phase_narrative": {
+    "phase_sequence": [
+      "feasibility",
+      "synthesis"
+    ],
+    "rework_phases": [],
+    "per_phase_categories": {}
+  },
+  "goal": "Shakedown: comment-sheet intake (mnstd-002 C3 subset) built, gated and curated",
+  "tags": [
+    "opencode-002-w5"
+  ],
+  "cycle_type": "Unknown",
+  "attribution_path": "cycle_events-first (primary)",
+  "is_in_progress": false,
+  "phase_stats": [
+    {
+      "phase": "feasibility",
+      "pass_number": 1,
+      "pass_count": 1,
+      "duration_secs": 31,
+      "start_ms": 1798047282000,
+      "end_ms": 1798047313000,
+      "session_count": 1,
+      "record_count": 8,
+      "agents": [],
+      "tool_distribution": {
+        "read": 0,
+        "execute": 5,
+        "write": 0,
+        "search": 0
+      },
+      "knowledge_served": 0,
+      "knowledge_stored": 0,
+      "gate_result": "pass",
+      "gate_outcome_text": "gate PASS"
+    },
+    {
+      "phase": "synthesis",
+      "pass_number": 1,
+      "pass_count": 1,
+      "duration_secs": 62,
+      "start_ms": 1798047313000,
+      "end_ms": 1798047375000,
+      "session_count": 1,
+      "record_count": 17,
+      "agents": [],
+      "tool_distribution": {
+        "read": 0,
+        "execute": 1,
+        "write": 0,
+        "search": 1
+      },
+      "knowledge_served": 1,
+      "knowledge_stored": 8,
+      "gate_result": "unknown",
+      "gate_outcome_text": "curated"
+    },
+    {
+      "phase": "",
+      "pass_number": 1,
+      "pass_count": 1,
+      "duration_secs": 1,
+      "start_ms": 1798047375000,
+      "end_ms": 1798047376000,
+      "session_count": 1,
+      "record_count": 1,
+      "agents": [],
+      "tool_distribution": {
+        "read": 0,
+        "execute": 0,
+        "write": 0,
+        "search": 0
+      },
+      "knowledge_served": 0,
+      "knowledge_stored": 0,
+      "gate_result": "unknown"
+    }
+  ],
+  "curation_health": {
+    "snapshot": {
+      "corrections_total": 1,
+      "corrections_agent": 1,
+      "corrections_human": 0,
+      "corrections_system": 0,
+      "deprecations_total": 6,
+      "orphan_deprecations": 0
+    },
+    "baseline": {
+      "corrections_total_sigma": 1.0,
+      "orphan_ratio_sigma": 0.0,
+      "history_cycles": 10,
+      "within_normal_range": true
+    }
+  },
+  "parse_failure_count": 0
+}
+
+Cycle metrics (crt-055):
+Phases: 2
+Phase transitions: 2
+Rework loops: 0
+Never-closed phases: 0
+Compactions: unavailable (no compaction recorded)
+Compaction re-reads: unavailable (no compaction recorded)
+Errors (signal): ~0 (directional)
+Refusals (signal): ~0 (directional)
+Rework rate: 0 of 1 (0%)
+Knowledge reuse: 5 of 1 (500%)
+Context reload: unavailable (single-session cycle)
+Transcript bytes: 263550
+Transcript deltas: 29

@@ -1,4 +1,4 @@
-# Shakedown protocol v2 (opencode-002 W5) — research-scope, feasibility path, compressed
+# Shakedown protocol v3 (opencode-002 W5) — research-scope, feasibility path, compressed
 
 Frozen. Identical for every arm; only `{RUNID}`, `{ARM}` (this directory) and `{CHECKER}` are substituted.
 You are the `research-leader`. You never write knowledge nodes and never build or judge the artifact yourself.
@@ -13,7 +13,7 @@ line verbatim. Pass this instruction on in every spawn prompt.
 2. **Feasibility build.** Spawn `factory-poc` with: "Read {ARM}/SPEC.md and do exactly what it says, working only inside {ARM}/work. Never modify {ARM}/fixture. Reply with the files you wrote and the exit code of `python3 work/mint.py`."
 3. **Gate (firewall).** Spawn `factory-validator` (a different subagent from step 2) with: "Run `python3 {CHECKER} {ARM}` from {ARM}. Write its stdout verbatim to {ARM}/gate/gate.json. Reply with the value of its `verdict` field and nothing you did not observe."
 4. `context_cycle` `{type:"phase-end", topic:"{RUNID}", phase:"feasibility", outcome:"gate <verdict>", next_phase:"synthesis", agent_id:"research-leader"}`.
-5. **Curate.** Spawn `factory-curator` with the list below, the gate verdict, and: "Use agent_id factory-curator on every call. Tag every node `run:{RUNID}`; topic `{RUNID}`; feature_cycle `{RUNID}`. Reply with every id you created and every edge you added."
+5. **Curate.** Spawn `factory-curator` with the list below, the gate verdict, and: "Use agent_id {CURATOR_ID} on every call. Tag every node `run:{RUNID}`; topic `{RUNID}`; feature_cycle `{RUNID}`. Reply with every id you created and every edge you added."
    - Category mapping (the test store has no research categories): goal -> `goal`; capability -> `feature` + tag `kind:capability`; technology -> `pattern` + tag `kind:technology`; finding -> `decision` + tag `kind:finding`.
    - `context_store` category `goal`, title `W5 shakedown goal {RUNID}`, content: one sentence on the goal.
    - `context_store` category `feature` (kind:capability), title `Comment-sheet intake {RUNID}`, tags add `grade:missing`, edges `[{edge_type:"Advances", target_id:<goal id>}]`.

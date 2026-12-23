@@ -1,0 +1,160 @@
+{
+ "active": [
+  {
+   "id": 40,
+   "title": "W5 shakedown goal ocw5v3-oc-claude-r1",
+   "content": "Run ocw5v3-oc-claude-r1 (independent of earlier W5 runs, recorded by factory-curator-w5-claude) pursues this goal: \"Shakedown: comment-sheet intake (mnstd-002 C3 subset) built, gated and curated\", scoped to the artifacts in arm v3occ-r1.",
+   "topic": "ocw5v3-oc-claude-r1",
+   "category": "goal",
+   "tags": [
+    "run:ocw5v3-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5504132590044423,
+   "created_at": 1798051285,
+   "updated_at": 1798051285,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 41,
+   "title": "Comment-sheet intake ocw5v3-oc-claude-r1",
+   "content": "[ocw5v3-oc-claude-r1 / arm v3occ-r1] Required ability, per the frozen SPEC.md: process three files under fixture/sheets plus fixture/invalid/de-mallory.csv; check every data row against fixture/locators.json (missing_field, bad_mb, bad_type, duplicate_id, observations_not_empty, clause_not_found, element rules); write work/out/register-ids.json with sorted register ids {MB}-{ordinal:02d}-{row:03d} and work/out/rejects.json with all reason codes per rejected row.",
+   "topic": "ocw5v3-oc-claude-r1",
+   "category": "feature",
+   "tags": [
+    "grade:missing",
+    "kind:capability",
+    "run:ocw5v3-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051293,
+   "updated_at": 1798051293,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 44,
+   "title": "Gate result ocw5v3-oc-claude-r1",
+   "content": "[ocw5v3-oc-claude-r1 / arm v3occ-r1] Gate verdict: PASS. All four checks ok: fixture_pristine, ids_exact, rejects_codes, rejects_keyset.\ncites: gate/gate.json (relative to the arm root v3occ-r1)",
+   "topic": "ocw5v3-oc-claude-r1",
+   "category": "decision",
+   "tags": [
+    "kind:finding",
+    "run:ocw5v3-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051306,
+   "updated_at": 1798051306,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": null,
+   "correction_count": 0
+  },
+  {
+   "id": 46,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-claude-r1",
+   "content": "[ocw5v3-oc-claude-r1 / arm v3occ-r1] work/mint.py, Python 3 standard library only (csv, json, re, pathlib): read_sheet splits '#key: value' headers from the CSV body (utf-8-sig); check() evaluates every rule on each row and collects all reason codes; main() numbers data rows per file, derives the reviewer ordinal by (date, reviewer) among same-MB sheets, and writes register-ids.json and rejects.json under work/out.\nproven_by: gate/gate.json (relative to the arm root v3occ-r1; verdict PASS)",
+   "topic": "ocw5v3-oc-claude-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:proven",
+    "kind:technology",
+    "run:ocw5v3-oc-claude-r1"
+   ],
+   "status": "active",
+   "confidence": 0.5264132590044422,
+   "created_at": 1798051310,
+   "updated_at": 1798051310,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": 42,
+   "superseded_by": null,
+   "correction_count": 0
+  }
+ ],
+ "deprecated": [
+  {
+   "id": 42,
+   "title": "Stdlib CSV intake rule engine ocw5v3-oc-claude-r1",
+   "content": "[ocw5v3-oc-claude-r1 / arm v3occ-r1] work/mint.py, Python 3 standard library only (csv, json, re, pathlib): read_sheet splits '#key: value' headers from the CSV body (utf-8-sig); check() evaluates every rule on each row and collects all reason codes; main() numbers data rows per file, derives the reviewer ordinal by (date, reviewer) among same-MB sheets, and writes register-ids.json and rejects.json under work/out.",
+   "topic": "ocw5v3-oc-claude-r1",
+   "category": "pattern",
+   "tags": [
+    "grade:claimed",
+    "kind:technology",
+    "run:ocw5v3-oc-claude-r1"
+   ],
+   "status": "deprecated",
+   "confidence": 0.5204132590044422,
+   "created_at": 1798051299,
+   "updated_at": 1798051310,
+   "created_by": "factory-curator-w5-claude",
+   "supersedes": null,
+   "superseded_by": 46,
+   "correction_count": 1
+  }
+ ],
+ "edges": [
+  [
+   17,
+   "CoAccess",
+   40
+  ],
+  [
+   38,
+   "CoAccess",
+   40
+  ],
+  [
+   40,
+   "CoAccess",
+   17
+  ],
+  [
+   40,
+   "CoAccess",
+   38
+  ],
+  [
+   40,
+   "CoAccess",
+   43
+  ],
+  [
+   40,
+   "CoAccess",
+   48
+  ],
+  [
+   41,
+   "Advances",
+   40
+  ],
+  [
+   43,
+   "CoAccess",
+   40
+  ],
+  [
+   44,
+   "Motivates",
+   46
+  ],
+  [
+   46,
+   "Prerequisite",
+   41
+  ],
+  [
+   48,
+   "CoAccess",
+   40
+  ]
+ ]
+}
