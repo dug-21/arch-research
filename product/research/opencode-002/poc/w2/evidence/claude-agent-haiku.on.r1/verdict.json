@@ -1,0 +1,63 @@
+{
+ "arm": "claude-agent-haiku.on.r1",
+ "model": "claude-agent/haiku",
+ "mode": "on",
+ "cases": {
+  "A-admission": {
+   "session": "ses_d5cd90300ffekRN2TmOm9fG1Gt",
+   "phase": "admission",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-cb6a67f8f926",
+   "verdict": "PASS"
+  },
+  "B-child": {
+   "session": "ses_d5cd8d4f7ffeJ1O6AYu6zi539i",
+   "phase": "child",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UNIMATRIX_CANARY=UMX-CHD-0ab0b5b95f91",
+   "verdict": "PASS"
+  },
+  "C-resume": {
+   "session": "ses_d5cd90300ffekRN2TmOm9fG1Gt",
+   "phase": "resume",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-cb6a67f8f926\nUMX-PCP-fdb84cf26662\nUMX-RES-abd5851c9614",
+   "verdict": "PASS"
+  },
+  "D-postcompact": {
+   "session": "ses_d5cd90300ffekRN2TmOm9fG1Gt",
+   "phase": "postcompact",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-cb6a67f8f926\nUMX-PCP-fdb84cf26662",
+   "verdict": "PASS"
+  }
+ },
+ "tool_calls": [
+  [
+   "B-child",
+   "ses_d5cd8e082ffeNa1jlWBHouGXVV",
+   "subagent"
+  ]
+ ],
+ "tool_audit": "OK",
+ "route_guard": {
+  "forbidden_env_in_descendants": [],
+  "claude_entrypoint": [
+   "opencode"
+  ],
+  "claude_route": [
+   [
+    "anthropic",
+    "login"
+   ]
+  ]
+ }
+}

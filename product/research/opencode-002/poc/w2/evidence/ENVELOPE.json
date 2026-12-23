@@ -1,0 +1,29 @@
+{
+ "captured": "2026-12-23 (run start + after runs)",
+ "binary_driven": "/home/vscode/.opencode/bin/opencode",
+ "binary_sha256": "e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f",
+ "opencode_version": "opencode v2.6.7",
+ "opencode2": "~/.opencode/bin/opencode2 is a 47-byte sh wrapper: exec \"$(dirname \"$0\")/opencode\" \"$@\" -> same binary; not driven",
+ "claude_cli": "2.1.357 (Claude Code)",
+ "claude_subprocess_version_in_transcript": "2.1.357 (api-request records)",
+ "server": "private `opencode serve` on 127.0.0.1:4918 per arm, started by bin/serve.sh under env -i (scrubbed); NOT the owner's background service",
+ "models": {
+  "claude": "claude-agent/haiku (subprocess reported claude-haiku-5-5)",
+  "openai": "openai/gpt-6.3-astra (title requests use openai/gpt-6-luna, OpenCode's small-model choice)"
+ },
+ "claude_route": "api-request-route provider=anthropic credential=login in every Claude arm (R1 subscription)",
+ "frozen": [
+  "9dbddaffa662dc7cee5e2879005de1cdfc26c9d2c8a7e5d52532d5337facb6f5  bin/drive.py",
+  "3c88983bd232fd5586d93d1f49b1d1ba72957c45e7b0e9b0aea614e4940029b3  bin/check.py",
+  "8b0303c11493ef793f8a7f4140b3ff50189567df7b08b7dec0ccf05047c37214  bin/serve.sh",
+  "73902e881744bcf198757d14aee0534dd2598c2996dda0c945a6c414eb02d1b5  project/.opencode/plugins/unimatrix-inject.js",
+  ""
+ ],
+ "frozen_r1": [
+  "9dbddaffa662dc7cee5e2879005de1cdfc26c9d2c8a7e5d52532d5337facb6f5  bin/drive.py",
+  "4f2a7c10addeac45806beb942fa539665d56b3928d9236a9a63103268e2ffe87  bin/check.py",
+  "8b0303c11493ef793f8a7f4140b3ff50189567df7b08b7dec0ccf05047c37214  bin/serve.sh",
+  "a5a25bb5e72713a10e1a04c49b1685306791f7b246a598d23469030cb43f87c4  project/.opencode/plugins/unimatrix-inject.js",
+  ""
+ ]
+}

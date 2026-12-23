@@ -1,0 +1,56 @@
+{
+ "arm": "openai-gpt-6.3-astra.on.r3",
+ "model": "openai/gpt-6.3-astra",
+ "mode": "on",
+ "cases": {
+  "A-admission": {
+   "session": "ses_d5cd703f0ffe6EOJ3N7TV6fMxx",
+   "phase": "admission",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-fc260c2fb39f",
+   "verdict": "PASS"
+  },
+  "B-child": {
+   "session": "ses_d5cd6cbfeffeUJVbCjNRfoB3lI",
+   "phase": "child",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-CHD-789ce0a4af3f",
+   "verdict": "PASS"
+  },
+  "C-resume": {
+   "session": "ses_d5cd703f0ffe6EOJ3N7TV6fMxx",
+   "phase": "resume",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-fc260c2fb39f\nUMX-PCP-4113a83a92dc\nUMX-RES-569a8fd76924",
+   "verdict": "PASS"
+  },
+  "D-postcompact": {
+   "session": "ses_d5cd703f0ffe6EOJ3N7TV6fMxx",
+   "phase": "postcompact",
+   "hook_fired": true,
+   "echoed": true,
+   "request_side_seen": true,
+   "response_excerpt": "UMX-ADM-fc260c2fb39f\nUMX-PCP-4113a83a92dc",
+   "verdict": "PASS"
+  }
+ },
+ "tool_calls": [
+  [
+   "B-child",
+   "ses_d5cd6dbffffeiU7t6UbrP4LrO1",
+   "subagent"
+  ]
+ ],
+ "tool_audit": "OK",
+ "route_guard": {
+  "forbidden_env_in_descendants": [],
+  "claude_entrypoint": [],
+  "claude_route": []
+ }
+}

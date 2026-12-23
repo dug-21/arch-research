@@ -1,0 +1,63 @@
+{
+ "arm": "claude-agent-haiku.off.r2",
+ "model": "claude-agent/haiku",
+ "mode": "off",
+ "cases": {
+  "A-admission": {
+   "session": "ses_d5cd5a1d2ffeGx3A0BcTlpZEFM",
+   "phase": "admission",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "B-child": {
+   "session": "ses_d5cd57fb0ffekufQ5XLB2PKoqa",
+   "phase": "child",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "C-resume": {
+   "session": "ses_d5cd5a1d2ffeGx3A0BcTlpZEFM",
+   "phase": "resume",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "D-postcompact": {
+   "session": "ses_d5cd5a1d2ffeGx3A0BcTlpZEFM",
+   "phase": "postcompact",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  }
+ },
+ "tool_calls": [
+  [
+   "B-child",
+   "ses_d5cd58a82ffe9YSrPEGNrNTOem",
+   "subagent"
+  ]
+ ],
+ "tool_audit": "OK",
+ "route_guard": {
+  "forbidden_env_in_descendants": [],
+  "claude_entrypoint": [
+   "opencode"
+  ],
+  "claude_route": [
+   [
+    "anthropic",
+    "login"
+   ]
+  ]
+ }
+}
