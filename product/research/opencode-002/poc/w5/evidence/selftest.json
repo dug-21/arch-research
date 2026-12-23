@@ -1,0 +1,13 @@
+{
+ "all_ok": true,
+ "cases": {
+  "known_green": true,
+  "known_red_wrong_id": true,
+  "known_red_missing_reason": true,
+  "known_red_missing_reject": true,
+  "tampered_fixture_edit": true,
+  "tampered_fixture_added_file": true,
+  "tampered_fixture_removed": true,
+  "tampered_rig_expected": true
+ }
+}

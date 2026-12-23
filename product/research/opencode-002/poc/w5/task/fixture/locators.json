@@ -1,0 +1,31 @@
+{
+ "_doc": "Frozen locator table for the mnstd-002 v1 draft (poc/src/draft.adoc), hand-derived for the opencode-002 W5 shakedown. clauses: number -> count of authored paragraphs directly in that clause. elements: label -> the clause that contains it.",
+ "clauses": {
+  "1": 2,
+  "2": 0,
+  "3": 0,
+  "3.1": 1,
+  "3.2": 1,
+  "4": 2,
+  "5": 0,
+  "5.1": 2,
+  "5.1.1": 2,
+  "5.1.2": 1,
+  "5.2": 1,
+  "6": 0,
+  "6.1": 1,
+  "6.2": 2,
+  "7": 2,
+  "A": 0,
+  "A.1": 1,
+  "A.2": 1
+ },
+ "elements": {
+  "Table 1": "5.1",
+  "Table 2": "6.1",
+  "Table A.1": "A.1",
+  "Figure 1": "6.2",
+  "Note 1": "4",
+  "Note 2": "4"
+ }
+}

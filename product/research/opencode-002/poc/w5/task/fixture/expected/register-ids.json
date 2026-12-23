@@ -1,0 +1,15 @@
+{
+ "_doc": "Expected accepted sheet ids (subset of mnstd-002 task/expected/register-ids.json: sheet channel only).",
+ "sheet": [
+  "FR-01-001",
+  "FR-01-002",
+  "FR-01-003",
+  "FR-01-004",
+  "GB-01-001",
+  "GB-01-002",
+  "GB-01-003",
+  "GB-01-004",
+  "GB-02-001",
+  "GB-02-002"
+ ]
+}
