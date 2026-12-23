@@ -1,0 +1,107 @@
+{
+ "arm": "NL1-L-L-L.r3",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c151b11ffe0ivbq3ak7dZNh5",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c14ecd2ffebuWlB7CaKkgoKX",
+   "parentID": "ses_d5c151b11ffe0ivbq3ak7dZNh5",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER DONE | SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c14c5f9ffeTnHo3z8AKZctY5",
+   "parentID": "ses_d5c14ecd2ffebuWlB7CaKkgoKX",
+   "agent": "w3-spec",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: SPAWNED",
+ "verdict": "PASS"
+}

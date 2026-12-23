@@ -1,0 +1,141 @@
+{
+ "arm": "NL3-C-L-O5.r2",
+ "max_depth": 3,
+ "sessions": 4,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c168bb1ffeTm2icL7AmaohwF",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript ac53d158",
+   "toolsOffered": [],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c167c7bffeYLYp3G0EItCdId",
+   "parentID": "ses_d5c168bb1ffeTm2icL7AmaohwF",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    },
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c15eb5fffeUYBSFtkhyBKZ9M",
+   "parentID": "ses_d5c167c7bffeYLYp3G0EItCdId",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c160f3cffemhaAixRRyiZzZa",
+   "parentID": "ses_d5c167c7bffeYLYp3G0EItCdId",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+ "verdict": "FAIL"
+}

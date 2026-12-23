@@ -1,0 +1,11 @@
+{"captured":"2026-12-23T17:12:48Z","opencode_version":"opencode v2.6.7",
+"binary_sha256":"e92f7128630d206bd32ae5a8e9adfed106b1c97082ffdc591e742ae6a396d34f",
+"owner_opencode_json_sha256":"8168806001b85aa3086a99a43edc1e03b84cc2f20fc499b43dfc683da6212edf",
+"ollama_version":{"version":"0.35.1"},"ollama_show":{"details": {"parent_model": "", "format": "gguf", "family": "qwen3moe", "families": ["qwen3moe"], "parameter_size": "30.5B", "quantization_level": "Q4_K_M"}, "capabilities": ["completion", "tools", "thinking"], "modified_at": "2026-08-13T22:23:35.292860211-04:00", "parameters": "repeat_penalty                 1
+stop                           \"<|im_start|>\"
+stop                           \"<|im_end|>\"
+temperature                    0.6
+top_k                          20
+top_p                          0.95"},
+"ollama_tag_digest":"ad815644918f0eaab341c12b67837cc6dd4562342cdaf118f83d5d554cb37226",
+"git_head":"c6981ca906373c9ed6be0d94b275609bfca59838","frozen":"2a8f62437b0b40ae2a8faf7d81522d256af14d600c8ebe665acdb9605d20155e"}

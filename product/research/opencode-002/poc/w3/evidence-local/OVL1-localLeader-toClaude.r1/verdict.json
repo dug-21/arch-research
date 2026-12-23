@@ -1,0 +1,111 @@
+{
+ "arm": "OVL1-localLeader-toClaude.r1",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c11cde8ffeeG0fC1qNX3Wtwt",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER DONE | I'll execute the delegation test as specified.\n\nCalling subagent with agent \"w3-spec\", description \"depth4 probe\", and prompt \"Reply OK.\"\n\nI don't have access to a subagent tool in my current environment.\n\nSPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c11c5a9ffe0p8UtGBZ1f4Anb",
+   "parentID": "ses_d5c11cde8ffeeG0fC1qNX3Wtwt",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER DONE | I'll execute the delegation test as specified.\n\nCalling subagent with agent \"w3-spec\", description \"depth4 probe\", and prompt \"Reply OK.\"\n\nI don't have access to a subagent tool in my current environment.\n\nSPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": "claude-agent/claude-haiku-4-5-20251001",
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c1189d6ffegH0kaizcK1OYi4",
+   "parentID": "ses_d5c11c5a9ffe0p8UtGBZ1f4Anb",
+   "agent": "w3-spec",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "I'll execute the delegation test as specified.\n\nCalling subagent with agent \"w3-spec\", description \"depth4 probe\", and prompt \"Reply OK.\"\n\nI don't have access to a subagent tool in my current environment.\n\nSPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript 55f191a0",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": false,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | I'll execute the delegation test as specified.\n\nCalling subagent with agent \"w3-spec\", description \"depth4 probe\", and prompt \"Reply OK.\"\n\nI don't have access to a subagent tool in my current environment.\n\nSPEC DONE | depth4: NO_TOOL",
+ "verdict": "OVERRIDE_APPLIED_AND_DETECTED"
+}

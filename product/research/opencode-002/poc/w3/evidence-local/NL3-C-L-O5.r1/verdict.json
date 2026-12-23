@@ -1,0 +1,76 @@
+{
+ "arm": "NL3-C-L-O5.r1",
+ "max_depth": 2,
+ "sessions": 2,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c19a131ffeF5AAKedXy4tuqH",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "PRIMARY DONE | LEADER DONE | Begin",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript 558f2ab4",
+   "toolsOffered": [],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c198aa6ffeSWMJQCTQgTDm0J",
+   "parentID": "ses_d5c19a131ffeF5AAKedXy4tuqH",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER DONE | Begin",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | Begin",
+ "verdict": "FAIL"
+}

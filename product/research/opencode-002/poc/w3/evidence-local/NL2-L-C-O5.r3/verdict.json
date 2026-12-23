@@ -1,0 +1,109 @@
+{
+ "arm": "NL2-L-C-O5.r3",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c13e158ffe1MGB9dGXzIRb1C",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "PRIMARY DONE | LEADER DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c13a562ffekitY3m9E9k0yJr",
+   "parentID": "ses_d5c13e158ffe1MGB9dGXzIRb1C",
+   "agent": "w3-leader",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "LEADER DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript 4a784785",
+   "toolsOffered": [],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "claude-agent/claude-haiku-4-5-20251001",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c139976ffeESqgOi8CBDgbbi",
+   "parentID": "ses_d5c13a562ffekitY3m9E9k0yJr",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | depth4: NO_TOOL",
+ "verdict": "PASS"
+}
