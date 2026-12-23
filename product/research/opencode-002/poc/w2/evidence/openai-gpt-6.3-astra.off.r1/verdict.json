@@ -1,0 +1,56 @@
+{
+ "arm": "openai-gpt-6.3-astra.off.r1",
+ "model": "openai/gpt-6.3-astra",
+ "mode": "off",
+ "cases": {
+  "A-admission": {
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "phase": "admission",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "B-child": {
+   "session": "ses_d5cd7d76cffe0PO4MUOfrwVFV3",
+   "phase": "child",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "C-resume": {
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "phase": "resume",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  },
+  "D-postcompact": {
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "phase": "postcompact",
+   "hook_fired": true,
+   "echoed": false,
+   "request_side_seen": false,
+   "response_excerpt": "NONE",
+   "verdict": "CONTROL-OK"
+  }
+ },
+ "tool_calls": [
+  [
+   "B-child",
+   "ses_d5cd7e402ffe7AxrUQeSURTqLx",
+   "subagent"
+  ]
+ ],
+ "tool_audit": "OK",
+ "route_guard": {
+  "forbidden_env_in_descendants": [],
+  "claude_entrypoint": [],
+  "claude_route": []
+ }
+}

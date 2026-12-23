@@ -1,0 +1,180 @@
+{
+ "model": "claude-agent/haiku",
+ "mode": "off",
+ "binary": "/home/vscode/.opencode/bin/opencode",
+ "port": "4918",
+ "started": 1798033589.8327825,
+ "cases": {
+  "A-admission": {
+   "rc": 0,
+   "session": "ses_d5cd8b6d1ffeqQ7yoieFW7FIfN",
+   "secs": 1.9
+  },
+  "D-compact-call": {
+   "rc": 0
+  },
+  "D-postcompact": {
+   "rc": 0,
+   "session": "ses_d5cd8b6d1ffeqQ7yoieFW7FIfN",
+   "secs": 1.4
+  },
+  "B-child": {
+   "rc": 0,
+   "session": "ses_d5cd89f5dfferv0ozbMLY07MRw",
+   "secs": 5.6
+  },
+  "C-resume": {
+   "rc": 0,
+   "session": "ses_d5cd8b6d1ffeqQ7yoieFW7FIfN",
+   "secs": 2.0
+  }
+ },
+ "child_candidates": [
+  "ses_d5cd8958dffeYjLPWWd1CxYkfh"
+ ],
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>"
+   }
+  },
+  {
+   "cmd": "node",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "UMX_W2_LEDGER": "<set,len=110>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=110>",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  }
+ ],
+ "finished": 1798033606.4917955
+}

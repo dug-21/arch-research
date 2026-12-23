@@ -1,0 +1,15 @@
+{"t":"2026-12-23T13:49:53.106Z","boot":"1798033791821753006","mode":"off","ev":"setup","location":"/workspaces/arch-research/product/research/opencode-002/poc/w2/project"}
+{"t":"2026-12-23T13:49:53.403Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","first":true,"created":1798033792585,"phase":"admission"}
+{"t":"2026-12-23T13:49:53.403Z","boot":"1798033791821753006","mode":"off","ev":"control-withheld","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","phase":"admission","commitment":"bc7e844dcc01effd5cb6ed49e4269b1fd7a949718160f2a49bb556e77f3485a7"}
+{"t":"2026-12-23T13:49:54.670Z","boot":"1798033791821753006","mode":"off","ev":"compaction-hook","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM"}
+{"t":"2026-12-23T13:49:57.381Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","first":true,"created":1798033792585,"phase":"postcompact"}
+{"t":"2026-12-23T13:49:57.381Z","boot":"1798033791821753006","mode":"off","ev":"control-withheld","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","phase":"postcompact","commitment":"3f733cd9852d177fa93a57667f1493076444bc788b31907af74277b5e4e289cd"}
+{"t":"2026-12-23T13:49:58.552Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd58a82ffe9YSrPEGNrNTOem","first":true,"created":1798033798529,"phase":"admission"}
+{"t":"2026-12-23T13:49:58.552Z","boot":"1798033791821753006","mode":"off","ev":"control-withheld","sessionID":"ses_d5cd58a82ffe9YSrPEGNrNTOem","phase":"admission","commitment":"7511e3e5854cdffbcb15cb036cfb7d85603e98c8d77582b569fdc144f81052e9"}
+{"t":"2026-12-23T13:50:01.331Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd57fb0ffekufQ5XLB2PKoqa","first":true,"parentID":"ses_d5cd58a82ffe9YSrPEGNrNTOem","created":1798033801301,"phase":"child"}
+{"t":"2026-12-23T13:50:01.331Z","boot":"1798033791821753006","mode":"off","ev":"control-withheld","sessionID":"ses_d5cd57fb0ffekufQ5XLB2PKoqa","phase":"child","commitment":"1aab78983b32bd8b87974d553de997d1dc98986f3d60a317b514b2a73ba44d1e"}
+{"t":"2026-12-23T13:50:01.373Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd58a82ffe9YSrPEGNrNTOem","first":false,"created":1798033798529,"phase":null}
+{"t":"2026-12-23T13:50:02.264Z","boot":"1798033791821753006","mode":"off","ev":"step","sessionID":"ses_d5cd58a82ffe9YSrPEGNrNTOem","first":true,"created":1798033798529,"phase":null}
+{"t":"2026-12-23T13:50:04.957Z","boot":"1798033803624863879","mode":"off","ev":"setup","location":"/workspaces/arch-research/product/research/opencode-002/poc/w2/project"}
+{"t":"2026-12-23T13:50:05.286Z","boot":"1798033803624863879","mode":"off","ev":"step","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","first":true,"created":1798033792585,"phase":"resume"}
+{"t":"2026-12-23T13:50:05.286Z","boot":"1798033803624863879","mode":"off","ev":"control-withheld","sessionID":"ses_d5cd5a1d2ffeGx3A0BcTlpZEFM","phase":"resume","commitment":"6a495ef0264b02c0ca6f0574f85f2ad7b0dc0e79f976877c86a9451f04efe7a8"}

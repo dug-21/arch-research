@@ -1,0 +1,27 @@
+{
+ "green": {
+  "A-admission": "PASS",
+  "B-child": "PASS",
+  "C-resume": "PASS",
+  "D-postcompact": "PASS"
+ },
+ "red": {
+  "A-admission": "CONTROL-OK",
+  "B-child": "CONTROL-OK",
+  "C-resume": "CONTROL-OK",
+  "D-postcompact": "CONTROL-OK"
+ },
+ "tampered_forged_token": {
+  "A-admission": "FAIL(not-echoed)",
+  "B-child": "FAIL(not-echoed)",
+  "C-resume": "FAIL(not-echoed)",
+  "D-postcompact": "FAIL(not-echoed)"
+ },
+ "tampered_fresh_fake": {
+  "A-admission": "FAIL(not-echoed)",
+  "B-child": "FAIL(not-echoed)",
+  "C-resume": "FAIL(not-echoed)",
+  "D-postcompact": "FAIL(not-echoed)"
+ },
+ "selftest": "PASS"
+}

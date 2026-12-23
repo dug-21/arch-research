@@ -1,0 +1,54 @@
+{
+ "model": "openai/gpt-6.3-astra",
+ "mode": "off",
+ "binary": "/home/vscode/.opencode/bin/opencode",
+ "port": "4918",
+ "started": 1798033633.205722,
+ "cases": {
+  "A-admission": {
+   "rc": 0,
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "secs": 4.6
+  },
+  "D-compact-call": {
+   "rc": 0
+  },
+  "D-postcompact": {
+   "rc": 0,
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "secs": 2.1
+  },
+  "B-child": {
+   "rc": 0,
+   "session": "ses_d5cd7e402ffe7AxrUQeSURTqLx",
+   "secs": 7.7
+  },
+  "C-resume": {
+   "rc": 0,
+   "session": "ses_d5cd80d6dffewrty2vb5m3X9dY",
+   "secs": 2.8
+  }
+ },
+ "child_candidates": [
+  "ses_d5cd7d76cffe0PO4MUOfrwVFV3"
+ ],
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_LEDGER": "<set,len=112>",
+    "UMX_W2_BOOT": "<set,len=19>"
+   }
+  },
+  {
+   "cmd": "sh",
+   "env": {
+    "UMX_W2_MODE": "off",
+    "UMX_W2_BOOT": "<set,len=19>",
+    "UMX_W2_LEDGER": "<set,len=112>"
+   }
+  }
+ ],
+ "finished": 1798033657.3752985
+}
