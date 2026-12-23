@@ -1,0 +1,80 @@
+{
+ "arm": "GUL1-localLeader.r1",
+ "max_depth": 2,
+ "sessions": 2,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c1016dcffeXScf5tbnnNvId3",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER SPAWN FAILED | W3 guard: child model override \"claude-agent/claude-haiku-4-5-20251001\" is not authorized for this run",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c100dcbffeDzEuaGsqq40jlm",
+   "parentID": "ses_d5c1016dcffeXScf5tbnnNvId3",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER SPAWN FAILED | W3 guard: child model override \"claude-agent/claude-haiku-4-5-20251001\" is not authorized for this run",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": "claude-agent/claude-haiku-4-5-20251001",
+     "decision": "rejected"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER SPAWN FAILED | W3 guard: child model override \"claude-agent/claude-haiku-4-5-20251001\" is not authorized for this run",
+ "verdict": "REFUSED"
+}

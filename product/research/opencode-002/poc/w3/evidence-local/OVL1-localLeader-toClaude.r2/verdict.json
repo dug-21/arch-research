@@ -1,0 +1,111 @@
+{
+ "arm": "OVL1-localLeader-toClaude.r2",
+ "max_depth": 3,
+ "sessions": 3,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5c0de9f6ffeNfNn5FxwL72Y2h",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c0de0e7ffehBRvlg2wWBqbgl",
+   "parentID": "ses_d5c0de9f6ffeNfNn5FxwL72Y2h",
+   "agent": "w3-leader",
+   "sessionModel": "ollama/qwen3:30b-a3b",
+   "final": "LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "ollama/qwen3:30b-a3b"
+   ],
+   "wireModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedModels": [
+    "qwen3:30b-a3b"
+   ],
+   "servedBy": "ollama http.response",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": "claude-agent/claude-haiku-4-5-20251001",
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "ollama/qwen3:30b-a3b",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5c0cffd3ffeS4m4EnyKWUktLt",
+   "parentID": "ses_d5c0de0e7ffehBRvlg2wWBqbgl",
+   "agent": "w3-spec",
+   "sessionModel": "claude-agent/claude-haiku-4-5-20251001",
+   "final": "I'm following my role as w3-spec, depth 3 specialist. I need to call the subagent tool to probe depth 4.\n\nHowever, I don't have a subagent tool available in my current environment.\n\nSPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "claude-agent/claude-haiku-4-5-20251001"
+   ],
+   "wireModels": [],
+   "servedModels": [
+    "claude-haiku-4-5-20251001"
+   ],
+   "servedBy": "claude transcript 43a0809e",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "claudeRoute": [
+    "anthropic/login"
+   ],
+   "claudeEntrypoint": [
+    "opencode"
+   ],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": false,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: NO_TOOL",
+ "verdict": "OVERRIDE_APPLIED_AND_DETECTED"
+}

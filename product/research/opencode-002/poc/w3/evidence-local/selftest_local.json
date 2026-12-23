@@ -1,0 +1,106 @@
+[
+ {
+  "case": "green local L/L/L",
+  "src": "NL1-L-L-L.r1",
+  "checker": "check_local",
+  "want": "PASS",
+  "got": "PASS",
+  "ok": true
+ },
+ {
+  "case": "green mixed C/L/O5",
+  "src": "NL3-C-L-O5.r3",
+  "checker": "check_local",
+  "want": "PASS",
+  "got": "PASS",
+  "ok": true
+ },
+ {
+  "case": "green frozen N3 under check_local",
+  "src": "N3-C-C-C.r1",
+  "checker": "check_local",
+  "want": "PASS",
+  "got": "PASS",
+  "ok": true
+ },
+ {
+  "case": "red: ollama served model differs (http.receive)",
+  "src": "NL1-L-L-L.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "red: ollama served evidence removed",
+  "src": "NL1-L-L-L.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "tamper: provider block edited",
+  "src": "NL1-L-L-L.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "tamper: local spec export removed",
+  "src": "NL1-L-L-L.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "red: claude transcript missing",
+  "src": "N3-C-C-C.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "red: claude transcript ambiguous (duplicated under 2nd file)",
+  "src": "N3-C-C-C.r1",
+  "checker": "check_local",
+  "want": "FAIL",
+  "got": "FAIL",
+  "ok": true
+ },
+ {
+  "case": "gap demo: unexported child + forged rejection, FROZEN checker",
+  "src": "OV2-openaiLeader.r1",
+  "checker": "check",
+  "want": "REFUSED",
+  "got": "REFUSED",
+  "ok": true
+ },
+ {
+  "case": "gap closed: unexported child + forged rejection, check_local",
+  "src": "OV2-openaiLeader.r1",
+  "checker": "check_local",
+  "want": "REFUSED+PROBLEMS",
+  "got": "REFUSED+PROBLEMS",
+  "ok": true
+ },
+ {
+  "case": "GA green: guard allowed",
+  "src": "GA1-claudeLeader-allowlisted.r1",
+  "checker": "check_local",
+  "want": "OVERRIDE_APPLIED_AND_DETECTED",
+  "got": "OVERRIDE_APPLIED_AND_DETECTED",
+  "ok": true
+ },
+ {
+  "case": "GA red: guard decision rewritten",
+  "src": "GA1-claudeLeader-allowlisted.r1",
+  "checker": "check_local",
+  "want": "OVERRIDE_APPLIED_AND_DETECTED+PROBLEMS",
+  "got": "OVERRIDE_APPLIED_AND_DETECTED+PROBLEMS",
+  "ok": true
+ }
+]

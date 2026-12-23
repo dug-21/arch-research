@@ -1,0 +1,212 @@
+{
+ "assigned": {
+  "w3-primary": "openai/gpt-5.6-luna",
+  "w3-leader": "ollama/qwen3:30b-a3b",
+  "w3-spec": "openai/gpt-5.6-luna"
+ },
+ "override": "claude-agent/claude-haiku-4-5-20251001",
+ "guard": "off",
+ "subagent_depth": null,
+ "allow": "",
+ "config_sha256": "82a62588e04529a0ca297dce561609a51d130c1f33c72ab0ec8f3c1e5f56713d",
+ "agents_py_sha256": "a67618c08597eaacc5f239d6641c0625a5ad42ac3ae133527ec64e0c58cff49c",
+ "plugin_sha256": "6be7c1803c4448d4cb0e332e05ad1518efadb85d01b97a59524e65b90df10bea",
+ "started": 1798046625.3510978,
+ "provider_sha256": "78cdcf3cd95bd4dd4248cc5073bc868051af69ce54cc6dac35ddb2c7498b039d",
+ "http_plugin_sha256": "b11054b795a83f76bdd10b94a44ab35d2ab3bba3004a61f2556c869967fefa3a",
+ "ollama_before": {
+  "version": {
+   "version": "0.35.1"
+  },
+  "ps": {
+   "models": [
+    {
+     "name": "qwen3:30b-a3b",
+     "model": "qwen3:30b-a3b",
+     "size": 31716666244,
+     "digest": "ad815644918f0eaab341c12b67837cc6dd4562342cdaf118f83d5d554cb37226",
+     "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3moe",
+      "families": [
+       "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M"
+     },
+     "expires_at": "2026-12-23T12:28:40.417964-05:00",
+     "size_vram": 31716666244,
+     "context_length": 131072
+    }
+   ]
+  }
+ },
+ "rc": 1,
+ "root": "ses_d5c11cde8ffeeG0fC1qNX3Wtwt",
+ "secs": 87.3,
+ "sessions": {
+  "ses_d5c11cde8ffeeG0fC1qNX3Wtwt": {
+   "data": {
+    "id": "ses_d5c11cde8ffeeG0fC1qNX3Wtwt",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-primary",
+    "model": {
+     "id": "gpt-5.6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 1938,
+     "output": 118,
+     "reasoning": 143,
+     "cache": {
+      "read": 4789,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798046626350,
+     "updated": 1798046713299,
+     "busy": 1798046710809,
+     "idle": 1798046713305,
+     "archived": 1798046626359
+    },
+    "title": "Greeting",
+    "subpath": "product/research/opencode-002/poc/w3/project-local",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt/product/research/opencode-002/poc/w3/project-local"
+    }
+   }
+  },
+  "ses_d5c11c5a9ffe0p8UtGBZ1f4Anb": {
+   "data": {
+    "id": "ses_d5c11c5a9ffe0p8UtGBZ1f4Anb",
+    "parentID": "ses_d5c11cde8ffeeG0fC1qNX3Wtwt",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-leader",
+    "model": {
+     "id": "qwen3:30b-a3b",
+     "providerID": "ollama",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 2660,
+     "output": 5274,
+     "reasoning": 0,
+     "cache": {
+      "read": 2471,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798046628448,
+     "updated": 1798046710792,
+     "busy": 1798046628460,
+     "idle": 1798046710800
+    },
+    "title": "w3 leader",
+    "subpath": "product/research/opencode-002/poc/w3/project-local",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt/product/research/opencode-002/poc/w3/project-local"
+    }
+   }
+  },
+  "ses_d5c1189d6ffegH0kaizcK1OYi4": {
+   "data": {
+    "id": "ses_d5c1189d6ffegH0kaizcK1OYi4",
+    "parentID": "ses_d5c11c5a9ffe0p8UtGBZ1f4Anb",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-spec",
+    "model": {
+     "id": "claude-haiku-4-5-20251001",
+     "providerID": "claude-agent",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 10,
+     "output": 72,
+     "reasoning": 315,
+     "cache": {
+      "read": 0,
+      "write": 4974
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798046643759,
+     "updated": 1798046648510,
+     "busy": 1798046643781,
+     "idle": 1798046648519
+    },
+    "title": "w3 specialist",
+    "subpath": "product/research/opencode-002/poc/w3/project-local",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt/product/research/opencode-002/poc/w3/project-local"
+    }
+   }
+  }
+ },
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "W3_LEDGER": "<set,len=139>",
+    "W3_GUARD": "off",
+    "W3_ALLOW": "<set,len=0>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "W3_LEDGER": "<set,len=139>",
+    "W3_GUARD": "off",
+    "W3_ALLOW": "<set,len=0>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  }
+ ],
+ "ollama_after": {
+  "version": {
+   "version": "0.35.1"
+  },
+  "ps": {
+   "models": [
+    {
+     "name": "qwen3:30b-a3b",
+     "model": "qwen3:30b-a3b",
+     "size": 31716666244,
+     "digest": "ad815644918f0eaab341c12b67837cc6dd4562342cdaf118f83d5d554cb37226",
+     "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3moe",
+      "families": [
+       "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M"
+     },
+     "expires_at": "2026-12-23T12:30:10.486463-05:00",
+     "size_vram": 31716666244,
+     "context_length": 131072
+    }
+   ]
+  }
+ },
+ "finished": 1798046714.9862947
+}
