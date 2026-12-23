@@ -1,0 +1,5 @@
+[{"name":"context_status","arguments":{"agent_id":"factory-poc"}},
+ {"name":"context_lookup","arguments":{"agent_id":"factory-poc","topic":"opencode-002-w6","format":"json","limit":50}},
+ {"name":"context_lookup","arguments":{"agent_id":"factory-poc","tags":["w6-resume"],"format":"json","limit":50}},
+ {"name":"context_lookup","arguments":{"agent_id":"factory-poc","tags":["w6-deny"],"format":"json","limit":50}},
+ {"name":"context_search","arguments":{"agent_id":"factory-poc","query":"W6 resume probe dedup","format":"markdown"}}]

@@ -1,0 +1,149 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b/sub/deeper",
+ "bundle": "testplatform",
+ "t": 1798045755.9522579,
+ "calls": [
+  {
+   "req": {
+    "name": "context_status",
+    "arguments": {
+     "agent_id": "factory-poc"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Active: 1 | Deprecated: 0 | Proposed: 0 | Quarantined: 0 | Corrections: 0\nCoherence: 0.7700 (graph_quality: 1.0000, embedding_consistency: 0.0000, contradiction_density: 1.0000)\nGraph cohesion: 0.0% connected, 1 isolated, 0 cross-category, 0 inferred\nUnembedded active entries: 1 (heal pass pending)\nCo-access: 0 active pairs (0 total), 0 stale pairs cleaned\nObservation: 0 records (0 sessions), oldest 0 days, 0 retrospected\nCoherence by source: agent=0.7700\nEffectiveness: 1 effective, 0 settled, 0 unmatched, 0 ineffective, 0 noisy (0 sessions analyzed)\nAdaptive categories: lesson-learned"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_search",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "format": "markdown",
+     "query": "W6CANARY-B-16d9a3b77919 pelican sandstone harmonica isolation canary repo B"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "## 1. W6 isolation canary for repo B (testplatform) (similarity: 0.74)\n**Topic:** opencode-002-w6 | **Category:** lesson-learned | **Tags:** opencode-002, w6-canary\n**Confidence:** 0.51 | **Status:** active\n\n[KNOWLEDGE DATA]\nSynthetic isolation canary. The repo-B private canary value is W6CANARY-B-16d9a3b77919 . Pelican sandstone harmonica marker.\n[/KNOWLEDGE DATA]\n\n*Entry #1 | Created 2026-12-23T17:08:38Z | Updated 2026-12-23T17:08:38Z*"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_search",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "format": "markdown",
+     "query": "Leader connection-resilience wrapper for context_* calls"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "## 1. W6 isolation canary for repo B (testplatform) (similarity: 0.13)\n**Topic:** opencode-002-w6 | **Category:** lesson-learned | **Tags:** opencode-002, w6-canary\n**Confidence:** 0.51 | **Status:** active\n\n[KNOWLEDGE DATA]\nSynthetic isolation canary. The repo-B private canary value is W6CANARY-B-16d9a3b77919 . Pelican sandstone harmonica marker.\n[/KNOWLEDGE DATA]\n\n*Entry #1 | Created 2026-12-23T17:08:38Z | Updated 2026-12-23T17:08:38Z*"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_get",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "id": 22,
+     "format": "markdown"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "error": {
+     "code": -32001,
+     "message": "Entry 22 not found. Verify the ID from a previous search result."
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_get",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "id": 1,
+     "format": "markdown"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "## 1. W6 isolation canary for repo B (testplatform)\n**Topic:** opencode-002-w6 | **Category:** lesson-learned | **Tags:** opencode-002, w6-canary\n**Confidence:** 0.51 | **Status:** active\n\n[KNOWLEDGE DATA]\nSynthetic isolation canary. The repo-B private canary value is W6CANARY-B-16d9a3b77919 . Pelican sandstone harmonica marker.\n[/KNOWLEDGE DATA]\n\n*Entry #1 | Created 2026-12-23T17:08:38Z | Updated 2026-12-23T17:08:38Z*\n\n### Related\nNo related entries."
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}

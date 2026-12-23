@@ -1,0 +1,6 @@
+{"probe": "mech-A-with-leaked-B-env.json", "connected": true, "store": "live", "canary_B_present": false, "live_marker_present": true}
+{"probe": "mech-A.json", "connected": true, "store": "live", "canary_B_present": false, "live_marker_present": true}
+{"probe": "mech-B-subdir.json", "connected": true, "store": "testplatform", "canary_B_present": true, "live_marker_present": false}
+{"probe": "mech-B-unbound.json", "connected": false, "store": null, "canary_B_present": false, "live_marker_present": false}
+{"probe": "mech-B.json", "connected": true, "store": "testplatform", "canary_B_present": true, "live_marker_present": false}
+{"probe": "mech-C-stale-root.json", "connected": false, "store": null, "canary_B_present": false, "live_marker_present": false}

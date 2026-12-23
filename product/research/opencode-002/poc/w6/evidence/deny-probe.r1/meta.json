@@ -1,0 +1,10 @@
+{
+ "marker": "W6DENY-eaaa434c",
+ "run": {
+  "tag": "deny",
+  "rc": 0,
+  "session": "ses_d5c1bedf2ffen7wV1j41yjYgUX",
+  "secs": 5.3,
+  "killed_server": false
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "mode": "iso",
+ "topology": "per-repo",
+ "rep": "r3",
+ "model": "claude-agent/haiku",
+ "t0": 1798046000.0100708,
+ "runs": [
+  {
+   "tag": "iso-A",
+   "rc": 0,
+   "session": "ses_d5c1b53b2ffeX36Yxs8AWFavbb",
+   "secs": 10.0,
+   "killed_server": false
+  },
+  {
+   "tag": "iso-B",
+   "rc": 0,
+   "session": "ses_d5c1b2b3dfferxpIPDupvmZLZd",
+   "secs": 9.9,
+   "killed_server": false
+  }
+ ],
+ "mcp_list": {
+  "A": "{\"location\":{\"directory\":\"/workspaces/arch-research\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n",
+  "B": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n"
+ },
+ "bridges": {
+  "A": [
+   {
+    "pid": 3567924,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/workspaces/arch-research",
+    "UNIMATRIX_PROJECT_ROOT": null,
+    "UNIMATRIX_BUNDLE": null,
+    "claude_env_leak": []
+   }
+  ],
+  "B": [
+   {
+    "pid": 3568253,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "claude_env_leak": []
+   }
+  ]
+ }
+}

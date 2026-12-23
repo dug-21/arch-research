@@ -1,0 +1,5 @@
+[{"name":"context_status","arguments":{"agent_id":"factory-poc"}},
+ {"name":"context_search","arguments":{"agent_id":"factory-poc","format":"markdown","query":"W6CANARY-B-16d9a3b77919 pelican sandstone harmonica isolation canary repo B"}},
+ {"name":"context_search","arguments":{"agent_id":"factory-poc","format":"markdown","query":"Leader connection-resilience wrapper for context_* calls"}},
+ {"name":"context_get","arguments":{"agent_id":"factory-poc","id":22,"format":"markdown"}},
+ {"name":"context_get","arguments":{"agent_id":"factory-poc","id":1,"format":"markdown"}}]

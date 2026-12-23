@@ -1,0 +1,88 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+ "bundle": "testplatform",
+ "t": 1798046357.9782023,
+ "calls": [
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "tags": [
+      "w6-resume"
+     ],
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[\n  {\n    \"id\": 2,\n    \"title\": \"W6 resume probe W6RESUME-r1-4796113f\",\n    \"content\": \"Resume/dedup probe W6RESUME-r1-4796113f.\",\n    \"topic\": \"opencode-002-w6\",\n    \"category\": \"lesson-learned\",\n    \"tags\": [\n      \"w6-resume\"\n    ],\n    \"status\": \"active\",\n    \"confidence\": 0.47000000000000003,\n    \"created_at\": 1798046285,\n    \"updated_at\": 1798046285,\n    \"created_by\": \"factory-poc\",\n    \"supersedes\": null,\n    \"superseded_by\": null,\n    \"correction_count\": 0\n  }\n]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  },
+  {
+   "req": {
+    "name": "context_status",
+    "arguments": {
+     "agent_id": "factory-poc"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Active: 3 | Deprecated: 0 | Proposed: 0 | Quarantined: 0 | Corrections: 0\nCoherence: 0.7700 (graph_quality: 1.0000, embedding_consistency: 0.0000, contradiction_density: 1.0000)\nGraph cohesion: 0.0% connected, 3 isolated, 0 cross-category, 0 inferred\nUnembedded active entries: 3 (heal pass pending)\nCo-access: 0 active pairs (0 total), 0 stale pairs cleaned\nObservation: 68 records (2 sessions), oldest 0 days, 0 retrospected\nCoherence by source: agent=0.7700\nEffectiveness: 3 effective, 0 settled, 0 unmatched, 0 ineffective, 0 noisy (1 sessions analyzed)\nAdaptive categories: lesson-learned"
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}

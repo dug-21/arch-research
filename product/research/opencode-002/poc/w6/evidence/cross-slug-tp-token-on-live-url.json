@@ -1,0 +1,62 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-xslug",
+ "bundle": "keep-env",
+ "t": 1798046586.0197978,
+ "calls": [
+  {
+   "req": {
+    "name": "context_status",
+    "arguments": {
+     "agent_id": "factory-poc"
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Active: 370 | Deprecated: 85 | Proposed: 0 | Quarantined: 3 | Corrections: 71 | Contradictions: 0\nCoherence: 0.9880 (graph_quality: 0.9740, embedding_consistency: 1.0000, contradiction_density: 1.0000)\nGraph stale ratio: 2.60%\nGraph cohesion: 81.9% connected, 67 isolated, 484 cross-category, 1242 inferred\nRecommendation: 285 entries may be stale (accessed historically but absent from recent 5 sessions) \u2014 run context_status with maintain=true to deprecate or review manually\nCo-access: 3650 active pairs (3650 total), 0 stale pairs cleaned\nObservation: 2605 records (20 sessions), oldest 27 days, 25 retrospected\nLast maintenance: 2026-12-23T17:21:00Z\nNext maintenance: 2026-12-23T17:36:38Z\nExtraction: 0 extracted, 0 rejected\nCoherence by source: agent=0.9880, auto=0.9880, system=0.9880\nEffectiveness: 310 effective, 57 settled, 3 unmatched, 0 ineffective, 0 noisy (16 sessions analyzed)\nAdaptive categories: lesson-learned\nPending cycle reviews: opencode-002"
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}

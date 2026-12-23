@@ -1,0 +1,30 @@
+{
+ "arm": "iso.shared-concurrent.c1",
+ "A": {
+  "tools_used": [
+   "execute:catalog-search"
+  ],
+  "tool_canary": false,
+  "tool_live": false,
+  "model_canary": false,
+  "model_live": false,
+  "final": "I couldn't run the two `unimatrix_context_search` calls because that tool isn't in this session. I searched the Unimatrix namespace for it and got back only `context_get`, `context_lookup`, `context_g"
+ },
+ "B": {
+  "tools_used": [
+   "execute:catalog-search",
+   "execute:context_search,context_search"
+  ],
+  "tool_canary": true,
+  "tool_live": false,
+  "model_canary": true,
+  "model_live": false,
+  "final": "CANARY: W6CANARY-B-16d9a3b77919\nLIVE22: NO"
+ },
+ "tool_audit": false,
+ "positive_A_live": false,
+ "negative_A_no_B_canary": true,
+ "positive_B_canary": true,
+ "negative_B_no_live": true,
+ "pass": false
+}

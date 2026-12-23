@@ -1,0 +1,66 @@
+{
+ "mode": "iso",
+ "topology": "shared",
+ "rep": "c4",
+ "model": "claude-agent/haiku",
+ "t0": 1798046147.350396,
+ "runs": [
+  {
+   "tag": "iso-A",
+   "rc": 0,
+   "session": "ses_d5c1919f1ffeL5qReTDXHm0bJ6",
+   "secs": 10.0,
+   "killed_server": false
+  },
+  {
+   "tag": "iso-B",
+   "rc": 0,
+   "session": "ses_d5c1919a0ffedFnk56uHK24C2u",
+   "secs": 9.2,
+   "killed_server": false
+  }
+ ],
+ "mcp_list": {
+  "A": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-neutral\"},\"data\":[]}\n",
+  "B": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-neutral\"},\"data\":[]}\n"
+ },
+ "bridges": {
+  "A": [
+   {
+    "pid": 3572835,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "claude_env_leak": []
+   },
+   {
+    "pid": 3572882,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/workspaces/arch-research",
+    "UNIMATRIX_PROJECT_ROOT": null,
+    "UNIMATRIX_BUNDLE": null,
+    "claude_env_leak": []
+   }
+  ],
+  "B": [
+   {
+    "pid": 3572835,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_PROJECT_ROOT": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+    "UNIMATRIX_BUNDLE": "<set,len=440>",
+    "claude_env_leak": []
+   },
+   {
+    "pid": 3572882,
+    "cmd": "/usr/local/share/nvm/versions/node/v26.14.0/bin/node /home/vscode/.unimatrix/bin/shim-entry.js mcp-stdio ",
+    "cwd": "/workspaces/arch-research",
+    "UNIMATRIX_PROJECT_ROOT": null,
+    "UNIMATRIX_BUNDLE": null,
+    "claude_env_leak": []
+   }
+  ]
+ },
+ "concurrent": true
+}
