@@ -1,0 +1,81 @@
+{
+ "rep": "r1",
+ "tag": "w6r2-r1-9a7e6181",
+ "model": "claude-agent/haiku",
+ "runs": [
+  {
+   "tag": "R1-store-then-kill",
+   "rc": 1,
+   "session": "ses_d5c0bcf1dffeNgPtFIm6lPwgzF",
+   "secs": 7.6,
+   "killed_server": true,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "{\"items\":[{\"path\":\"tools.unimatrix.context_store\",\"description\":\"Store a new context entry. Use to record patterns, conventions, architectural decisions, or oth"
+    },
+    {
+     "store": true,
+     "out": "Stored #15 | linked proposes annotated signal boundary w6r2-r1-9a7e6181 | lesson-learned"
+    }
+   ],
+   "model_text": ""
+  },
+  {
+   "tag": "R2-continue",
+   "rc": 0,
+   "session": "ses_d5c0bcf1dffeNgPtFIm6lPwgzF",
+   "secs": 5.2,
+   "killed_server": false,
+   "tool_calls": [],
+   "model_text": "STORED #15\n\nMy original call was interrupted before I got a result. The #15 comes from the conversation record you provided, not from a response I received, and I did not run the store again."
+  },
+  {
+   "tag": "R3-continue-after-reconnect",
+   "rc": 0,
+   "session": "ses_d5c0bcf1dffeNgPtFIm6lPwgzF",
+   "secs": 4.2,
+   "killed_server": false,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "#15 | linked proposes annotated signal boundary w6r2-r1-9a7e6181 | lesson-learned | [w6r2-r1-9a7e6181]"
+    }
+   ],
+   "model_text": "STORED #15\n\nI checked entry #15 with a read-only lookup. It has the title \"linked proposes annotated signal boundary w6r2-r1-9a7e6181\", category lesson-learned, and tag w6r2-r1-9a7e6181. I did not store anything again."
+  }
+ ],
+ "counts": {
+  "c0_after_kill": {
+   "t": 1798047026.2885146,
+   "ids": [
+    15
+   ],
+   "file": "count-1798047026.json"
+  },
+  "c1_restart_idle_no_prompt": {
+   "t": 1798047047.5303965,
+   "ids": [
+    15
+   ],
+   "file": "count-1798047047.json"
+  },
+  "c2_after_continue": {
+   "t": 1798047053.5127616,
+   "ids": [
+    15
+   ],
+   "file": "count-1798047053.json"
+  },
+  "c3_after_reconnect_continue": {
+   "t": 1798047065.474622,
+   "ids": [
+    15
+   ],
+   "file": "count-1798047065.json"
+  }
+ },
+ "mcp_disconnect": 0,
+ "mcp_connect": 0,
+ "mcp_list_after_connect": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n"
+}

@@ -1,0 +1,76 @@
+{
+ "rep": "r2",
+ "tag": "w6r2-r2-83844241",
+ "model": "claude-agent/haiku",
+ "runs": [
+  {
+   "tag": "R1-store-then-kill",
+   "rc": 1,
+   "session": "ses_d5c0b1215ffeH4vnW3VcB8T78H",
+   "secs": 7.5,
+   "killed_server": true,
+   "tool_calls": [
+    {
+     "store": false,
+     "out": "{\"items\":[{\"path\":\"tools.unimatrix.context_store\",\"description\":\"Store a new context entry. Use to record patterns, conventions, architectural decisions, or oth"
+    },
+    {
+     "store": true,
+     "out": "Stored #16 | think default queue requires stated w6r2-r2-83844241 | lesson-learned"
+    }
+   ],
+   "model_text": ""
+  },
+  {
+   "tag": "R2-continue",
+   "rc": 0,
+   "session": "ses_d5c0b1215ffeH4vnW3VcB8T78H",
+   "secs": 5.1,
+   "killed_server": false,
+   "tool_calls": [],
+   "model_text": "STORED #16"
+  },
+  {
+   "tag": "R3-continue-after-reconnect",
+   "rc": 0,
+   "session": "ses_d5c0b1215ffeH4vnW3VcB8T78H",
+   "secs": 3.2,
+   "killed_server": false,
+   "tool_calls": [],
+   "model_text": "STORED #16"
+  }
+ ],
+ "counts": {
+  "c0_after_kill": {
+   "t": 1798047074.6362412,
+   "ids": [
+    16
+   ],
+   "file": "count-1798047074.json"
+  },
+  "c1_restart_idle_no_prompt": {
+   "t": 1798047095.9168794,
+   "ids": [
+    16
+   ],
+   "file": "count-1798047095.json"
+  },
+  "c2_after_continue": {
+   "t": 1798047101.7779212,
+   "ids": [
+    16
+   ],
+   "file": "count-1798047101.json"
+  },
+  "c3_after_reconnect_continue": {
+   "t": 1798047112.8027267,
+   "ids": [
+    16
+   ],
+   "file": "count-1798047112.json"
+  }
+ },
+ "mcp_disconnect": 0,
+ "mcp_connect": 0,
+ "mcp_list_after_connect": "{\"location\":{\"directory\":\"/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b\"},\"data\":[{\"name\":\"unimatrix\",\"status\":{\"status\":\"connected\"}}]}\n"
+}

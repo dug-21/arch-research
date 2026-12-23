@@ -1,0 +1,67 @@
+{
+ "cwd": "/tmp/claude-1000/s/581086405984/scratchpad/w6-repo-b",
+ "bundle": "testplatform",
+ "t": 1798047025.5839496,
+ "calls": [
+  {
+   "req": {
+    "name": "context_lookup",
+    "arguments": {
+     "agent_id": "factory-poc",
+     "tags": [
+      "w6r2-r1-9a7e6181"
+     ],
+     "format": "json",
+     "limit": 50
+    }
+   },
+   "resp": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "[\n  {\n    \"id\": 15,\n    \"title\": \"linked proposes annotated signal boundary w6r2-r1-9a7e6181\",\n    \"content\": \"independent clears stays watchlist could notebook stops motivated target reconciliati information discover sharing contents trial deliver coordination matters section board compare aider reissue plain executes owning shared answer neighbor selects parse workload active freezes protocols trial semantic technology bootstrap final draws decisions spending relevance residual flood drafts independent explicitly reusable promising funnel journal avoiding decide there stated observation proposes hotspot\",\n    \"topic\": \"opencode-002-w6\",\n    \"category\": \"lesson-learned\",\n    \"tags\": [\n      \"w6r2-r1-9a7e6181\"\n    ],\n    \"status\": \"active\",\n    \"confidence\": 0.47000000000000003,\n    \"created_at\": 1798047025,\n    \"updated_at\": 1798047025,\n    \"created_by\": \"factory-poc\",\n    \"supersedes\": null,\n    \"superseded_by\": null,\n    \"correction_count\": 0\n  }\n]"
+      }
+     ],
+     "isError": false
+    }
+   }
+  }
+ ],
+ "initialize": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "protocolVersion": "2025-06-18",
+   "capabilities": {
+    "tools": {}
+   },
+   "serverInfo": {
+    "name": "unimatrix",
+    "version": "0.12.1",
+    "description": "Self-learning knowledge engine for agentic workflows"
+   },
+   "instructions": "Unimatrix is this project's knowledge engine. Before starting implementation, architecture, or design tasks, search for relevant patterns and conventions using the context tools. Apply what you find. After discovering reusable patterns or making architectural decisions, store them for future reference. Do not store workflow state or process steps."
+  }
+ },
+ "tools": [
+  "context_briefing",
+  "context_correct",
+  "context_cycle",
+  "context_cycle_review",
+  "context_deprecate",
+  "context_edge",
+  "context_enroll",
+  "context_get",
+  "context_graph",
+  "context_lookup",
+  "context_quarantine",
+  "context_search",
+  "context_status",
+  "context_store",
+  "context_tag"
+ ],
+ "stderr": ""
+}
