@@ -57,14 +57,16 @@ json.dump({"active": act, "deprecated": dep, "edges": edges}, open(os.path.join(
 # (3) cycle review
 rv = umx(("context_cycle_review", {"feature_cycle": run, "format": "json", "force": True}))[0]["text"]
 open(os.path.join(out, "review.json"), "w").write(rv)
-try: R = json.loads(rv)
-except Exception: R = {}
+try: R, _i = json.JSONDecoder().raw_decode(rv.strip()); tail = rv.strip()[_i:]
+except Exception: R, tail = {}, ""
 txt = rv.lower()
 V["review"] = {"present": bool(R.get("session_summaries")), "session_count": R.get("session_count"), "total_records": R.get("total_records"),
                "agents_spawned": [a for s in R.get("session_summaries", []) for a in s.get("agents_spawned", [])],
                "mentions_provider_opencode_or_claude": ("opencode" in txt) or ("claude-code" in txt),
                "mentions_model_id": meta["model"].split("/")[-1].lower() in txt,
-               "phases": list((R.get("metrics") or {}).get("phases", {}).keys())}
+               "sessions": [{k: s.get(k) for k in ("session_id", "tool_distribution", "agents_spawned", "knowledge_served", "knowledge_stored", "knowledge_curated", "outcome")} for s in R.get("session_summaries", [])],
+               "has_provider_field": bool(re.search(r'"provider"', rv)), "has_model_field": bool(re.search(r'"model(_id)?"', rv)),
+               "cycle_metrics": dict(re.findall(r"^(Phases|Phase transitions|Never-closed phases|Transcript bytes|Transcript deltas): (.+)$", tail, re.M))}
 # (4) canaries vs commitments
 led = os.path.join(out, "ledger.jsonl"); com = {}
 if os.path.isfile(led):
@@ -97,8 +99,9 @@ if os.path.isfile(led):
 bad = [d for d in meta.get("env_descendants", []) for k in d["env"] if re.match(r"^(ANTHROPIC_|CLAUDE_CONFIG_DIR|OPENAI_|CLAUDECODE$|CLAUDE_CODE_SESSION_ID|CLAUDE_CODE_CHILD_SESSION)", k)]
 V["route_guard_clean"] = not bad
 # spawn tree (opencode)
-V["sessions"] = {sid: {"agent": s.get("agent"), "parentID": s.get("parentID"), "model": (s.get("model") or {}).get("id"),
-                       "tokens": s.get("tokens"), "cost": s.get("cost")} for sid, s in (meta.get("sessions") or {}).items()
+sess = {sid: (s.get("data", s) if isinstance(s, dict) else s) for sid, s in (meta.get("sessions") or {}).items()}
+V["sessions"] = {sid: {"agent": s.get("agent"), "parentID": s.get("parentID"), "model": (s.get("model") or {}).get("providerID", "") + "/" + (s.get("model") or {}).get("id", ""),
+                       "tokens": s.get("tokens"), "cost": s.get("cost")} for sid, s in sess.items()
                  if isinstance(s, dict) and "error" not in s}
 json.dump(V, open(os.path.join(out, "verdict.json"), "w"), indent=1)
 print(json.dumps({k: V[k] for k in ("runid", "task_gate_rerun", "graph_ok", "review", "canary") if k in V}, indent=1))
