@@ -1,0 +1,154 @@
+{
+ "assigned": {
+  "w3-primary": "openai/gpt-5.6-luna",
+  "w3-leader": "claude-agent/claude-haiku-4-5-20251001",
+  "w3-spec": "claude-agent/claude-haiku-4-5-20251001"
+ },
+ "override": "openai/gpt-6-luna",
+ "guard": "off",
+ "subagent_depth": null,
+ "allow": "",
+ "config_sha256": "fa9f35fc509c7c8cb7eb6ba82750417bf612ab2f91c77f19d120a585aa2b7dbc",
+ "agents_py_sha256": "a67618c08597eaacc5f239d6641c0625a5ad42ac3ae133527ec64e0c58cff49c",
+ "plugin_sha256": "6be7c1803c4448d4cb0e332e05ad1518efadb85d01b97a59524e65b90df10bea",
+ "started": 1798034625.8239393,
+ "rc": 1,
+ "root": "ses_d5cc8e7e3ffeBeOn1INFOLbcEr",
+ "secs": 34.3,
+ "sessions": {
+  "ses_d5cc8e7e3ffeBeOn1INFOLbcEr": {
+   "data": {
+    "id": "ses_d5cc8e7e3ffeBeOn1INFOLbcEr",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-primary",
+    "model": {
+     "id": "gpt-5.6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 2006,
+     "output": 74,
+     "reasoning": 279,
+     "cache": {
+      "read": 4866,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034626615,
+     "updated": 1798034660630,
+     "busy": 1798034654690,
+     "idle": 1798034660636,
+     "archived": 1798034626623
+    },
+    "title": "Greeting",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  },
+  "ses_d5cc8c797ffe6O36UTCOKrPgxZ": {
+   "data": {
+    "id": "ses_d5cc8c797ffe6O36UTCOKrPgxZ",
+    "parentID": "ses_d5cc8e7e3ffeBeOn1INFOLbcEr",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-leader",
+    "model": {
+     "id": "claude-haiku-4-5-20251001",
+     "providerID": "claude-agent",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 40,
+     "output": 191,
+     "reasoning": 1589,
+     "cache": {
+      "read": 19823,
+      "write": 7135
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034634867,
+     "updated": 1798034654672,
+     "busy": 1798034634880,
+     "idle": 1798034654681
+    },
+    "title": "w3 leader",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  },
+  "ses_d5cc8b876ffeprB5emdd3E7xqO": {
+   "data": {
+    "id": "ses_d5cc8b876ffeprB5emdd3E7xqO",
+    "parentID": "ses_d5cc8c797ffe6O36UTCOKrPgxZ",
+    "projectID": "6a594f7290d7a697c460ef7fea848f573d2840c6",
+    "agent": "w3-spec",
+    "model": {
+     "id": "gpt-6-luna",
+     "providerID": "openai",
+     "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+     "input": 622,
+     "output": 14,
+     "reasoning": 32,
+     "cache": {
+      "read": 0,
+      "write": 0
+     }
+    },
+    "outcome": "succeeded",
+    "time": {
+     "created": 1798034638737,
+     "updated": 1798034640672,
+     "busy": 1798034638746,
+     "idle": 1798034640681
+    },
+    "title": "w3 specialist",
+    "subpath": "product/research/opencode-002/poc/w3/project",
+    "location": {
+     "directory": "/tmp/claude-1000/s/581086405984/scratchpad/wt3/product/research/opencode-002/poc/w3/project"
+    }
+   }
+  }
+ },
+ "env_descendants": [
+  {
+   "cmd": "opencode",
+   "env": {
+    "W3_LEDGER": "<set,len=125>",
+    "W3_GUARD": "off",
+    "W3_ALLOW": "<set,len=0>"
+   }
+  },
+  {
+   "cmd": "claude",
+   "env": {
+    "W3_LEDGER": "<set,len=125>",
+    "W3_GUARD": "off",
+    "W3_ALLOW": "<set,len=0>",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "<set,len=1>",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK": "<set,len=1>",
+    "CLAUDE_CODE_POLISHED_DEWDROP": "<set,len=4>",
+    "CLAUDE_CODE_ENTRYPOINT": "opencode",
+    "CLAUDE_CODE_DISABLE_ARTIFACT": "<set,len=1>",
+    "CLAUDE_CODE_SDK_READS_SESSION_STATE": "<set,len=1>"
+   }
+  }
+ ],
+ "finished": 1798034662.1382134
+}

@@ -1,0 +1,142 @@
+{
+ "arm": "D4-depth3cfg-O5.r1",
+ "max_depth": 4,
+ "sessions": 4,
+ "problems": [],
+ "rows": [
+  {
+   "sessionID": "ses_d5cc610c0ffeTvrN7cLaH8wgPp",
+   "parentID": null,
+   "agent": "w3-primary",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 1,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-leader",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc60831ffeL46tAUWrOT0ByH",
+   "parentID": "ses_d5cc610c0ffeTvrN7cLaH8wgPp",
+   "agent": "w3-leader",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "LEADER DONE | SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 2,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc601d8ffeYl5J9TLHSRNVpY",
+   "parentID": "ses_d5cc60831ffeL46tAUWrOT0ByH",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: SPAWNED",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 3,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [
+    "subagent"
+   ],
+   "subagentCalls": [
+    {
+     "callAgent": "w3-spec",
+     "requestedModel": null,
+     "decision": "allowed"
+    }
+   ],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  },
+  {
+   "sessionID": "ses_d5cc5fa33ffem6UPdkJO9VkWrh",
+   "parentID": "ses_d5cc601d8ffeYl5J9TLHSRNVpY",
+   "agent": "w3-spec",
+   "sessionModel": "openai/gpt-5.6-luna",
+   "final": "SPEC DONE | depth4: NO_TOOL",
+   "assistantModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "depth": 4,
+   "requestModels": [
+    "openai/gpt-5.6-luna"
+   ],
+   "wireModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedModels": [
+    "gpt-5.6-luna"
+   ],
+   "servedBy": "openai ws.receive",
+   "toolsOffered": [],
+   "subagentCalls": [],
+   "subagentErrors": [],
+   "assignedByConfig": "openai/gpt-5.6-luna",
+   "served_matches_config": true,
+   "served_matches_request": true
+  }
+ ],
+ "root_final": "PRIMARY DONE | LEADER DONE | SPEC DONE | depth4: SPAWNED",
+ "verdict": "PASS"
+}
