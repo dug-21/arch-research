@@ -551,3 +551,28 @@ rather than as "Normal."**
 
 Recorded as a factory enhancement, `claimed`, pending an upstream fix. `#65` stays `partial` and stays
 blocked.
+
+## OBS-24 — OBS-23 recurs; reading the review also changes what it measures; #173 does not reproduce under OpenCode
+*2026-12-24 · from the opencode-002 retro*
+
+**OBS-23 again, same shape.** `context_cycle_review(opencode-002)` reports `total_tool_calls: 0` while
+the session's `tool_distribution` sums to 688. It reports `coordinator_respawn_count: 0` while the
+hotspot block counts **52 research-leader respawns**. `metrics.phases` is `{}` while `phase_stats` has six
+rows, and `rework_session_count: 0` while the phase table marks three phases "PASS (rework)". Still
+upstream. `#302` and `#65` are unchanged.
+
+**New: the review is not read-only in effect.** A first call (onboarding, no `auto_close`) returned a
+cached report showing `Status: IN PROGRESS`. The retro's `auto_close:true` call without `force` returned
+that **same cached report**, so the close was not visible. Only `force:true` showed `is_in_progress:false`.
+And the recompute attributed **the retro's own session** to the cycle: `session_count` went 1 → 2,
+`total_duration_secs` 24230 → 84658. The retro inflated the run's duration about 3.5× by reading it.
+**Rule until fixed:** take run telemetry from the **first** forced review, before any onboarding or retro
+session has touched the cycle, and record which session ids belong to the run.
+
+**#173 (no spawn tool in leader sessions) did not reproduce under OpenCode:** 9/9 Claude leaders spawned
+via `mcp__opencode__subagent` (#458). It is still open on Claude Code. Possibly related: the 52
+leader respawns in Claude Code feasibility suggest the leader was relaunched around waits rather than
+staying resident. Enhancement #474 (background waits, not `sleep`) is the cheap half of that.
+
+**Friction outliers:** 54 `sleep` workarounds (5.2σ) and 269 Bash-for-search calls (2.8σ). The retro
+stored #474, which stays `claimed` until an A/B pair exists.
