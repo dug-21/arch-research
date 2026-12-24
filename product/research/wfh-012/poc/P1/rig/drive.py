@@ -72,7 +72,7 @@ def claude(cwd, text, tools, log, env, mock=False):
            "--permission-mode", "bypassPermissions", "--no-session-persistence"]
     t0, cap = time.time(), None
     tot = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
-    result, models = None, set()
+    result, models, seen = None, set(), set()
     with open(log, "w") as lf:
         p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
@@ -80,8 +80,13 @@ def claude(cwd, text, tools, log, env, mock=False):
             try: ev = json.loads(line)
             except Exception: continue
             if ev.get("type") == "assistant":
-                u = ev.get("message", {}).get("usage", {}) or {}
-                models.add(ev.get("message", {}).get("model"))
+                msg = ev.get("message", {})
+                models.add(msg.get("model"))
+                # Amendment 4: stream-json repeats message.usage once per content block; count each message.id once
+                mid = msg.get("id")
+                if mid in seen: continue
+                seen.add(mid)
+                u = msg.get("usage", {}) or {}
                 tot["input"] += u.get("input_tokens", 0); tot["output"] += u.get("output_tokens", 0)
                 tot["cache_write"] += u.get("cache_creation_input_tokens", 0); tot["cache_read"] += u.get("cache_read_input_tokens", 0)
             if ev.get("type") == "result":

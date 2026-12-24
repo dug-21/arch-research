@@ -546,3 +546,25 @@ Claude Code 2.1.358 has no `--max-turns`. The per-attempt caps are **45 min wall
 cumulative** (input + output + cache-write + cache-read), enforced by `P1/rig/drive.py` from the stream-json
 usage. A run that stops on either cap is `cap-hit` (§0.5). **Haiku effort is pinned to `low`** (retort's
 setting), for both the agent and the judge.
+
+---
+
+## Amendment 4 (2026-12-24, after run 1 started, before run 2)
+
+**Authority:** leader ruling relayed to factory-poc on 2026-12-24 (option A, which restores the registered cap).
+**Trigger:** in run 1 (`p1-a-F-r1`), Claude Code's stream-json emitted one `assistant` event per content block,
+each repeating the same `message.usage`. Attempt 1 produced 43 events for 17 unique messages. The frozen
+`drive.py` (341cfe4) summed every event, so it overcounted tokens by about 2.5×. As a result, the A3.5 5M-token
+per-attempt cap would fire at about 2M real tokens.
+
+1. **Cap fix (rig):** `drive.py` counts each `message.id` once toward the per-attempt token cap. The diff is
+   limited to that counting loop. `FROZEN.sha256` is re-hashed, and the frozen original is kept at
+   `/tmp/wfh-012-repro/tmp/drive.py.frozen-341cfe4`.
+2. **Token and cost source for RESULTS:** each session's final `result` event: `modelUsage` per model (input,
+   output, cache-write, cache-read) and `costUSD` (`costBasis: "list"`). M2 is the sum of `costUSD` over the
+   agent and judge sessions of a run. The driver's `usage_stream` totals are not used for any metric. Attested
+   reference prices (platform pricing page, read 2026-12-24), Haiku 5.5, per MTok, prompts ≤100k tokens: input
+   $0.10, 5m cache write $0.125, 1h cache write $0.20, cache read $0.01, output $0.50. Prompts >100k cost 5×.
+3. **Run 1:** kept only if no attempt in it reached the buggy cap (`cap == "tokens"` in its summary). If any
+   attempt did, run 1 is discarded and re-run in place with the fixed driver. The disposition is recorded in
+   RESULTS.
