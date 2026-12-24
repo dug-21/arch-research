@@ -61,7 +61,7 @@ it. Dollars are never the only figure.
 - **No ruvnet package is installed or executed anywhere in P1, P2 (core arms) or P3.** The rigs are ours: shell plus
   Python stdlib under `poc/`.
 - **Agent sessions** (`claude -p`) run in the agent container, the same posture as every day's work, in a throwaway
-  directory `/tmp/claude-1000/wfh012/<repro>/<run>/`. That directory is outside the repo, the remote is stripped,
+  directory `/tmp/wfh-012-repro/<repro>/<run>/`. That directory is outside the repo, the remote is stripped,
   and the clone is single-commit at the task base. They run with `GH_CONFIG_DIR` pointing at an empty directory and
   `GH_TOKEN` unset, so `gh` cannot reach GitHub. MCP comes only from an explicit `--strict-mcp-config` file: none for
   P1, P2 and the P3 thin arm, and a **scratch** Unimatrix store for the P3 full arm (§3.6).
@@ -182,7 +182,7 @@ model strength.
 | ADR-085: one algorithm task × 6 languages, 15 models | **Yes**, for the two Claude models, under our harness, if the task and checker are recoverable from the ADR at `206c837`. |
 
 **Freeze step P2-0 (static, owner already permits static reads):** shallow-clone `adrianco/retort` (not a ruvnet
-repo) at a recorded commit into `/tmp/claude-1000/wfh012/quarantine/retort/`. Read it only: no install, no script
+repo) at a recorded commit into `/tmp/wfh-012-repro/quarantine/retort/`. Read it only: no install, no script
 run. Extract the exp-107 inputs (design docs, the 35 requirements, the scorer definition) and the ADR-085 task
 statement and test vectors from metaharness `206c837` (a static read of an ADR, not package code). *Fallback:* if the
 exp-107 inputs are not in the repo, **P2b is withdrawn**. No substitute task. If the ADR-085 vectors are not
@@ -327,3 +327,131 @@ the upper bound.
    and an amendment commit.
 4. **Owner decisions needed before the first build:** (a) consent to the disk spend for the check images and caches
    (§0.4); (b) confirmation of the scratch-Unimatrix mechanism for P3 FULL; (c) the optional THIN-haiku arm, yes or no.
+
+---
+
+## Amendment 1 (2026-12-24, before any run)
+
+**Authority:** owner ruling at the Round-2 gate, Issue #106 comment 8037507918, author `dug-21`. The text was read
+with `gh` by factory-poc. Item 7 reached factory-poc relayed by the leader as an owner addition and is **not** in
+that comment. It is a conservative constraint and is adopted, but its source is the relay.
+**Inputs:** `../round-2-verdicts.md` §6 flag 1, and `../r2-E1-claim-evidence.md` §S01 and §4 (the S01 reframing).
+Where this amendment conflicts with the text above, the amendment governs. Everything not mentioned stays as
+registered.
+
+### A1.1 Disk
+The 5–15 GB disk spend in §0.4 is approved. The leader's "ask before the first build" step is satisfied for that
+range. Going above 15 GB requires asking again.
+
+### A1.2 Unimatrix for P3: the testplatform slug
+- Any P3 arm that uses Unimatrix (A1.3 arm DELIB, plus FULL if it is ever reinstated) connects to the **testplatform**
+  slug, **named explicitly by URL** in that arm's `--strict-mcp-config` file. It **never** uses the live slug. The
+  §3.6 "fresh scratch store" text is replaced by this.
+- **Mechanical guard:** before every session, the frozen MCP config is checked to contain the testplatform URL and
+  nothing that resolves to the live slug. Both the check and its result are recorded in the envelope (§0.2). The
+  session's init event must show only that server, or the run is invalid.
+- **Every write is tagged** `run:wfh012-p3-<cell>-r<n>`, matching the pattern `run:wfh012-p3*`, so those writes can be
+  discarded later. The protocol prompt carries the tag. After each run, a read-only listing of testplatform entries
+  created in that run window is compared against the tag. Any untagged write is recorded.
+- **Accepted risk #459, recorded:** testplatform shares the live token. Isolation is **URL-binding only**: a session
+  that changed its endpoint could write to the live store with valid credentials. Nothing in this rig prevents that.
+  Only the config check and the after-run listing detect it, and each is partial, so the risk is detected at best,
+  never prevented. **Follow-up UMX-3** (slug-scoped credentials): once it ships, this configuration must be updated,
+  and later runs must not inherit this exception.
+- **Contamination:** testplatform is not guaranteed empty. Before freeze, factory-poc runs a read-only search of
+  testplatform for #1009, #1018 and quarantine-exclusion content, and records the result. If any is found, the
+  leader asks the owner before P3 runs. It is not quietly worked around.
+
+### A1.3 P3 redesign: S01 split along the external-signal axis (replaces P3's Arms, n, Cost and Decision rule)
+
+**Reason.** E1 found that the literature splits on whether structure **brings in external executable signal** or
+**only adds model deliberation**. FULL-vs-THIN as registered mixed the two, so a null result would not be
+interpretable. The task, hidden tests, checker, pristine-test rule, secrecy controls and caps stay as registered.
+
+**Common to every arm:** the same task (#1009 / PR #1018, base `fc5a32f0aa`), the same redacted brief, and the
+**same tool set**, including Bash, so the agent may run `cargo` itself in every arm. Arms differ only in what the
+**harness adds** around the agent. The agent may run tests on its own initiative in every arm. What varies is
+whether the harness supplies a signal the agent did not generate.
+
+| Arm | What the harness adds | Executable signal from outside the agent? |
+|---|---|---|
+| **BARE** (baseline) | Nothing. One session; the brief plus "make the change; stop when done." The run ends when the agent stops. | none |
+| **EXT** (a): structure that adds an external executable signal | BARE, then **external gates** run by our script in the sandbox (build, clippy `-D warnings`, the full existing suite), then an **independent judge**. The judge is a separate session with no access to the agent's reasoning; it reads only the diff and the gate output, and returns pass or a diagnosis. On failure, the gate output and diagnosis go back to a resumed session, up to 2 rework rounds. | yes: gates plus an independent judge |
+| **DELIB** (b): structure that only adds model deliberation | BARE wrapped in our delivery protocol's **deliberative layers only**: role ceremony (scope, architect, pseudocode, implementer, reviewer roles), protocol prose and documents, and self- or peer-review by model roles. **Every gate that executes code or tests is removed** from the protocol copy. Reviewers may read, but the harness never runs a build or test on their behalf and never feeds back execution results. Up to 2 review-driven rework rounds, matching EXT. Uses testplatform Unimatrix (A1.2). | no: only model-generated review |
+
+- **The DELIB protocol copy** is the unimatrix-repo delivery protocol at base `fc5a32f0aa`. Its executing gates are
+  removed by a diff that is frozen and committed with the task freeze, so the edit is visible and auditable. If the
+  protocol cannot be separated this way at freeze (its gates and deliberation are entangled in single steps),
+  **DELIB is withdrawn** and P3 reports EXT vs BARE only, labelled as not testing (b).
+- **FULL (the unsplit protocol) is dropped as an arm.** It mixes (a) and (b), which is exactly the confound. Its
+  relevance to "our protocol" is reported only as reasoning, labelled unmeasured.
+- **The judge in EXT** uses the same model as the arm. It is independent by **context isolation**, not by model
+  family. That limit is stated.
+
+**Models and n.** Each of the 3 arms runs on `claude-opus-5-5` **and** `claude-haiku-5-5` (Haiku arm approved, A1.4):
+6 cells × **3 reps** = **18 runs**. The optional THIN-haiku arm in P3 is superseded by this.
+
+**Metrics.** Primary: (M1) hidden pass per run (all hidden tests green), out of 3 per cell. Secondary: (M1') mean
+fraction of hidden tests passed; (M2) price-weighted cost; regression suite green; clippy clean; wall-clock;
+cap-hits; in DELIB, the count of untagged testplatform writes.
+
+**Cost (tokens; an estimate, not measured).** Per run, either model: BARE about 0.5–2M; EXT about 1–3M (judge
+included); DELIB about 3–8M (multi-role). Per model that is 3 × (4.5–13M) = 13.5–39M. **P3 total ≈ 27–78M**
+(previously 11–40M).
+
+**Decision rule (applied per model).** Let G_a = M1(EXT) − M1(BARE), G_b = M1(DELIB) − M1(BARE), and D = M1(EXT) −
+M1(DELIB).
+1. **Validity:** a cell with any invalid run (secrecy, isolation, live-slug contact, model mismatch) is
+   inconclusive, and every comparison that uses it is inconclusive.
+2. **Ceiling switch:** if M1(BARE) = 3/3 for a model, that model's comparisons use **M1'** instead of M1. Differences
+   are then scaled so that one "point" equals 0.15 of the hidden-test fraction. If BARE also scores M1' ≥ 0.95, that
+   model's quality comparisons are **inconclusive (ceiling)**, and only the cost ratios are reported, descriptively.
+3. **Supports the external-signal axis (the reframed S01):** G_a ≥ 1 **and** G_b ≤ 0 **and** D ≥ 1. In words:
+   external signal helps, deliberation alone does not, and the external-signal arm beats the deliberation arm.
+4. **Partly supports it:** D ≥ 1, but G_a = 0 (EXT ties BARE while DELIB loses). Or G_a ≥ 1 and G_b ≥ 1 with D ≥ 1.
+   Both help, but external signal helps more.
+5. **Refutes the axis:** D ≤ −1 (deliberation alone beats external signal). Or G_b ≥ 2.
+6. **Supports S01 as originally stated** (no structure buys quality for the strong model), **Opus only:** not at
+   ceiling, and G_a ≤ 0 and G_b ≤ 0. Then the axis question is **inconclusive**: neither kind of structure moved
+   quality.
+7. **Inverse scaling (H3-02):** supported if G_a(Haiku) ≥ G_a(Opus) + 1 or G_b(Haiku) ≥ G_b(Opus) + 1, with both
+   models' cells valid and not at ceiling. Refuted if the Opus gains exceed the Haiku gains by 1 or more on both
+   G_a and G_b.
+8. **Cost qualifier, always reported:** a "helps" finding is annotated with M2(arm)/M2(BARE). Structure that does
+   not change quality and costs at least 2× more is reported as **cost without quality**.
+9. **Anything else:** inconclusive, with the numbers stated. **Scope:** one task, n=3 per cell. Even "supports" is
+   directional input to the Round-3 ablation, not a verdict on the protocol.
+
+### A1.4 Haiku arm
+In. It is part of A1.3 (Haiku × BARE/EXT/DELIB). P1 and P2 already include Haiku.
+
+### A1.5 Spend
+There is no per-repro cap. After each repro, the leader reports cumulative repro spend (opcost, per model, raw
+classes) on Issue #106. **Stop and ask** before starting any further run once cumulative repro tokens pass **150M**.
+A run already in progress finishes; no new run starts. Revised estimate: P1 9–50M + P2 14–52M + P3 27–78M =
+**≈ 50–180M**. **The upper bound exceeds the threshold**, so a stop-and-ask is plausible. Suggested order, cheapest
+first and most decision-relevant first: P1, then P3, then P2. That order is the leader's call; it is not part of
+the registered design.
+
+### A1.6 ruvnet code
+Arms that execute ruvnet code stay **excluded**, as in §S.3. The offline `@metaharness/router` probe stays
+unregistered and would need its own gate and amendment.
+
+### A1.7 Disk discipline and cleanup (relayed owner addition)
+- **One root:** every large artifact (cloned repos, model and cache directories, sandboxes, cargo `target` and
+  registry caches, build outputs, worktrees, per-run working directories) lives under **`/tmp/wfh-012-repro/`**.
+  This **replaces** `/tmp/wfh-012-repro/` in §0.4, §P2-0 and elsewhere. The session scratchpad is not used,
+  because it is per-session and runs span sessions.
+- **Outside the root, unavoidably:** (i) Podman images and layers live in rootless Podman storage
+  (`~/.local/share/containers/`). Each image is logged by name, ID and size, and is removed with `podman rmi <id>`,
+  never by deleting the storage directory. (ii) Claude Code transcripts land in `~/.claude/projects/<run-dir-key>/`.
+  Each run's directory is logged. They are needed for opcost (§0.3) and are deleted only after spend is recorded and
+  the validator signs off. Both are logged in DISK.md like any other path.
+- **Log as created:** each path, its purpose and its `du -sh` size is appended to `poc/DISK.md` when it is created,
+  and its size is updated when a repro ends.
+- **Committed:** only small evidence the validator needs (envelopes, result JSON, checker self-tests, checksums,
+  logs, diffs of the candidate trees). Nothing over 5 MB is committed without the leader's say. No cloned repo, cache
+  or image is ever committed.
+- **Cleanup:** after the validator signs off, `du -sh` every logged path, delete **exactly** the logged paths and
+  images, then `du -sh` again and record both. Nothing outside the logged paths is deleted. Any durable side effect
+  that remains is stated in DISK.md.
