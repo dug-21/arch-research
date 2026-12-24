@@ -1,6 +1,6 @@
 # wfh-012 — ruvnet's work, claim by claim: what is true, what is worth trying
 
-**Status:** approved by owner 2026-12-24 — launch pending\
+**Status:** in flight — round 1 complete, awaiting owner shortlist gate (Issue #106)\
 **Theme:** `theme:workflow-harness`\
 **Goal(s):** Continuously-improving research factory (#19) (primary) · shd sovereign loop (#242)\
 **Capability target(s):** **none directly.** This run is a three-round funnel that ends in *trial
