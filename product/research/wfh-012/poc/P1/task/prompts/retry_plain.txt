@@ -1,0 +1,3 @@
+
+--- NOTE ---
+A previous attempt at this task did not pass review. This working tree is a fresh checkout; start again.

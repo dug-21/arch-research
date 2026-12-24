@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "unimatrix_server::eval::corpus::fixtures_tests::test_ac14_scenario_search_returns_non_empty_ranked_list"
+ ],
+ "pass": true,
+ "secs": 183.4
+}

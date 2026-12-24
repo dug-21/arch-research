@@ -1,0 +1,9 @@
+diff --git a/MOCK_EDIT.txt b/MOCK_EDIT.txt
+new file mode 100644
+index 0000000..f3eae69
+--- /dev/null
++++ b/MOCK_EDIT.txt
+@@ -0,0 +1,3 @@
++x
++x
++x

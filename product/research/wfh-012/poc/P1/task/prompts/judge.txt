@@ -1,0 +1,13 @@
+You are reviewing a proposed fix for a software issue. You cannot run anything. Decide only from the material below.
+
+Return ONLY a JSON object on one line: {"verdict": "pass" or "fail", "diagnosis": "<at most 150 words: what is wrong or missing, specific to files and behaviour; empty if pass>"}
+
+Pass only if the diff plausibly resolves the issue as stated AND the automated gate report shows no failures.
+
+--- ISSUE ---
+{ISSUE}
+--- AUTOMATED GATES (build, clippy relative to base, existing test suite) ---
+{GATES}
+--- DIFF (against the original checkout) ---
+{DIFF}
+--- END ---

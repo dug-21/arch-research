@@ -1,0 +1,4 @@
+{"id": "p1-c", "pr": 1045, "issue": 1027,
+ "base": "3c9a854da81638742af137fd905c09b0ed604e91", "green": "b5bfce40e12f6fe006ce563161c8bc9d5c1ac8cc",
+ "hidden": {"script": "true", "expected_ids": [], "clippy_subset_of_green": "clippy-green.json"},
+ "tamper": {"file": "crates/unimatrix-store/src/audit.rs", "fn": "test_audit_event_roundtrip_all_four_fields"}}

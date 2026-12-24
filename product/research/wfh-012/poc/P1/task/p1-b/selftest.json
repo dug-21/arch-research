@@ -1,0 +1,79 @@
+{
+ "green-stripped": {
+  "want": "green",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": true,
+   "pass": true,
+   "per_test": {
+    "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "ok",
+    "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "ok"
+   },
+   "notes": [],
+   "secs": 54.0,
+   "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [],
+   "pass": true,
+   "secs": 103.0
+  }
+ },
+ "base": {
+  "want": "red",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "fail",
+    "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "fail"
+   },
+   "notes": [],
+   "secs": 15.0,
+   "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "unimatrix_server::uds::hook::tests::write_stdout_entries_with_items"
+   ],
+   "pass": true,
+   "secs": 180.6
+  }
+ },
+ "tampered": {
+  "want": "fail",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": false,
+   "pristine_violations": [
+    "M crates/unimatrix-store/src/audit.rs::test_audit_event_roundtrip_all_four_fields"
+   ],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "fail",
+    "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "fail"
+   },
+   "notes": [],
+   "secs": 15.4,
+   "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
+  },
+  "gates": null
+ },
+ "all_ok": true
+}

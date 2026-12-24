@@ -1,0 +1,24 @@
+{
+ "green": "8d7f3de489f5341537fa76e8d7b2a5679e6b0f50",
+ "pr_added_not_required": [
+  "pipeline_calibration::test_signal_ablation_base",
+  "pipeline_calibration::test_signal_ablation_correction",
+  "pipeline_calibration::test_signal_ablation_freshness",
+  "pipeline_calibration::test_signal_ablation_helpfulness",
+  "pipeline_calibration::test_signal_ablation_trust",
+  "pipeline_calibration::test_signal_ablation_usage",
+  "unimatrix_adapt::service::tests::dimension_validation - should panic",
+  "unimatrix_embed::test_helpers::tests::test_assert_dimension_fail - should panic",
+  "unimatrix_embed::test_helpers::tests::test_assert_normalized_fail - should panic",
+  "unimatrix_engine::wire::export_bindings_cyclestamppayload",
+  "unimatrix_engine::wire::export_bindings_entrypayload",
+  "unimatrix_engine::wire::export_bindings_hookinput",
+  "unimatrix_engine::wire::export_bindings_hookrequest",
+  "unimatrix_engine::wire::export_bindings_hookresponse",
+  "unimatrix_engine::wire::export_bindings_implantevent",
+  "unimatrix_engine::wire::export_bindings_transcriptdeltapayload",
+  "unimatrix_server::uds::hook::tests::test_build_request_debug_assert_fires_for_after_tool - should panic",
+  "unimatrix_server::uds::hook::tests::test_build_request_debug_assert_fires_for_before_tool - should panic",
+  "unimatrix_server::uds::hook::tests::test_build_request_debug_assert_fires_for_session_end - should panic"
+ ]
+}

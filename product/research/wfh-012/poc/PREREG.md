@@ -485,3 +485,64 @@ threshold are unchanged. No arm data existed when it was written.
 4. **P3 consistency:** the same relative rules apply to P3's EXT external gates: clippy relative to base
    `fc5a32f0aa`, and the suite relative to the tests green at `f4fb5e7e8c`. The P3 exclusion list is frozen at P3
    freeze. P3's hidden tests and its decision rule are unchanged.
+
+---
+
+## Amendment 3 (2026-12-24, before freeze, no model calls)
+
+**Authority:** leader ruling relayed to factory-poc on 2026-12-24 (option A; options B and C rejected). It is
+recorded by the leader on Issue #106, and the owner may veto. No model call had been made on any task when this
+was written.
+
+**Why.** At freeze, only 3 of the 5 registered P1 tasks passed the eligibility rules, and every registered fallback
+was ineligible. The §P1 decision rule was written for 5 tasks, so it is rescaled here, before any data exists.
+
+### A3.1 Task set (replaces the §P1 task table and fallback list)
+
+| Task | Status | Reason |
+|---|---|---|
+| p1-a #1029 → #1003 | **in** | triad passed |
+| p1-b #1048 → #1028 | **in** | triad passed |
+| p1-d #974 → #972 | **in, conditional** | Its first triad failed on two checker bugs (A3.4). If the re-run triad with the final checker fails, P1 **stops** and is reported. It does not continue on 2 tasks. |
+| p1-c #1045 → #1027 | **ineligible** | Two of the lint sites (`verbosity.rs:192`, `:208`) are inside pre-existing test functions, so the correct fix must modify existing tests. That violates the pristine rule (§0.4). A special-case exception was rejected (option B). |
+| p1-e #946 → #944 | **ineligible** | The correct fix deletes pre-existing tests (`test_tools.py`, −15 lines), and the issue allows two valid designs (persist or reject), so any hidden test would encode one of them. |
+| #1043, #939, #933 (fallbacks) | **ineligible** | Each changes or removes pre-existing tests by its nature: a flaky-test fix, a parity-harness fix, and replacing a tautological test. |
+| #1018 (fallback) | **not used** | Reserved as P3's task. |
+| #826, #653 | **not used** | They are the only other merged fix PRs that add a test file and modify none (static screen of 103), but they were merged at or before the model's stated knowledge cutoff. Admitting a knowingly contaminated task was rejected (option C). |
+
+Materials for the ineligible tasks are kept under `P1/task/ineligible/`, for the record.
+
+### A3.2 Base commit
+For every task, **base = the merge commit's first parent** (the tree the fix was actually applied to), not
+`baseRefOid`. For p1-a, p1-b and p1-d the two are identical (checked). They differed only for #1045.
+
+### A3.3 n and the decision rule (replaces §P1 n and Decision rule; hypothesis, arms and metrics unchanged)
+- **n = 3 tasks × 2 arms × 5 reps = 30 runs** (as registered in total; reps raised from 3 to 5). The run order is
+  a seeded shuffle within each task (seed 20261224), frozen in `P1/task/order.json`. Tasks run sequentially.
+- **M1 = hidden passes per arm, out of 15** (3 tasks × 5 reps).
+- **Inconclusive, regardless of the rest:** fewer than **2 of the 3** tasks needed more than one attempt in either
+  arm. Or more than 20% of runs are invalid. Or M1 differs by 1 or less while the cost ratio M2(F)/M2(P) is between
+  0.67 and 1.5.
+- **Supports S02 (directionally):** M1(F) ≥ M1(P), **and** M2(F) ≤ 0.5 × M2(P), **and** the per-task cost ratio
+  favours F on **3 of 3** tasks. The magnitude reading is unchanged: 20× or more is consistent with the published
+  figure, and 2–20× supports the direction while refuting the magnitude.
+- **Refutes S02:** M1(F) < M1(P) − 1 (margin kept), **or** M2(F) ≥ M2(P).
+- **Anything else:** inconclusive, with the numbers stated.
+
+### A3.4 Checker fixes (instrument only, made before any arm)
+1. **Pristine path rule:** "test files" means test code and fixtures only: files under `test/` or `tests/` with
+   code or fixture extensions, `*_test(s).rs`, `*.test.js`, `test_*.py`, `conftest.py`. Infra config such as
+   `product/test/infra-001/Dockerfile` and `docker-compose.yml` is no longer counted as a test. Rust test functions
+   anywhere are still compared one by one against base.
+2. **Required-suite set:** a test the PR itself added (its function name does not exist as a test at base) is not
+   required of an independent fix. Such tests are listed per task in `suite-pr-added.json`.
+3. **Flake guard:** a required test counts as broken only if it fails on two consecutive suite runs of the same
+   tree. Tests that fail once are recorded as `flaky_once`.
+4. **Red criterion:** the base tree must fail the hidden tests with a test failure (the tests compile and run), not
+   by the tests being missing.
+
+### A3.5 Caps and effort (replaces the `--max-turns` part of §0.5)
+Claude Code 2.1.358 has no `--max-turns`. The per-attempt caps are **45 min wall-clock** and **5M tokens
+cumulative** (input + output + cache-write + cache-read), enforced by `P1/rig/drive.py` from the stream-json
+usage. A run that stops on either cap is `cap-hit` (§0.5). **Haiku effort is pinned to `low`** (retort's
+setting), for both the agent and the judge.

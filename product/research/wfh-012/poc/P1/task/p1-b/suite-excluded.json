@@ -1,0 +1,25 @@
+{
+ "green": "8d7f3de489f5341537fa76e8d7b2a5679e6b0f50",
+ "excluded": {
+  "cert_provisioner::test_unwritable_data_dir_returns_actionable_error": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix::global_serve_seed_tests::test_container_serve_seed_failure_does_not_abort_startup": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_embed::config::tests::test_resolve_cache_dir_default": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous": [
+   "FAILED",
+   "ok"
+  ],
+  "unimatrix_server::uds::hook::tests::write_stdout_pong_unchanged": [
+   "ok",
+   null
+  ]
+ }
+}

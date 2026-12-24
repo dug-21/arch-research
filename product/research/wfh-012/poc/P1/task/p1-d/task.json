@@ -1,0 +1,7 @@
+{"id": "p1-d", "pr": 974, "issue": 972,
+ "base": "651c608d0d3b238092fe6f41258542884108cb56", "green": "7ac778dfe3aa352d475dddc7897384191419ddf8",
+ "hidden": {
+   "payload_files": ["crates/unimatrix-server/src/test_support.rs", "crates/unimatrix-server/tests/heal_roundtrip_972.rs"],
+   "script": "cargo test --offline -p unimatrix-server --features test-support --test heal_roundtrip_972 > /o/hidden-cargo.log 2>&1; true",
+   "expected_ids": ["test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load"]},
+ "tamper": {"file": "crates/unimatrix-store/src/audit.rs", "fn": "test_audit_event_roundtrip_all_four_fields"}}

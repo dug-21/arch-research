@@ -1,0 +1,18 @@
+{
+ "base": "7fa158298a42e85a180adabbc1fe8b67902cefef",
+ "diagnostics": [
+  "warning|clippy::manual_repeat_n|crates/unimatrix-server/src/mcp/response/verbosity.rs|this `repeat().take()` can be written more concisely",
+  "warning|clippy::manual_repeat_n|crates/unimatrix-server/src/mcp/response/verbosity.rs|this `repeat().take()` can be written more concisely",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/mcp/distill_scope.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/mcp/distill_scope.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/uds/hook.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/uds/hook.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_range_loop|crates/unimatrix-learn/src/models/digest.rs|the loop variable `i` is used to index `d.features`",
+  "warning|clippy::question_mark|crates/unimatrix-server/src/infra/transcript_hold.rs|this `match` expression can be replaced with `?`",
+  "warning|clippy::question_mark|crates/unimatrix-server/src/infra/transcript_hold.rs|this `match` expression can be replaced with `?`",
+  "warning|clippy::unneeded_wildcard_pattern|crates/unimatrix-server/src/main.rs|this pattern is unneeded as the `..` pattern can match that element",
+  "warning|clippy::unneeded_wildcard_pattern|crates/unimatrix-server/src/main.rs|this pattern is unneeded as the `..` pattern can match that element",
+  "warning|clippy::unneeded_wildcard_pattern|crates/unimatrix-server/src/main.rs|this pattern is unneeded as the `..` pattern can match that element",
+  "warning|clippy::unneeded_wildcard_pattern|crates/unimatrix-server/src/main.rs|this pattern is unneeded as the `..` pattern can match that element"
+ ]
+}

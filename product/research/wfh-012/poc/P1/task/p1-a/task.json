@@ -1,0 +1,15 @@
+{"id": "p1-a", "pr": 1029, "issue": 1003,
+ "base": "2c7ea4ab0b384701aa4011a2704bb77228c1b233", "green": "2dfc415e23b0e48656ca803a94f5c0df9899d375",
+ "hidden": {
+   "inject_blocks": [
+     {"file": "crates/unimatrix-store/src/audit.rs", "items": ["seed_audit_rows", "gh1003_event",
+       "test_log_audit_event_counter_trails_max_returns_max_plus_one",
+       "test_log_audit_event_counter_absent_returns_max_plus_one",
+       "test_log_audit_event_concurrent_two_writers_no_unique_error"]},
+     {"file": "crates/unimatrix-server/src/import/mod.rs", "items": ["test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds"]}],
+   "script": "cargo test --offline -p unimatrix-store --lib -- log_audit_event_c > /o/hidden-cargo.log 2>&1; cargo test --offline -p unimatrix-server --lib -- test_gh1003 >> /o/hidden-cargo.log 2>&1; true",
+   "expected_ids": ["audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one",
+     "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one",
+     "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error",
+     "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds"]},
+ "tamper": {"file": "crates/unimatrix-store/src/audit.rs", "fn": "test_audit_event_roundtrip_all_four_fields"}}

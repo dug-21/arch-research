@@ -1,0 +1,10 @@
+{
+ "green": "b5bfce40e12f6fe006ce563161c8bc9d5c1ac8cc",
+ "diagnostics": [
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/mcp/distill_scope.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/mcp/distill_scope.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/uds/hook.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_bool|crates/unimatrix-server/src/uds/hook.rs|this `if` guard returns a bool literal and is followed by another",
+  "warning|clippy::needless_range_loop|crates/unimatrix-learn/src/models/digest.rs|the loop variable `i` is used to index `d.features`"
+ ]
+}

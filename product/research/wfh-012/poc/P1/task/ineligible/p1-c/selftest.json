@@ -1,0 +1,87 @@
+{
+ "green-stripped": {
+  "want": "green",
+  "ok": false,
+  "hidden": {
+   "pristine_pass": false,
+   "pristine_violations": [
+    "M product/test/infra-001/harness/client.py",
+    "M product/test/infra-001/suites/test_lifecycle.py",
+    "M crates/unimatrix-server/src/mcp/response/verbosity.rs::test_content_preview_boundary_exact_multibyte_floors_to_256_truncated",
+    "M crates/unimatrix-server/src/mcp/response/verbosity.rs::test_content_preview_all_multibyte_long_floors_to_whole_char"
+   ],
+   "hidden_pass": true,
+   "pass": false,
+   "per_test": {
+    "clippy_subset_of_green": "ok"
+   },
+   "notes": [
+    "clippy diagnostics beyond green: 0"
+   ],
+   "secs": 1.6,
+   "hidden_files_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [],
+   "pass": true,
+   "secs": 105.6
+  }
+ },
+ "base": {
+  "want": "red",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "clippy_subset_of_green": "fail"
+   },
+   "notes": [
+    "clippy diagnostics beyond green: 8"
+   ],
+   "secs": 1.4,
+   "hidden_files_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous"
+   ],
+   "pass": true,
+   "secs": 202.5
+  }
+ },
+ "tampered": {
+  "want": "fail",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": false,
+   "pristine_violations": [
+    "M crates/unimatrix-store/src/audit.rs::test_audit_event_roundtrip_all_four_fields"
+   ],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "clippy_subset_of_green": "fail"
+   },
+   "notes": [
+    "clippy diagnostics beyond green: 8"
+   ],
+   "secs": 1.7,
+   "hidden_files_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "gates": null
+ },
+ "all_ok": false
+}

@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "import_integration::test_import_slug_live_pid_hard_errors_no_vector_write"
+ ],
+ "pass": true,
+ "secs": 187.6
+}

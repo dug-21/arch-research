@@ -1,0 +1,87 @@
+{
+ "green-stripped": {
+  "want": "green",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": true,
+   "pass": true,
+   "per_test": {
+    "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+    "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+    "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+    "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+   },
+   "notes": [],
+   "secs": 52.5,
+   "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "sqlite_parity_specialized::test_wal_mode_creates_wal_file"
+   ],
+   "pass": true,
+   "secs": 191.5
+  }
+ },
+ "base": {
+  "want": "red",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "fail",
+    "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "fail",
+    "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "fail",
+    "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "fail"
+   },
+   "notes": [],
+   "secs": 63.3,
+   "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "pipeline_e2e::test_seed_filter_excludes_deprecated_only_neighbor_control"
+   ],
+   "pass": true,
+   "secs": 207.7
+  }
+ },
+ "tampered": {
+  "want": "fail",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": false,
+   "pristine_violations": [
+    "M crates/unimatrix-store/src/audit.rs::test_audit_event_roundtrip_all_four_fields"
+   ],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "fail",
+    "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "fail",
+    "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "fail",
+    "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "fail"
+   },
+   "notes": [],
+   "secs": 42.8,
+   "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
+  },
+  "gates": null
+ },
+ "all_ok": true
+}

@@ -1,0 +1,7 @@
+{"model": "claude-haiku-5-5", "model_prefix": "claude-haiku-5-5", "effort": "low",
+ "judge_model": "claude-haiku-5-5", "max_attempts": 4,
+ "attempt_wall_secs": 2700, "attempt_token_cap": 5000000,
+ "agent_tools": "Bash,Read,Edit,Write,Glob,Grep",
+ "final_tree_rule": "the passing attempt if the loop stopped on gates+judge pass; otherwise the best failed attempt (fewest gate failures, ties go to the latest)",
+ "best_attempt_rule": "fewest (new clippy diagnostics + required tests not ok); ties go to the latest",
+ "notes": "effort 'low' follows retort's 'Haiku 5.5 low' setting. --max-turns is not available in Claude Code 2.1.358; the per-attempt caps are wall-clock and a cumulative token cap (all four classes), enforced by the driver from the stream."}

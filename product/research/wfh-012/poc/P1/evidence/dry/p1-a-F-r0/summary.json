@@ -1,0 +1,90 @@
+{
+ "run": "p1-a-F-r0",
+ "task": "p1-a",
+ "arm": "F",
+ "rep": 0,
+ "mock": true,
+ "attempts": 4,
+ "stop": {
+  "reason": "max attempts",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "fail",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "fail",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "fail",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 0,
+  "output": 0,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models_seen": [
+  "mock"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "wall_secs": 0.0,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "mock diagnosis",
+    "parse_ok": true
+   },
+   "diff_bytes": 138,
+   "cap": null,
+   "secs": 0.0
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "mock diagnosis",
+    "parse_ok": true
+   },
+   "diff_bytes": 143,
+   "cap": null,
+   "secs": 0.0
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "mock diagnosis",
+    "parse_ok": true
+   },
+   "diff_bytes": 146,
+   "cap": null,
+   "secs": 0.0
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "mock diagnosis",
+    "parse_ok": true
+   },
+   "diff_bytes": 149,
+   "cap": null,
+   "secs": 0.0
+  }
+ ]
+}

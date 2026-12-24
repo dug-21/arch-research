@@ -1,0 +1,1 @@
+Redaction rule (freeze): remove any section headed, or line starting with, 'Suggested fix', 'Suggested investigation' or 'Missing test'. Nothing else is changed.

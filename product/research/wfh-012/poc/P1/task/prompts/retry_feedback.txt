@@ -1,0 +1,6 @@
+
+--- PREVIOUS ATTEMPTS ---
+Previous attempts at this task did not pass review. The reviewer's diagnosis of each attempt follows, oldest first.
+{DIAGNOSES}
+This working tree already contains the changes from attempt {BEST} (the best previous attempt). Continue from it, addressing the diagnoses.
+--- END PREVIOUS ATTEMPTS ---
