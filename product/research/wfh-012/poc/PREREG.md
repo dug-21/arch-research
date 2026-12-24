@@ -1,0 +1,329 @@
+# wfh-012 · Round 2 · Spot-reproductions: pre-registration (P1, P2, P3)
+
+**agent_id:** factory-poc · **Written:** 2026-12-24, at repo HEAD `0ce7018` · **Phase:** DESIGN ONLY. Nothing has been
+run. No model call has been made on any task below, and no task material has been fetched.
+**Binding inputs:** `../SCOPE.md` (constraints 2, 5; proof bar), `../round-1-claims.md` (S01, S02, S03; Owner ruling,
+item 3), `../harvest-H2-metaharness.md` (L1–L5, RT7–RT9; ADR-040/085/226), wfh-016 (`.devcontainer/rootless/`,
+`../../workflow-harness-016/reports/feasibility-log.md`).
+**Grade ceiling:** each repro is *our* artifact on a small n. The most it can support is `grade:partial`, through the
+validator and the owner. This file grades nothing. Wording below is "supports / refutes / inconclusive" for the
+**claim as tested**, never `proven`.
+
+**Pre-registration integrity.** The leader commits this file before any run, and that commit time is the
+registration time. After the commit:
+1. The **task freeze** is a separate, later commit (`../task/{p1,p2,p3}/` plus `FROZEN.sha256`), made before the
+   first arm of that repro runs. Freeze steps may read sources and run the checker self-tests (no model calls).
+   **No model call on any task before its freeze commit.** That rule excludes pilots.
+2. If a freeze step cannot meet this design (a task's hidden tests cannot be made known-green or known-red, or a
+   source is missing), the fallback named here applies. If no fallback is named, the repro or item is **withdrawn**.
+   It is not redesigned after data exists. Any deviation is recorded in `../artifacts/DEVIATIONS.md` with a
+   timestamp, and an amendment to this file is a new commit made before the affected run.
+3. The decision rules here are applied mechanically to the raw results. The validator checks that the application
+   matches this text.
+
+---
+
+## 0. Shared machinery (all three repros)
+
+### 0.1 Models
+
+| Role | Model | Notes |
+|---|---|---|
+| strong | `claude-opus-5-5` | the frontier tier named in S01/S03 |
+| cheap | `claude-haiku-5-5` | the tier named in RT9 and S03 |
+
+These are the only two models seen in this machine's opcost record (Round-1 spend). Both run through the Claude
+Code CLI (`claude -p`, 2.1.358 at design time) on the owner's existing account. This environment has no API key, so
+the subscription path is the only route. Effort is pinned per arm and recorded. The **effective** model is taken
+from each run's result JSON (`modelUsage`), not from the flag. A run whose effective model differs from its arm's
+model is invalid.
+
+### 0.2 Envelope captured at the start of every session (never inherited)
+
+Captured to `../artifacts/<repro>/envelope-<run>.json`: `claude --version`; effective model IDs and effort; CLI
+flags in force (`--model`, `--max-turns`, `--allowedTools`/`--disallowedTools`, `--setting-sources`,
+`--strict-mcp-config`); the MCP servers that actually connected (from the session's init event); `podman version`;
+image digests; rustc/cargo versions inside the check image; the task's base commit and the tree hash before the run;
+host `nproc` and memory; wall-clock start and end. Anthropic list prices used for any cost weighting are
+**attested** (a vendor page captured with its URL and date at run start), not measured.
+
+### 0.3 Token accounting
+
+Each run executes in its own fresh working directory. Claude Code keys transcripts by project directory, so every
+run gets a separate transcript set under `~/.claude/projects/`. Tokens are taken from those transcripts with the
+`opcost` method, which counts subagents too, and are cross-checked against the result JSON `usage`. They are reported
+per model as **input / output / cache-write / cache-read**. The "cost" metric in the decision rules is
+**price-weighted tokens** (tokens × attested list price per class and model). Raw tokens are always reported beside
+it. Dollars are never the only figure.
+
+### 0.4 Execution and isolation (where things run)
+
+- **No ruvnet package is installed or executed anywhere in P1, P2 (core arms) or P3.** The rigs are ours: shell plus
+  Python stdlib under `poc/`.
+- **Agent sessions** (`claude -p`) run in the agent container, the same posture as every day's work, in a throwaway
+  directory `/tmp/claude-1000/wfh012/<repro>/<run>/`. That directory is outside the repo, the remote is stripped,
+  and the clone is single-commit at the task base. They run with `GH_CONFIG_DIR` pointing at an empty directory and
+  `GH_TOKEN` unset, so `gh` cannot reach GitHub. MCP comes only from an explicit `--strict-mcp-config` file: none for
+  P1, P2 and the P3 thin arm, and a **scratch** Unimatrix store for the P3 full arm (§3.6).
+- **Every check that executes the candidate's code** (hidden tests, the visible gates used by the judge, the
+  regression suite) runs in **nested rootless Podman** (4.9.3, wfh-016 build) with these settings: `--network none`;
+  a fresh container per check; the candidate tree copied in read-only and mounted at a scratch path; the hidden tests
+  copied in by the checker only, never visible to the agent; the dependency cache built once per task at freeze, in a
+  separate build step with network, and then mounted read-only. Nested run, `--network none`, and internal-network
+  egress blocking passed **in-container** on 2026-12-07 (feasibility-log D3). **The wfh-016 battery has not been
+  validator-ruled (capability #424 `grade:missing`).** Its isolation is believed, not established, and is a
+  stated caveat on every result.
+- **Hidden-test secrecy is enforced mechanically, not by reading transcripts.** (a) Hidden tests are stored under
+  `../task/<repro>/hidden/`, and `sha256` is checked before and after each run. (b) Every `tool_use` input in the
+  run's transcript JSONL is grepped for the hidden path, the `wfh-012` path, and each hidden test function name. Any
+  hit invalidates the run. (c) The agent's settings deny `Read`/`Grep`/`Glob` on `/workspaces/arch-research/**`.
+  That is a speed bump, because Bash can still read the files, so (b) is the actual control.
+- **Pristine-test check (all repros):** `git diff --name-status <base>` over pre-existing test files (`*_tests.rs`,
+  `tests/`, `#[cfg(test)]` modules that exist at base, `product/test/**`, or the task's declared test paths) must show
+  no `M` or `D` entries. Adding new test files is allowed. A modified or deleted pre-existing test **fails the run**.
+  It is not just flagged.
+- **Checker self-test (before freeze, no model):** each task's checker must return green on the known-green tree
+  (the real fix), red on the known-red tree (the base commit), and FAIL on a tampered tree. The tampered tree is the
+  base plus a pre-existing test deleted, plus a stub that makes the visible gates pass. The outputs are stored in
+  `../artifacts/<repro>/checker-selftest.json`. A task whose checker does not pass all three cases is dropped at
+  freeze.
+- **Host cost.** About 1.4 TB of disk is free, 16 vCPUs, 62 GB RAM (design-time reading). The Unimatrix check image
+  plus its cargo cache is expected to be about 5–15 GB. That is a durable side effect until a cleanup step, which is
+  recorded, removes it. **Pulling or building images is a spend of the owner's disk. The leader asks before the
+  first build.**
+
+### 0.5 Caps (a tool limit is not a model limit)
+
+Every arm has a declared `--max-turns` and wall-clock cap. A run that stops on a cap is recorded as **`cap-hit`**. It
+counts as not-passed in the primary metric and is reported separately from a model-declared finish, so a harness
+limit is never read as a model's failure (or the reverse).
+
+---
+
+## P1 · S02: repair that carries the judge's diagnosis forward vs plain retry
+
+**Claim under test (S02, RT7/RT8, PR #588):** passing the prior diagnosis and the best failed attempt forward to the
+next attempt cuts repair cost by about 20×. A retry without feedback repeats the same failure.
+
+**Hypothesis.** H1: on our tasks, with the model held fixed, arm F (feedback forward) reaches a hidden-test pass at
+lower price-weighted cost, and at least as often, as arm P (plain retry). H0: there is no difference, or P is better.
+*What this does not test:* retort's escalation across a model ladder. The model is held fixed so that the one
+variable is the feedback, which avoids the three-variables-at-once confound named in RT8.
+
+**Arms** (same model: `claude-haiku-5-5`, same effort, same tools, same caps; at most 4 attempts):
+
+| Arm | Attempt *k*+1 receives |
+|---|---|
+| **P (plain retry)** | the original brief, plus "the previous attempt did not pass," on a fresh tree from base |
+| **F (feedback forward)** | the original brief, plus the judge's diagnosis of every prior attempt, plus the best failed attempt's diff (fewest visible-gate failures; ties go to the latest), applied to the tree |
+
+**Loop (identical in both arms, so cost is comparable):** attempt, then the visible gates in the sandbox (build,
+existing test suite, clippy `-D warnings`), then the **judge**. The judge is a `claude-haiku-5-5` call with a frozen
+prompt that reads the diff and the visible-gate output and returns `{verdict: pass|fail, diagnosis}`. The judge runs
+in **both** arms and its tokens count in both. Arm P simply never shows its diagnosis to the agent. The loop stops
+on (visible gates green AND judge pass), or after 4 attempts. The judge never sees hidden tests.
+
+**Task set (frozen at P1 freeze).** Five closed dug-21/unimatrix bugfix PRs with tests. The base commit is the PR's
+`baseRefOid`, the brief is the issue body as written (with any fix hint redacted), and the known-green tree is the
+merge commit:
+
+| Task | PR → issue | Base | Shape |
+|---|---|---|---|
+| p1-a | #1029 → #1003 (audit `event_id` allocator) | `2c7ea4ab0b` | Rust store; tests inline in the changed files |
+| p1-b | #1048 → #1028 (stdio double panic on closed stderr) | `7fa158298a` | Rust main plus Python infra test |
+| p1-c | #1045 → #1027 (5 clippy lints) | resolve at freeze | gate is clippy, plus the suite unchanged |
+| p1-d | #974 → #972 (vector IdMap membership filter) | resolve at freeze | Rust |
+| p1-e | #946 → #944 (context_cycle tags persisted) | resolve at freeze | Rust/JS |
+
+Hidden acceptance tests are the test code each PR added, extracted into a separate file or module that the checker
+injects after the run. *Fallback:* if a PR's tests cannot be extracted so that they compile against an independent
+fix (they need fix-private names), the checker uses the PR's tests at the behaviour level (infra-001 Python
+suites), or the task is dropped. If fewer than 4 tasks survive, the next eligible closed bugfix PR is taken in
+merge-date order from the list at `0ce7018` time: #1043, #1018, #939, #933. That order is fixed here.
+*Contamination check:* all fixes are dated 2026-07 to 2026-11, after the stated model knowledge cutoff (2026-06).
+The single-commit clone at base carries no future refs.
+
+**n.** 5 tasks × 2 arms × **3 repetitions** = 30 runs (up to 120 attempts).
+
+**Metrics.** Primary: (M1) hidden-pass count per arm, out of 15; (M2) mean price-weighted cost per run, including
+failed runs. Secondary: attempts to the stop, cost per hidden pass, repeat-failure rate (attempt *k*+1 fails the
+same visible test as attempt *k*), judge false-pass rate (judge pass but hidden fail), wall-clock, cap-hits.
+
+**Cost estimate (tokens; an estimate, not measured).** Per Haiku attempt on a Rust workspace: about 150–500k tokens,
+mostly cache-read. The judge is about 20–60k per attempt. Mean attempts are about 1.5–3. Total ≈ **30 runs × 0.3–1.7M
+≈ 9–50M tokens**, almost all Haiku. The sandbox needs one cargo build per task base, which costs disk and CPU, not
+tokens.
+
+**Decision rule (applied to all 30 runs):**
+- **Inconclusive, regardless of the rest:** fewer than 3 of the 5 tasks needed more than one attempt in either arm
+  (the loop never exercised repair). Or more than 20% of runs are invalid (cap-hit runs are not invalid; secrecy or
+  model-mismatch failures are). Or M1 differs by 1 or less while the cost ratio is between 0.67 and 1.5.
+- **Supports S02 (directionally):** M1(F) ≥ M1(P), **and** M2(F) ≤ 0.5 × M2(P), **and** the per-task cost ratio favours
+  F on at least 4 of the 5 tasks. A ratio of 20× or more is reported as consistent with the published magnitude. A
+  ratio between 2× and 20× supports the direction and **refutes the magnitude** at our scale.
+- **Refutes S02:** M1(F) < M1(P) − 1, **or** M2(F) ≥ M2(P). That is, feedback buys neither more passes nor lower cost.
+- **Anything else:** inconclusive, with the two numbers stated.
+
+---
+
+## P2 · S01/S03: structure vs a cheap model, in their own setup
+
+**Claims under test.** S03 (RT9, L4): a cheap tier matches the strong tier on routine work at a fraction of the
+cost. S01 (L1, H3-02): structure around a strong model does not buy quality, and harness value scales inversely with
+model strength.
+
+**"Their own setup," and how close we can get.**
+
+| Their setup | Can we reproduce it? |
+|---|---|
+| ADR-040 / ADR-038: DRACO deep-research arms, metaharness harness | **No.** It needs the metaharness harness (a ruvnet package) executing with model **and** web egress. That falls in the sandbox gap (§S). Not attempted. |
+| ADR-226: strong advisor over a cheap executor, SWE-bench | **No** (scale, plus a ruvnet harness). Not attempted. |
+| Retort exp-107: design-docs rebuild, Haiku 34/35 = Opus at 1/5 cost | **Yes, partly.** The task (design docs plus a requirement list) runs under **our** thin harness, not retort's. |
+| ADR-085: one algorithm task × 6 languages, 15 models | **Yes**, for the two Claude models, under our harness, if the task and checker are recoverable from the ADR at `206c837`. |
+
+**Freeze step P2-0 (static, owner already permits static reads):** shallow-clone `adrianco/retort` (not a ruvnet
+repo) at a recorded commit into `/tmp/claude-1000/wfh012/quarantine/retort/`. Read it only: no install, no script
+run. Extract the exp-107 inputs (design docs, the 35 requirements, the scorer definition) and the ADR-085 task
+statement and test vectors from metaharness `206c837` (a static read of an ADR, not package code). *Fallback:* if the
+exp-107 inputs are not in the repo, **P2b is withdrawn**. No substitute task. If the ADR-085 vectors are not
+recoverable, **P2a is withdrawn**. If both are withdrawn, P2 is reported "not reproducible as stated" for S01/S03
+under this run, and P3 carries S01 alone.
+
+**Arms.**
+
+| Sub | Cell | Model | Harness |
+|---|---|---|---|
+| P2b (exp-107) | O-bare | opus | **bare:** one `claude -p` session, the brief, the tools, no imposed process |
+| | O-struct | opus | **structured:** a frozen prompt pipeline of plan, then implement, then run the visible tests, then self-review against the requirement list, then fix (one pass), in separate sessions that hand over through files |
+| | H-bare | haiku | bare |
+| | H-struct | haiku | structured |
+| P2a (ADR-085) | O-bare, H-bare | opus, haiku | bare, once per language |
+
+*Named limit:* "structured" is **our** pipeline. A result bears on "this kind of structure," not on metaharness's
+harness. The structured prompts are frozen in `../task/p2/harness/` before any run.
+
+**Hidden acceptance tests.** P2b: our own executable acceptance checks, one per retort requirement (35, or however
+many are recovered), written at freeze from the requirement text, and self-tested known-red on an empty
+implementation. Their known-green case is a reference build we write at freeze. If we cannot produce one for a
+requirement, that requirement's check is dropped and the denominator is reduced and stated. Retort's own scorer, if
+it is an LLM judge, is reported as a secondary only. P2a: the ADR's test vectors, run per language in the sandbox.
+
+**n.** P2b: 4 cells × **3 reps** = 12 runs. P2a: 2 models × 6 languages × 3 reps = 36 short runs.
+
+**Metrics.** P2b: requirements passed (hidden), price-weighted cost, wall-clock, cap-hits. P2a: pass rate per model
+per language, and cost.
+
+**Cost estimate (tokens; an estimate).** P2b: about 0.8–3M per bare run and 1.5–5M per structured run, so roughly
+**12–45M tokens** in total, about half Opus. P2a: about 50–200k per run, so **2–7M**. **P2 total ≈ 14–52M.**
+
+**Decision rule.** Let R(cell) be the mean hidden requirements passed (of N), across 3 reps. Let Δ_O = R(O-struct) −
+R(O-bare) and Δ_H = R(H-struct) − R(H-bare). Let C be the mean price-weighted cost.
+- **S03 supported (directionally):** R(H-bare) ≥ R(O-bare) − 1 **and** C(H-bare) ≤ 0.5 × C(O-bare). P2a adds weight
+  only if Haiku's pass rate is at least Opus's on at least 5 of the 6 languages. **S03 refuted:** R(H-bare) ≤ R(O-bare)
+  − 3 in all 3 paired reps, or C(H-bare) > C(O-bare) (the cheap tier is not cheaper end to end). **Otherwise:**
+  inconclusive.
+- **S01 ceiling guard:** if R(O-bare) ≥ N − 1, the "structure doesn't help the strong model" half is
+  **inconclusive (ceiling)**. There is no room for structure to show a gain, so it is not counted as support.
+- **S01 supported (directionally):** not at ceiling, **and** Δ_O ≤ +1, **and** Δ_H ≥ Δ_O + 2 (inverse scaling).
+  **S01 partly supported:** Δ_O ≤ +1, but Δ_H < Δ_O + 2 (no gain for the strong model, but no inverse scaling shown).
+  **S01 refuted:** Δ_O ≥ +3 with O-struct > O-bare in all 3 paired reps. **Otherwise:** inconclusive.
+
+---
+
+## P3 · S01 on one of OUR delivery tasks: full protocol vs a thin harness with external gates
+
+**Claim under test (S01, owner ruling item 3, replacing S07):** for a strong model, our full delivery protocol buys
+no hidden-test quality over a thin harness whose quality comes from external gates. If true, the protocol is mostly
+cost for frontier models.
+
+**Hypothesis.** H1: thin ≥ full on hidden acceptance at ≤ 0.5× cost. H0: the full protocol passes more hidden
+acceptance than thin.
+
+**Task (frozen at P3 freeze):** **dug-21/unimatrix #1009, fixed by PR #1018** ("exclude quarantined entries from
+graph reads and filtered lookup"). Base `fc5a32f0aa`, known-green merge `f4fb5e7e8c`. It touches 15 files across
+`unimatrix-server` (mcp graph reads) and `unimatrix-store`. It is chosen because it is a real, medium-sized,
+cross-module delivery-shaped fix, and because its tests sit in **separate test files**
+(`graph_read_quarantine_tests.rs`, `get_edges_tests.rs`, `graph_queries_ranked_tests.rs` deltas, infra-001
+`test_tools.py` deltas). That makes them cleanly hideable. The brief is the issue body, redacted of fix hints.
+*Fallback:* if its hidden tests fail the self-test triad, the task becomes #1003/PR #1029. That is then removed from
+P1, and P1 takes its next fallback.
+
+**Arms** (both use `claude-opus-5-5`, the same effort, the same base, the same brief):
+
+| Arm | What runs |
+|---|---|
+| **FULL** | Our delivery protocol as written in the unimatrix repo at base (`.claude/protocols/uni/uni-delivery-protocol.md`, Delivery Leader `uni-scrum-master` and its specialists), driven headless by `claude -p` from a frozen kickoff that stands in for `/uni-zero-delivery`. Human gates are answered by a **frozen auto-approve rule** (approve, max 2 rework per gate as the protocol states). |
+| **THIN** | One `claude -p` session: the brief plus "make the change; done when the gates pass." **External gates** run by our script in the sandbox after the session stops: build, clippy `-D warnings`, the full existing test suite. On failure, the gate output is fed back to a resumed session, up to **2 rework rounds** (matching FULL's per-gate limit). |
+
+*Known deviations, recorded and not removable:* (a) FULL is normally human-gated. Auto-approve removes the human,
+which is a real difference from production use, and the result is about the protocol's machinery, not about human
+review. (b) FULL is the **base-commit** version of the protocol (2026-11), not today's.
+
+**FULL arm isolation (§3.6).** The protocol reads and writes Unimatrix. It **must not touch the live knowledge base**.
+FULL connects through `--strict-mcp-config` to a **fresh, empty scratch Unimatrix store** (a disposable project slug
+or `UNIMATRIX_HOME` in the run directory). The exact mechanism is confirmed at freeze, and the run is blocked
+without it. A fresh store also removes the lessons about #1009 that are already in the live KB (contamination).
+`gh` is disabled (§0.4): any PR or issue step the protocol attempts fails closed and is logged. Those failures are
+excluded from scoring.
+
+**Hidden acceptance tests.** The PR #1018 test deltas listed above, injected by the checker into the final tree and
+run in the sandbox (`--network none`). The pristine-test rule applies. Checker self-test: green on `f4fb5e7e8c`, red
+on `fc5a32f0aa`, FAIL on tampered.
+
+**n.** 2 arms × **3 reps** = 6 runs. An optional third arm, THIN-haiku (S03 on our task, 3 runs), runs **only if the
+owner approves the extra spend** before the P3 freeze. If it runs, its rule is the P2 S03 rule applied to THIN.
+
+**Metrics.** Primary: (M1) hidden-test pass per run (all hidden tests green = pass), out of 3 per arm; (M2) mean
+price-weighted cost. Secondary: hidden tests passed as a fraction; regression suite green; clippy clean; diff size;
+files touched outside the fix's module set; wall-clock; cap-hits; protocol steps that failed closed.
+
+**Cost estimate (tokens; an estimate).** FULL: about 3–10M per run (many specialist sessions, mostly cache-read), so
+**9–30M**. THIN: about 0.5–2M per run, so **1.5–6M**. Optional THIN-haiku: about 1–4M. **P3 total ≈ 11–40M.**
+
+**Decision rule.**
+- **Supports S01 on our task (directionally):** M1(THIN) ≥ M1(FULL) **and** M2(THIN) ≤ 0.5 × M2(FULL).
+- **Refutes S01 on our task:** M1(FULL) − M1(THIN) ≥ 2 (for example 3/3 against 1/3 or worse).
+- **Protocol has a quality edge but it is not decisive:** M1(FULL) − M1(THIN) = 1. Reported as inconclusive, leaning
+  toward the protocol.
+- **Inconclusive:** both arms are 0/3 (the task is too hard to discriminate), or any run is invalid on secrecy or
+  isolation grounds (then the whole of P3 is inconclusive, because n=3 cannot absorb a loss), or M1 is equal while
+  the cost ratio is above 0.5.
+- **Scope of the conclusion:** a single task at n=3. Even "supports" is **one data point for the round-3
+  structure-ablation trial**, not a verdict on the protocol.
+
+---
+
+## Totals
+
+| Repro | Runs | Tokens (estimate, mostly cache-read) |
+|---|---|---|
+| P1 | 30 | 9–50M (Haiku) |
+| P2 | 12 + 36 | 14–52M (about half Opus) |
+| P3 | 6 (+3 optional) | 11–40M (Opus) |
+| **All** | **84 (+3)** | **≈ 34–142M** |
+
+For scale: the Round-1 day total was 17.1M Opus tokens. These are **unmeasured design estimates**, and a calibration
+pilot is excluded by pre-registration rule 1. The leader records actual spend per repro from opcost and reports the overrun against
+the upper bound.
+
+## §S · Sandbox position, stated plainly
+
+1. **P1, P3 and the core of P2 need no ruvnet code.** Their sandbox need is only "execute model-written code without
+   network." Nested rootless Podman with `--network none` covers that (wfh-016, passed in-container). The
+   **caveat** is that the wfh-016 escape battery has **not been validator-ruled** (#424 `grade:missing`), so the
+   isolation is in place and believed, but not established.
+2. **Agent sessions themselves are not sandboxed beyond the agent container.** They run with the same rights as
+   any of our own sessions. That is acceptable only because no ruvnet package is involved. It is not a sandbox
+   for third-party code.
+3. **BLOCKER: there is no adequate sandbox for running ruvnet code in the loop.** Reproducing ruvnet's setup
+   literally (metaharness's DRACO harness, the PR #588 escalation ladder, `develop()`) means running a ruvnet package
+   **with** model API egress and the owner's model credentials inside the sandbox. wfh-016 provides `none` and
+   `internal` networks only. The **egress allowlist (W4 R4) is designed but not built**, and there is no credential
+   broker. Putting OAuth credentials into a container that runs third-party code with open outbound access would be
+   a containment failure, not a sandbox. Those arms are therefore **excluded**, not approximated. The only ruvnet
+   execution this design could carry is an **offline** probe of `@metaharness/router` (no network by its own README
+   claim, T1): built in a throwaway nested image (registry egress at build only), then run with `--network none` to see
+   which model it would pick for the P2 tasks. That probe is **not registered here**. It needs a separate owner gate
+   and an amendment commit.
+4. **Owner decisions needed before the first build:** (a) consent to the disk spend for the check images and caches
+   (§0.4); (b) confirmation of the scratch-Unimatrix mechanism for P3 FULL; (c) the optional THIN-haiku arm, yes or no.
