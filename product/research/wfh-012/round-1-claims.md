@@ -228,3 +228,17 @@ S04 (the router) was not chosen, because a fair test needs a measured corpus, an
 - **C5. wfh-009's W1–W4 concept registers (about 35 concepts) were reused but never re-triaged or distilled.** wfh-009 was closed into this run, so its concepts will be lost unless the end-of-run distillation explicitly covers them.
 - **C6. All figures are claims from the documents.** The only non-ruvnet data is retort. Arxiv ids (RHO 2606.05922, PACE 2606.08106, and others) have not been checked to exist.
 - **C7. The same author contradicts himself.** ruvector's rvAgent ADRs (273/276/277) are sceptical of structure and memory, while ruflo's and ruvector's READMEs sell both. Round 2 should treat the sceptical ADRs as the stronger evidence, but not as independent.
+
+---
+
+## Owner ruling at the Round-1 gate (2026-12-24, relayed by the theme coordinator)
+
+**Shortlist APPROVED: all 22 claims.** Framing corrections, binding on Round 2:
+
+1. **S11 (memory):** do not conflate the two planes. Our premise (#19, the KB compounds) is about Unimatrix entries, a curated store graded by evidence. In the owner's reading, ruvnet's "ship memory off by default" is about agent-harness memory, for example Claude Code's own or automatic session memory. Round 2 first establishes which plane each piece of S11 evidence is on (harness-native memory, or an external retrieval store injected into context), and grades S11 only against the plane its evidence covers. Any evidence about injection from a retrieval store (Unimatrix's plane) is reported separately and explicitly.
+2. **S22 and every other ruvector memory/retrieval claim:** compare directly against Unimatrix's own capabilities (`context_*` surface, injection, graph, cycle review, provenance, agent_id/D6), with one column per idea: *Unimatrix has it / partial / gap, a candidate Unimatrix enhancement*. These are findings only. Opening Issues in dug-21/unimatrix is an owner decision.
+3. **Spot-reproductions (at most 3, sandboxed, no ruvnet package in the main environment):** S02 (repair that carries the judge's diagnosis forward); S01/S03 (structure vs cheap model, from their own setup); and, **replacing S07**, a small S01 test on one of OUR delivery tasks: full protocol vs a thin harness with external gates, with the decision rule written before the run. These are our artifacts: at most `grade:partial`, never `proven`.
+4. **Precondition:** re-pin agentic-flow to the version ruflo pins (3.1.0) before the Round-2 mechanism audits.
+5. Record spend from opcost each round. Stop at the Round-2 owner gate.
+
+**Round-1 spend (opcost, this machine, 2026-12-24 day total, an upper bound that includes the coordinator's session):** claude-opus-5-5 17,126,816 tokens (234 msgs); claude-haiku-5-5 111,266 (4 msgs). The specialists themselves reported about 356k tokens.
