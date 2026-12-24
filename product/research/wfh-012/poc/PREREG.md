@@ -455,3 +455,33 @@ unregistered and would need its own gate and amendment.
 - **Cleanup:** after the validator signs off, `du -sh` every logged path, delete **exactly** the logged paths and
   images, then `du -sh` again and record both. Nothing outside the logged paths is deleted. Any durable side effect
   that remains is stated in DISK.md.
+
+---
+
+## Amendment 2 (2026-12-24, before freeze, no model calls made)
+
+**Authority:** leader ruling relayed to factory-poc on 2026-12-24 and recorded by the leader on Issue #106. The
+owner may veto. **Trigger:** freeze-time feasibility on p1-a (#1029). At the known-green merge tree `2dfc415e23`,
+in the registered sandbox, `clippy -D warnings` exited 101 with 4 lints, and the same 4 lints are present at the
+base `2c7ea4ab0b`. `cargo test --workspace` gave 7193 passed and 51 failed. Bisected causes: an all-MiniLM model
+download blocked by `--network none`, and tests writing into a tree that was mounted read-only. Evidence is in
+`P1/evidence/feasibility/`. As registered, the gates could not pass on a correct fix.
+**Scope:** this changes the **gate instrument only**. The hypotheses, arms, n, metrics and every decision-rule
+threshold are unchanged. No arm data existed when it was written.
+
+1. **Clippy gate:** pass = **no new clippy diagnostics relative to the task base**. The diagnostic set is the
+   multiset of (lint name, file, message) from `cargo clippy --workspace --all-targets --keep-going` at the base.
+   Line numbers are excluded, because edits shift them. Absolute `-D warnings` is no longer a visible gate. Where a
+   task's own acceptance *is* clippy-cleanliness (p1-c, #1027), that check is a **hidden** test, frozen per task.
+2. **Suite gate:** pass = **every test green at the known-green tree stays green**. Tests that are red at the
+   known-green tree in this sandbox are excluded, and the exclusion list is frozen per task in `P1/task/<id>/`.
+   Hidden tests are scored separately (unchanged). Two freeze-level fixes apply, both inside §0.4: (a) the embedding
+   model is **pre-staged** at freeze into a read-only cache volume, the only network step, and is recorded with its
+   sha256; (b) the candidate tree is **copied into the container writable** for each check. The original stays
+   untouched, and the container is discarded afterwards.
+3. **Disk and order:** P1 tasks run **sequentially**. Each task's cargo target is deleted before the next task
+   starts, for a peak of about 13 GB, logged in `DISK.md`. Within a task, the arm and rep order is a seeded shuffle
+   frozen in `P1/task/order.json`.
+4. **P3 consistency:** the same relative rules apply to P3's EXT external gates: clippy relative to base
+   `fc5a32f0aa`, and the suite relative to the tests green at `f4fb5e7e8c`. The P3 exclusion list is frozen at P3
+   freeze. P3's hidden tests and its decision rule are unchanged.
