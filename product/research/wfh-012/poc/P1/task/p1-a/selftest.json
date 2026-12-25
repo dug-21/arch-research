@@ -14,7 +14,7 @@
     "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
    },
    "notes": [],
-   "secs": 52.5,
+   "secs": 40.5,
    "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
   },
   "gates": {
@@ -24,10 +24,10 @@
    "required_not_ok": [],
    "required_not_ok_count": 0,
    "flaky_once": [
-    "sqlite_parity_specialized::test_wal_mode_creates_wal_file"
+    "cert_provisioner::test_concurrent_first_boot_converges"
    ],
    "pass": true,
-   "secs": 191.5
+   "secs": 202.8
   }
  },
  "base": {
@@ -45,20 +45,20 @@
     "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "fail"
    },
    "notes": [],
-   "secs": 63.3,
+   "secs": 71.2,
    "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
   },
   "gates": {
    "clippy_pass": true,
    "new_diagnostics": [],
-   "suite_pass": true,
-   "required_not_ok": [],
-   "required_not_ok_count": 0,
-   "flaky_once": [
-    "pipeline_e2e::test_seed_filter_excludes_deprecated_only_neighbor_control"
+   "suite_pass": false,
+   "required_not_ok": [
+    "unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous"
    ],
-   "pass": true,
-   "secs": 207.7
+   "required_not_ok_count": 1,
+   "flaky_once": [],
+   "pass": false,
+   "secs": 203.6
   }
  },
  "tampered": {
@@ -78,7 +78,7 @@
     "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "fail"
    },
    "notes": [],
-   "secs": 42.8,
+   "secs": 42.2,
    "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
   },
   "gates": null

@@ -1,0 +1,119 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..b15d6a6 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,25 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        let mut id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++
++        // Self-healing guard (#1003): if the AUDIT_EVENT_COUNTER row ever lags behind
++        // audit_log (a stale or reset counter, or rows inserted with explicit event_ids),
++        // allocating from the counter collides with an existing event_id and the
++        // audit row is silently dropped. Re-derive the next id from MAX(event_id)+1 in
++        // that case and persist it so the counter stays ahead. The counter upsert above
++        // already takes the SQLite write lock, so this read/write pair is serialized
++        // with other allocations. Concurrent allocation alone is covered by
++        // `test_audit_concurrent_burst_event_ids_unique`.
++        let max_existing: i64 =
++            sqlx::query_scalar("SELECT COALESCE(MAX(event_id), 0) FROM audit_log")
++                .fetch_one(&mut *txn)
++                .await
++                .map_err(|e| StoreError::Database(e.into()))?;
++        if (id as i64) <= max_existing {
++            id = max_existing as u64 + 1;
++            counters::set_counter(&mut *txn, counters::AUDIT_EVENT_COUNTER, id).await?;
++        }
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -457,6 +475,87 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003 regression: counter lagging behind audit_log rows must not collide --
++
++    #[tokio::test]
++    async fn test_audit_event_id_skips_past_existing_rows_when_counter_lags() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        // Rows exist at event_id 1..=3 (e.g. written by an import path), but the
++        // counter is stale at 0.
++        for i in 1..=3_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, 1700000000, 'sess', 'agent', 'context_store',
++                         '[]', 0, 'seeded', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++
++        let id = store
++            .log_audit_event(AuditEvent {
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("log must not collide with existing event_id");
++        assert_eq!(id, 4, "event_id must skip past MAX(event_id)=3");
++
++        // Subsequent allocations keep advancing without collision.
++        let id2 = store
++            .log_audit_event(AuditEvent {
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("second log must succeed");
++        assert_eq!(id2, 5);
++    }
++
++    // -- #1003: concurrent hook-burst allocation must never collide on event_id --
++
++    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++    async fn test_audit_concurrent_burst_event_ids_unique() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = std::sync::Arc::new(open_test_store(&dir).await);
++
++        let mut handles = Vec::new();
++        for _ in 0..64 {
++            let store = std::sync::Arc::clone(&store);
++            handles.push(tokio::spawn(async move {
++                store
++                    .log_audit_event(AuditEvent {
++                        metadata: "{}".to_string(),
++                        ..AuditEvent::default()
++                    })
++                    .await
++            }));
++        }
++
++        let mut ids = Vec::new();
++        for h in handles {
++            ids.push(
++                h.await
++                    .unwrap()
++                    .expect("concurrent audit write must not fail"),
++            );
++        }
++        ids.sort_unstable();
++        ids.dedup();
++        assert_eq!(
++            ids.len(),
++            64,
++            "every concurrent audit event must get a unique event_id"
++        );
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]

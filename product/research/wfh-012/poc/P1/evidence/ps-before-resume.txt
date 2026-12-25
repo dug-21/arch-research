@@ -1,0 +1,9 @@
+# ps capture 2026-12-25T04:19:16Z (A6): own pidfiles + process groups
+total 8
+drwxrwxrwx  2 vscode vscode 4096 Dec 25 04:19 .
+drwxrwxrwx 14 vscode vscode 4096 Dec 25 03:29 ..
+# processes whose args mention drive.py/run_all/refreeze/check.py (read-only listing)
+(none)
+# podman ps
+# GO file
+ls: cannot access '/tmp/wfh-012-repro/GO': No such file or directory

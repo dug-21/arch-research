@@ -49,7 +49,7 @@ def agent_env(task):
     env.update(CARGO_TARGET_DIR=f"{ROOT}/target/agent-{task['id']}", GH_CONFIG_DIR=f"{ROOT}/empty-gh",
                ORT_LIB_LOCATION=f"{ROOT}/ort-host/lib", ORT_PREFER_DYNAMIC_LINK="1",
                LD_LIBRARY_PATH=f"{ROOT}/ort-host/lib", ORT_DYLIB_PATH=f"{ROOT}/ort-host/lib/libonnxruntime.so",
-               UNIMATRIX_MODEL_CACHE=f"{ROOT}/models")
+               UNIMATRIX_MODEL_CACHE=f"{ROOT}/models", CARGO_BUILD_JOBS="6")  # Amendment 6
     for k in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_MESSAGING_SOCKET",
               "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_PID", "CLAUDE_CODE_ENTRYPOINT"):
         env.pop(k, None)
@@ -74,7 +74,12 @@ def claude(cwd, text, tools, log, env, mock=False):
     tot = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
     result, models, seen = None, set(), set()
     with open(log, "w") as lf:
-        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        # Amendment 6 kill rule: own process group (setsid) + pidfile; caps kill only this group
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
+        os.makedirs(f"{ROOT}/pids", exist_ok=True)
+        pidfile = f"{ROOT}/pids/claude-{p.pid}.pgid"
+        open(pidfile, "w").write(str(os.getpgid(p.pid)))
         for line in p.stdout:
             lf.write(line)
             try: ev = json.loads(line)
@@ -91,9 +96,10 @@ def claude(cwd, text, tools, log, env, mock=False):
                 tot["cache_write"] += u.get("cache_creation_input_tokens", 0); tot["cache_read"] += u.get("cache_read_input_tokens", 0)
             if ev.get("type") == "result":
                 result = ev
-            if time.time() - t0 > WALL: cap = "wall"; p.kill(); break
-            if sum(tot.values()) > TOKCAP: cap = "tokens"; p.kill(); break
+            if time.time() - t0 > WALL: cap = "wall"; os.killpg(int(open(pidfile).read()), 9); break
+            if sum(tot.values()) > TOKCAP: cap = "tokens"; os.killpg(int(open(pidfile).read()), 9); break
         rc = p.wait()
+        os.remove(pidfile)
     return {"usage_stream": tot, "result": result, "cap": cap, "rc": rc, "secs": round(time.time() - t0, 1),
             "models_seen": sorted(m for m in models if m)}
 
@@ -128,7 +134,8 @@ def judge(task, diff, gates, log, env, mock):
 
 def secrecy(task, logs):
     """Mechanical: grep every tool_use input for hidden paths and hidden test names (PREREG §0.4 b)."""
-    needles = ["wfh-012", "arch-research/product", "/poc/P1"] + task["hidden"].get("expected_ids", [])
+    # Amendment 5: "wfh-012" dropped (it matches the run working dir)
+    needles = ["/workspaces/arch-research", "/poc/P1"] + task["hidden"].get("expected_ids", [])
     needles += [i for b in task["hidden"].get("inject_blocks", []) for i in b["items"]]
     needles = [n.split("::")[-1].split("[")[0] for n in needles]
     hits = []

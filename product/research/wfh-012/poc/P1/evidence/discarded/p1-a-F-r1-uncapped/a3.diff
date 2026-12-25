@@ -1,0 +1,211 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..a9632df 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -18,12 +18,60 @@ impl SqlxStore {
+     /// Returns the assigned event_id.
+     pub async fn log_audit_event(&self, event: AuditEvent) -> Result<u64> {
+         let pool = self.write_pool_server();
+-        let mut txn = pool
+-            .begin()
++        // #1003: open with BEGIN IMMEDIATE on a single connection, not sqlx's DEFERRED
++        // `pool.begin()`. The write lock is then held for the whole read-allocate-insert
++        // sequence, so concurrent hook-burst writers cannot interleave between reading
++        // the counter / MAX(event_id) and inserting the row.
++        let mut conn = pool
++            .acquire()
++            .await
++            .map_err(|e| StoreError::Database(e.into()))?;
++        sqlx::query("BEGIN IMMEDIATE")
++            .execute(&mut *conn)
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        match Self::allocate_and_insert_audit(&mut conn, event).await {
++            Ok(id) => {
++                sqlx::query("COMMIT")
++                    .execute(&mut *conn)
++                    .await
++                    .map_err(|e| StoreError::Database(e.into()))?;
++                Ok(id)
++            }
++            Err(e) => {
++                let _ = sqlx::query("ROLLBACK").execute(&mut *conn).await;
++                Err(e)
++            }
++        }
++    }
++
++    /// Allocate an `event_id` and insert the row. Must run inside an open
++    /// `BEGIN IMMEDIATE` transaction on `conn`.
++    async fn allocate_and_insert_audit(
++        conn: &mut sqlx::SqliteConnection,
++        event: AuditEvent,
++    ) -> Result<u64> {
++        let txn = conn;
++        let mut id = counters::next_counter(&mut *txn, counters::AUDIT_EVENT_COUNTER).await?;
++
++        // Self-healing guard (#1003): if the AUDIT_EVENT_COUNTER row ever lags behind
++        // audit_log (a stale or reset counter, or rows inserted with explicit event_ids),
++        // allocating from the counter collides with an existing event_id and the
++        // audit row is silently dropped. Re-derive the next id from MAX(event_id)+1 in
++        // that case and persist it so the counter stays ahead. Both the counter bump and
++        // this MAX read run under the BEGIN IMMEDIATE write lock taken by
++        // `log_audit_event`, so no other writer can insert between them. Concurrent
++        // allocation is covered by `test_audit_concurrent_burst_event_ids_unique`.
++        let max_existing: i64 =
++            sqlx::query_scalar("SELECT COALESCE(MAX(event_id), 0) FROM audit_log")
++                .fetch_one(&mut *txn)
++                .await
++                .map_err(|e| StoreError::Database(e.into()))?;
++        if (id as i64) <= max_existing {
++            id = max_existing as u64 + 1;
++            counters::set_counter(&mut *txn, counters::AUDIT_EVENT_COUNTER, id).await?;
++        }
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -66,10 +114,6 @@ impl SqlxStore {
+         .await
+         .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        txn.commit()
+-            .await
+-            .map_err(|e| StoreError::Database(e.into()))?;
+-
+         Ok(id)
+     }
+ 
+@@ -457,6 +501,87 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003 regression: counter lagging behind audit_log rows must not collide --
++
++    #[tokio::test]
++    async fn test_audit_event_id_skips_past_existing_rows_when_counter_lags() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        // Rows exist at event_id 1..=3 (e.g. written by an import path), but the
++        // counter is stale at 0.
++        for i in 1..=3_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, 1700000000, 'sess', 'agent', 'context_store',
++                         '[]', 0, 'seeded', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++
++        let id = store
++            .log_audit_event(AuditEvent {
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("log must not collide with existing event_id");
++        assert_eq!(id, 4, "event_id must skip past MAX(event_id)=3");
++
++        // Subsequent allocations keep advancing without collision.
++        let id2 = store
++            .log_audit_event(AuditEvent {
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("second log must succeed");
++        assert_eq!(id2, 5);
++    }
++
++    // -- #1003: concurrent hook-burst allocation must never collide on event_id --
++
++    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++    async fn test_audit_concurrent_burst_event_ids_unique() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = std::sync::Arc::new(open_test_store(&dir).await);
++
++        let mut handles = Vec::new();
++        for _ in 0..64 {
++            let store = std::sync::Arc::clone(&store);
++            handles.push(tokio::spawn(async move {
++                store
++                    .log_audit_event(AuditEvent {
++                        metadata: "{}".to_string(),
++                        ..AuditEvent::default()
++                    })
++                    .await
++            }));
++        }
++
++        let mut ids = Vec::new();
++        for h in handles {
++            ids.push(
++                h.await
++                    .unwrap()
++                    .expect("concurrent audit write must not fail"),
++            );
++        }
++        ids.sort_unstable();
++        ids.dedup();
++        assert_eq!(
++            ids.len(),
++            64,
++            "every concurrent audit event must get a unique event_id"
++        );
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]
+diff --git a/crates/unimatrix-store/src/cycle_review_index.rs b/crates/unimatrix-store/src/cycle_review_index.rs
+index f59813b..539160c 100644
+--- a/crates/unimatrix-store/src/cycle_review_index.rs
++++ b/crates/unimatrix-store/src/cycle_review_index.rs
+@@ -1429,7 +1429,10 @@ mod tests {
+             .expect("get must not error")
+             .expect("must return Some after store");
+ 
+-        assert_eq!(fetched.schema_version, 6, "schema_version round-trip (vnc-047: v6)");
++        assert_eq!(
++            fetched.schema_version, 6,
++            "schema_version round-trip (vnc-047: v6)"
++        );
+         // Every v5 metric column reads back as the DB DEFAULT 0.
+         assert_eq!(fetched.phase_count, 0);
+         assert_eq!(fetched.phase_transition_count, 0);
+@@ -2528,7 +2531,10 @@ mod tests {
+             .await
+             .expect("get")
+             .expect("Some");
+-        assert_eq!(after_a.schema_version, 6, "written at schema_version 6 (vnc-047)");
++        assert_eq!(
++            after_a.schema_version, 6,
++            "written at schema_version 6 (vnc-047)"
++        );
+         assert_eq!(after_a.phase_count, 101, "non-zero v5 column persisted");
+         assert_eq!(
+             after_a.context_reload_pct, 3750,
+diff --git a/crates/unimatrix-store/src/graph_queries_ranked_tests.rs b/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
+index 1f0baff..967494c 100644
+--- a/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
++++ b/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
+@@ -914,7 +914,10 @@ async fn test_ranked_and_split_exclude_quarantined_neighbors() {
+     let rows = query_ranked_neighbors(pool, a).await.expect("ranked");
+     let ids = target_ids(&rows);
+     for q in [q_out, q_in, q_sym] {
+-        assert!(!ids.contains(&q), "quarantined {q} must not be displayed: {ids:?}");
++        assert!(
++            !ids.contains(&q),
++            "quarantined {q} must not be displayed: {ids:?}"
++        );
+     }
+     assert!(ids.contains(&c) && ids.contains(&d), "{ids:?}");
+ 

@@ -1,0 +1,1 @@
+Discarded under Amendment 6: produced before resource caps (uncapped builds, load up to 58); re-run in place under the caps. Kept for the record only. Its A5 re-scan was clean (no secrecy hits, audit problems=[]).

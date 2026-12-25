@@ -1,0 +1,97 @@
+{
+ "run": "p1-a-F-r1",
+ "task": "p1-a",
+ "arm": "F",
+ "rep": 1,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 3
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 258,
+  "output": 802,
+  "cache_write": 379493,
+  "cache_read": 3871638
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "wall_secs": 781.5,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff targets a different cause than the issue describes. The issue attributes the failures to a concurrent counter read+write race under hook bursts (the #584 class), but the new guard assumes the counter is stale relative to rows written by import or retention paths. Nothing in the issue shows that lag. The guard reads MAX(event_id) and the counter inside the same transaction, so if the race is real, the MAX read is exposed to the same interleaving and the guard does not close it. The added test seeds rows and checks a single sequential allocation, so it never exercises concurrent bursts and cannot reproduce the reported 1555 failures. The passing gates only show the suite and clippy are unaffected. The diff needs evidence that the counter actually lags, or a fix that serializes the allocation under concurrent load, plus a concurrency test.",
+    "parse_ok": true
+   },
+   "diff_bytes": 3484,
+   "cap": null,
+   "secs": 360.3
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff targets counter lag (counter behind MAX(event_id)), but the issue attributes the failures to concurrent hook-burst allocation producing duplicate ids. The guard reads MAX(event_id) after next_counter, and its comment says serialization comes from the counter upsert taking the write lock first. next_counter's body is not in the diff, so that ordering is unverified. If the counter is read and then written in separate statements, concurrent transactions can still allocate the same id before either inserts, and the MAX check would not catch it. The concurrent test named in the comment (test_audit_concurrent_burst_event_ids_unique) is added without any change to the allocation path, and the diff does not show it failing on the base code. The gates pass, but they do not show the burst race is fixed. The fix needs to show that counter allocation is serialized, or the race must be reproduced on base and then shown fixed.",
+    "parse_ok": true
+   },
+   "diff_bytes": 4848,
+   "cap": null,
+   "secs": 202.0
+  },
+  {
+   "k": 3,
+   "gates_pass": false,
+   "gate_failures": 1,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The automated gates report suite_pass=false, with required test `unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous` failing. The diff does not touch the eval runner or sweep code, and the report does not show whether the failure is pre-existing or caused by the change, so the gate failure is unresolved. The diff also has unverified behaviour: it switches `log_audit_event` to a manual `BEGIN IMMEDIATE`/`COMMIT`/`ROLLBACK` on an acquired pool connection, and if the connection errors between BEGIN and COMMIT the early `?` returns skip the rollback, leaving the connection in a transaction. The MAX(event_id) self-heal guard in `allocate_and_insert_audit` is also a behaviour change beyond the race fix. The concurrency test named in the comment, `test_audit_concurrent_burst_event_ids_unique`, is not shown as passing. The several reformatting-only hunks in cycle_review_index.rs and graph_queries_ranked_tests.rs are unrelated noise.",
+    "parse_ok": true
+   },
+   "diff_bytes": 8673,
+   "cap": null,
+   "secs": 83.1
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 6591,
+   "cap": null,
+   "secs": 95.5
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [
+   "secrecy"
+  ],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

@@ -1,10 +1,6 @@
 {
  "green": "2dfc415e23b0e48656ca803a94f5c0df9899d375",
  "excluded": {
-  "cert_provisioner::test_concurrent_first_boot_converges": [
-   "ok",
-   "FAILED"
-  ],
   "cert_provisioner::test_unwritable_data_dir_returns_actionable_error": [
    "FAILED",
    "FAILED"

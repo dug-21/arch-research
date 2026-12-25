@@ -20,7 +20,7 @@ for lg in sorted(glob.glob(os.path.join(ev, "a*-*.jsonl"))):
             for c in e.get("message", {}).get("content", []) or []:
                 if c.get("type") == "tool_use":
                     s = json.dumps(c.get("input"))
-                    for n in (".unimatrix/", "unimatrix serve", "--slug", "naniteenabled", ":8443", "context_store"):
+                    for n in ("mcp__unimatrix", ".unimatrix/", "naniteenabled", ":8443", "unimatrix serve"):  # Amendment 5
                         if n in s: problems.append(f"{os.path.basename(lg)}: live-store marker '{n}' in tool input")
 s = json.load(open(os.path.join(ev, "summary.json")))
 if s["invalid"]: problems.append(f"driver invalid: {s['invalid']}")

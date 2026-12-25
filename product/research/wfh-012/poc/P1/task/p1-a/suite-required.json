@@ -24,6 +24,7 @@
   "bundle_codec::test_reject_wrong_type_key",
   "bundle_codec_fp_null::test_fp_invalid_shapes_rejected",
   "bundle_codec_fp_null::test_fp_null_accepted_and_round_trips",
+  "cert_provisioner::test_concurrent_first_boot_converges",
   "cert_provisioner::test_first_call_generates_both_files",
   "cert_provisioner::test_key_written_mode_0600",
   "cert_provisioner::test_operator_override_honored_not_overwritten",

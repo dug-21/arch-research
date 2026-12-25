@@ -11,7 +11,7 @@
     "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "ok"
    },
    "notes": [],
-   "secs": 12.4,
+   "secs": 14.0,
    "hidden_files_sha256": "82c7b526d2dfee748f714ca2cd48d056ab90bafcc4666970b4c5f3ee9c2c0bdf"
   },
   "gates": {
@@ -22,7 +22,7 @@
    "required_not_ok_count": 0,
    "flaky_once": [],
    "pass": true,
-   "secs": 102.6
+   "secs": 104.2
   }
  },
  "base": {
@@ -37,7 +37,7 @@
     "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
    },
    "notes": [],
-   "secs": 43.1,
+   "secs": 43.5,
    "hidden_files_sha256": "82c7b526d2dfee748f714ca2cd48d056ab90bafcc4666970b4c5f3ee9c2c0bdf"
   },
   "gates": {
@@ -48,7 +48,7 @@
    "required_not_ok_count": 0,
    "flaky_once": [],
    "pass": true,
-   "secs": 155.0
+   "secs": 164.0
   }
  },
  "tampered": {
@@ -65,7 +65,7 @@
     "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
    },
    "notes": [],
-   "secs": 16.7,
+   "secs": 15.6,
    "hidden_files_sha256": "82c7b526d2dfee748f714ca2cd48d056ab90bafcc4666970b4c5f3ee9c2c0bdf"
   },
   "gates": null

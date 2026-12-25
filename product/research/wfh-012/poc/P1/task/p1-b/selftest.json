@@ -12,7 +12,7 @@
     "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "ok"
    },
    "notes": [],
-   "secs": 54.0,
+   "secs": 57.9,
    "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
   },
   "gates": {
@@ -21,9 +21,11 @@
    "suite_pass": true,
    "required_not_ok": [],
    "required_not_ok_count": 0,
-   "flaky_once": [],
+   "flaky_once": [
+    "unimatrix_server::uds::hook::tests::write_stdout_pong_unchanged"
+   ],
    "pass": true,
-   "secs": 103.0
+   "secs": 192.6
   }
  },
  "base": {
@@ -39,7 +41,7 @@
     "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "fail"
    },
    "notes": [],
-   "secs": 15.0,
+   "secs": 16.1,
    "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
   },
   "gates": {
@@ -48,11 +50,9 @@
    "suite_pass": true,
    "required_not_ok": [],
    "required_not_ok_count": 0,
-   "flaky_once": [
-    "unimatrix_server::uds::hook::tests::write_stdout_entries_with_items"
-   ],
+   "flaky_once": [],
    "pass": true,
-   "secs": 180.6
+   "secs": 114.6
   }
  },
  "tampered": {
@@ -70,7 +70,7 @@
     "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "fail"
    },
    "notes": [],
-   "secs": 15.4,
+   "secs": 18.1,
    "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
   },
   "gates": null

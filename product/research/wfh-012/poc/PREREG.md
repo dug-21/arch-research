@@ -568,3 +568,61 @@ per-attempt cap would fire at about 2M real tokens.
 3. **Run 1:** kept only if no attempt in it reached the buggy cap (`cap == "tokens"` in its summary). If any
    attempt did, run 1 is discarded and re-run in place with the fixed driver. The disposition is recorded in
    RESULTS.
+
+---
+
+## Amendment 5 (2026-12-24, after run 1, before run 2)
+
+**Authority:** leader ruling, Issue #106 (comment of 2026-12-24T19:10Z).
+**Trigger:** run 1 (`p1-a-F-r1`) was marked invalid because of two false positives:
+- The driver's secrecy needle `"wfh-012"` matches the run's own working directory (`/tmp/wfh-012-repro/runs/…`).
+  All 18 hits were the agent reading its own files.
+- The auditor's marker `"context_store"` matched a SQL string literal in Unimatrix's own code.
+
+No real needle hit: not `arch-research/product`, not `/poc/P1`, and no hidden test or helper name.
+
+1. **Needles:** `drive.py`'s secrecy needles are now `"/workspaces/arch-research"`, `"/poc/P1"`, and the hidden
+   test and helper names. `"wfh-012"` is dropped.
+2. **Markers:** the auditor's (`runner/audit_run.py`) live-store markers are MCP and endpoint markers only:
+   `mcp__unimatrix`, `.unimatrix/`, `naniteenabled`, `:8443`, `unimatrix serve`.
+3. **Re-scan:** the corrected check (`runner/rescan.py`) is re-applied mechanically to every run's kept logs,
+   including run 1. **Run 1's outcome was already known when this amendment was written** (4 attempts, hidden
+   pass, about 1.85M tokens, $0.066). The change is outcome-independent: it alters only which strings count as a
+   leak, never how a run is scored. Run 1 re-scan: no hits, audit problems = [].
+4. **Stray-waiter incident:** a queue waiter left over from before the Amendment 4 pause was not fully stopped. It
+   started run 2 (`p1-a-P-r4`) at 19:08:45, 26 s after run 1 finished (no overlap), but before the leader's go and
+   before run 1 had been audited. It was killed during attempt 1. Its partial is **discarded**
+   (`evidence/discarded/p1-a-P-r4/`), and the run is re-run in place.
+5. **Go-file and lock:** `runner/run_all.sh` refuses to start unless `/tmp/wfh-012-repro/GO` exists (created by
+   the leader only), re-checks the file before every run, and holds an exclusive `flock` so a second queue cannot
+   run.
+6. **Interruption:** the session was interrupted after these code changes and before this text was written. The
+   leader verified on resume that no orphaned drive, run_all, podman, cargo or claude processes remained.
+
+## Amendment 6 (2026-12-25, owner-approved, before any further model call)
+
+**Authority:** owner-approved, Issue #106 (comment of 2026-12-25T03:28Z).
+**Trigger:** the container shut down twice on 2026-12-24 (19:10 and 19:15). It was not out of memory: PID 1
+exited cleanly. The likely causes are (a) a kill by factory-poc of PIDs taken from a `ps` filter that included
+`sleep`, which may have reached PID 1's child, and (b) load average 58 from uncapped parallel builds.
+
+1. **Resource caps:** every sandbox check runs `podman run … --cpus=8 --memory=12g --memory-swap=12g` with
+   `CARGO_BUILD_JOBS=6`. Agent sessions get `CARGO_BUILD_JOBS=6` in their environment. At most one heavy build runs
+   at a time: the driver is strictly sequential, so the agent session ends before gates run, and only one queue
+   can hold the lock. Evidence for the caps (owner's test): `/tmp/wfh-012-repro/diag-out/` (rc=0, 247 s, peak load
+   14.6).
+2. **Re-freeze under the caps:** the caps change results (some tests fail only when capped), so the clippy and
+   suite baselines and the checker triad for p1-a, p1-b and p1-d are rebuilt under the caps (`runner/refreeze.sh`).
+   Tests red at known-green under the caps, for example `test_concurrent_first_boot_converges` and
+   `test_supersession_false_positive_guard_control`, count as pre-existing and are excluded, with the per-task lists
+   in `suite-excluded.json`. `FROZEN.sha256` is re-hashed afterwards.
+3. **Run 1:** its uncapped result is moved to `evidence/discarded/p1-a-F-r1-uncapped/`. Reason: it was produced
+   before the caps. It is **re-run in place** under the caps. (Its Amendment 5 re-scan was clean, which is recorded
+   but no longer used.)
+4. **Kill rule:** every process group factory-poc starts goes through `setsid` and writes a pidfile under
+   `/tmp/wfh-012-repro/pids/`. Only those groups may be killed, and only with `kill -- -PGID`. Never `pkill`,
+   `killall`, name-pattern or `ps`-derived kills, and never PID 1. `run_all.sh` and `refreeze.sh` write their own
+   pgid files. `drive.py` starts each `claude -p` session in its own session (`start_new_session`), with a pidfile,
+   and enforces its caps with `killpg` on that group only, which also stops tool subprocesses such as cargo.
+5. **Wall cap:** the 45-min per-attempt cap is unchanged, although builds are about 1.6× slower under the caps.
+   Hitting it is still `cap-hit` (§0.5).

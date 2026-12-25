@@ -1,10 +1,6 @@
 {
  "green": "7ac778dfe3aa352d475dddc7897384191419ddf8",
  "excluded": {
-  "cert_provisioner::test_concurrent_first_boot_converges": [
-   "FAILED",
-   "ok"
-  ],
   "cert_provisioner::test_unwritable_data_dir_returns_actionable_error": [
    "FAILED",
    "FAILED"
@@ -14,6 +10,10 @@
    "FAILED"
   ],
   "unimatrix_embed::config::tests::test_resolve_cache_dir_default": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous": [
    "FAILED",
    "FAILED"
   ],

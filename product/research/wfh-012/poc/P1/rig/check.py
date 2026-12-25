@@ -235,7 +235,9 @@ def podman(tree, script, task, out):
     os.makedirs(tgt, exist_ok=True)
     full = ("set -o pipefail; cp -a /src/. /work && cd /work && "
             "find /work -type f -newermt '1970-01-02' -exec touch -c {} + ; " + script)
-    cmd = ["podman", "run", "--rm", "--network", "none",
+    # Amendment 6: resource caps (host stability); one heavy build at a time is guaranteed by sequential callers
+    cmd = ["podman", "run", "--rm", "--network", "none", "--cpus=8", "--memory=12g", "--memory-swap=12g",
+           "-e", "CARGO_BUILD_JOBS=6",
            "-v", f"{ROOT}/cargo-home:/usr/local/cargo/registry:ro",
            "-v", f"{ROOT}/models:/models:ro",
            "-v", f"{os.path.abspath(tree)}:/src:ro",
