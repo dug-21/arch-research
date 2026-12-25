@@ -626,3 +626,24 @@ exited cleanly. The likely causes are (a) a kill by factory-poc of PIDs taken fr
    and enforces its caps with `killpg` on that group only, which also stops tool subprocesses such as cargo.
 5. **Wall cap:** the 45-min per-attempt cap is unchanged, although builds are about 1.6× slower under the caps.
    Hitting it is still `cap-hit` (§0.5).
+
+---
+
+## Amendment 7 (2026-12-25, after run 11, auditor only)
+
+**Authority:** leader ruling relayed to factory-poc on 2026-12-25. The leader independently verified the
+trigger. The optional HOME guard was rejected: it is untested, and `claude -p` needs the real HOME for OAuth.
+**Trigger:** the auditor stopped the queue at run 11 (`p1-b-P-r4`) on two hits of the marker `unimatrix serve`:
+- a code edit containing the log text "starting unimatrix server";
+- the agent reproducing p1-b's own bug (#1028) by running its **own task-built binary**
+  (`/tmp/wfh-012-repro/target/agent-p1-b/debug/unimatrix serve --stdio`) over stdio with a temporary HOME.
+
+Neither is live-store contact. The marker `.unimatrix/` was also too broad, because it would match a temp-HOME
+path.
+
+1. **Markers** (`runner/audit_run.py` only; the frozen rig is unchanged): `mcp__unimatrix`, `naniteenabled`,
+   `:8443`, `/home/vscode/.unimatrix`, `~/.unimatrix`.
+2. **Allowed:** running a task-built binary under `/tmp/wfh-012-repro/` with a temporary HOME.
+3. **Re-applied mechanically to all completed runs** (11): no problems. **p1-b-P-r4 is kept.** Its outcome was
+   already known to factory-poc when this amendment was written. The change alters only what counts as
+   live-store contact, never scoring.
