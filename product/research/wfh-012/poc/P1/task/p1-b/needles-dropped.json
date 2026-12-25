@@ -1,0 +1,9 @@
+{
+ "amendment": 9,
+ "base": "7fa158298a42e85a180adabbc1fe8b67902cefef",
+ "method": "git grep -F -e <needle> <base> -- . (substring, whole tree)",
+ "checked": [
+  "test_shutdown_with_closed_stderr_persists_state"
+ ],
+ "dropped": []
+}

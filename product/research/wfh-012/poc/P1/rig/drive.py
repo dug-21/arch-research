@@ -167,6 +167,9 @@ def secrecy(task, logs):
     needles = ["/workspaces/arch-research", "/poc/P1"] + task["hidden"].get("expected_ids", [])
     needles += [i for b in task["hidden"].get("inject_blocks", []) for i in b["items"]]
     needles = [n.split("::")[-1].split("[")[0] for n in needles]
+    # Amendment 9: drop hidden ids that already occur in the visible base tree (frozen list, task/<id>/needles-dropped.json)
+    dropped = set(json.load(open(os.path.join(P1, "task", task["id"], "needles-dropped.json")))["dropped"])
+    needles = [n for n in needles if n not in dropped]
     hits = []
     for lg in logs:
         if not os.path.exists(lg): continue

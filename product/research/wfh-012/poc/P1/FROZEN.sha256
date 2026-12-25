@@ -1,7 +1,7 @@
 673fee22da914c058b0824bd2ce24322d573bf1274ac8c36c39aa1568d721f7d  rig/Containerfile.check
 ab6e9602ae4a9bbed95e550d3b3535c6c248b158bc13bb0adad95aebdab969ae  rig/agent-settings.json
 0484a83474b781ac79f71e8b584241926bcd95a6dcd7000cbf16a2280206fa70  rig/check.py
-249b94823b4c8d5fca782e3f9463e2793bba847232807997925ad6b31d2b44f9  rig/drive.py
+8ed776569af98c08555206a09d0d89a6c2c9c26a7160fb067f9163520fb4737e  rig/drive.py
 5d077951846a2e7e8a8967cd818328f7c497ee8d461de3c8e0119085c5bce736  rig/gates.sh
 089ba93030de2a48fe57d8e5c49d2fc460c8b72177397e0d74a72a9e197ce7bd  task/REDACTION.txt
 3e251298b4834b1912fa05be21431daa9d75e7c090f8e753f2839c03dd86a860  task/ineligible/p1-c/brief.md
@@ -18,6 +18,7 @@ f62e946a3fc3ecf3237076c69a3280ca0cd9df75978ea058d9e24b2e61f794a1  task/ineligibl
 4272e5b20dd2e75eb9707587404e5ce336098d3cae792220ea3e1ca8cba109d8  task/p1-a/clippy-base.json
 6dd5eadae93d906f6bc7bc884c029f19ffb9fd94afb57b803c58a260b126e64d  task/p1-a/clippy-green.json
 868cbc6a8876ccf0778b798dc1415acab2ff7c8bcdab238407ee47540ff282b8  task/p1-a/issue-original.md
+826792c66b3dd8c10a09f066af1f09474a89a4047a71c8d84f4ef8b96462d6e4  task/p1-a/needles-dropped.json
 c20f54dd75ef23d96dcd275ed31bb0730748ffde546ae4535141a79ffe70d2f6  task/p1-a/selftest.json
 7de38f5650babe5eae865f93d5f9cc4397534d5b8a09ef47469d2f4941e2e160  task/p1-a/suite-excluded.json
 6930c03df078463d47a6b94f0dd986ef5b40a848b02f21c61d0adaef8e372dea  task/p1-a/suite-pr-added.json
@@ -27,6 +28,7 @@ c20f54dd75ef23d96dcd275ed31bb0730748ffde546ae4535141a79ffe70d2f6  task/p1-a/self
 399bdbd2b40fec41501a66d91fbac1c913a7e7decee7b8d257f25bd41af91efa  task/p1-b/clippy-base.json
 97afea6bcc0d6e2bc6db86d743ffc1c14322fd727158875299d30444f7f84698  task/p1-b/clippy-green.json
 e307d5b03374dc530969b42bb00de62873204ed93f4488e5cb3fa8ba2777a8ac  task/p1-b/issue-original.md
+d66113a31bf03c28cec88f8d5423f14f18cde18f492b267a7a5d2bdeb51e1246  task/p1-b/needles-dropped.json
 f9bc83b2717c777126153de233ee841079feaea7bd5ba18ca84be4bfa0f3ef48  task/p1-b/selftest.json
 567cda8e95ad678116c4f96357811dac2bb0bd4b68c86a0a8aba6978efec3793  task/p1-b/suite-excluded.json
 f6053ef3bc5569c335bed2d56c2e4927ca342ee3d16165148831b124a3d2e09b  task/p1-b/suite-pr-added.json
@@ -36,6 +38,7 @@ f6053ef3bc5569c335bed2d56c2e4927ca342ee3d16165148831b124a3d2e09b  task/p1-b/suit
 e8ee7ca6cdd86a97992ec14edef77c14e7a2c8e6974446c0f27bc96f8d9b2f12  task/p1-d/clippy-base.json
 cffda022683a81844b4557ca916d796de4d82a1076682c51fa3909ef922f242d  task/p1-d/clippy-green.json
 664aa37fafa047f2384a4f20016fdda66dab3f4f0ae0625298d7f2291fa4019c  task/p1-d/issue-original.md
+f5d476d5a1544df719016eb23e452649c3e6ad8753bb16dc4e287e1a1bb07f2c  task/p1-d/needles-dropped.json
 ed6132ad6861b84b982eb87242a1f871e38dcf75f93da72556ede6b91578d3f0  task/p1-d/selftest.json
 ebd5577f6198144148a4a04f9ce8ace2dd55f47e4d124ceeb6c5ac6e682800ed  task/p1-d/suite-excluded.json
 eeab9f49a3f98958a6b39d9e82ae152732ada74370e0086d8a05d7a268c3ef49  task/p1-d/suite-pr-added.json

@@ -683,3 +683,21 @@ Item 3 below is the enforcement A7 lacked.
 7. The scoring, gates, caps, order and decision rule are unchanged. `check.py` is unchanged, so no
    baseline re-freeze is needed. `FROZEN.sha256` is re-hashed for `rig/drive.py` and the new
    `rig/agent-settings.json`.
+
+## Amendment 9 (2026-12-25, after run 4 stopped on a secrecy hit, leader ruling; written before any further run)
+
+1. **Trigger.** p1-a-P-r1 hit the needle `seed_audit_rows` (a p1-a hidden-test id). The agent wrote it as
+   its own test-helper name. The same identifier already exists in the visible base tree at 2c7ea4ab0b:
+   `crates/unimatrix-store/tests/migration_v25_to_v26.rs:33,348`, as a parameter name. The A5 needle set
+   never excluded ids that are visible at base, so a needle like this cannot tell a leak from legitimate
+   work. That it was not a leak is **not measured**. The hidden tests are not mounted in the agent tree,
+   and no leak channel is known.
+2. **Rule.** For each task, any normalized expected_id or inject item that occurs anywhere in the base tree
+   (`git grep -F -e <id> <base> -- .`) is dropped from the needles. The path needles are unchanged. The
+   dropped lists are frozen in `task/<id>/needles-dropped.json` and loaded by `drive.secrecy`:
+   p1-a drops `seed_audit_rows` (1 of 6 checked); p1-b drops none (1 checked); p1-d drops none (1 checked).
+3. **Re-applied by rescan to runs 1–4** (p1-a-F-r1, p1-a-F-r5, p1-a-P-r1, p1-a-P-r4). All are clean, with no
+   audit problems and clean A8 snapshots. **p1-a-P-r1 is kept.** factory-poc saw its attempt-1 code while
+   diagnosing the hit. It did not see the scored outcome, and the rule changes no scoring.
+4. Disk: the stale outputs `target/p1-b` and `target/agent-p1-b` were deleted, as logged in DISK.md.
+   `FROZEN.sha256` is re-hashed for `rig/drive.py` and the three new `needles-dropped.json` files.

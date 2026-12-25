@@ -1,0 +1,16 @@
+{
+ "amendment": 9,
+ "base": "2c7ea4ab0b384701aa4011a2704bb77228c1b233",
+ "method": "git grep -F -e <needle> <base> -- . (substring, whole tree)",
+ "checked": [
+  "gh1003_event",
+  "seed_audit_rows",
+  "test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds",
+  "test_log_audit_event_concurrent_two_writers_no_unique_error",
+  "test_log_audit_event_counter_absent_returns_max_plus_one",
+  "test_log_audit_event_counter_trails_max_returns_max_plus_one"
+ ],
+ "dropped": [
+  "seed_audit_rows"
+ ]
+}
