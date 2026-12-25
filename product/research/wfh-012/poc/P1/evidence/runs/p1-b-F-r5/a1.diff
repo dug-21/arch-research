@@ -1,0 +1,83 @@
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index d2d7b1b..ca3cc52 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -529,6 +529,29 @@ enum Command {
+     },
+ }
+ 
++/// Stderr writer for tracing that never fails.
++///
++/// When the client closes the stderr pipe, writes return EPIPE. tracing-subscriber
++/// then falls back to `eprintln!`, which panics and aborts the process during
++/// shutdown (#1028). Swallowing the error keeps shutdown persistence running.
++struct TolerantStderr;
++
++impl std::io::Write for TolerantStderr {
++    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++        let _ = std::io::Write::write(&mut std::io::stderr(), buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        let _ = std::io::Write::flush(&mut std::io::stderr());
++        Ok(())
++    }
++}
++
++fn tolerant_stderr() -> TolerantStderr {
++    TolerantStderr
++}
++
+ /// Entry point: branches between sync subcommands and async paths.
+ ///
+ /// ## Dispatch ordering (C-10)
+@@ -552,7 +575,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             .location()
+             .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+             .unwrap_or_else(|| "unknown location".to_string());
+-        eprintln!("PANIC at {location}: {payload}");
++        // Never panic here: a panic inside the hook aborts the process
++        // (double panic). Ignore write failures such as EPIPE when the
++        // client has closed stderr.
++        use std::io::Write as _;
++        let _ = writeln!(std::io::stderr(), "PANIC at {location}: {payload}");
+     }));
+ 
+     let cli = Cli::parse();
+@@ -822,7 +849,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+                 );
+                 tracing_subscriber::fmt()
+                     .with_env_filter(filter)
+-                    .with_writer(std::io::stderr)
++                    .with_writer(tolerant_stderr)
+                     .with_ansi(false)
+                     .init();
+             }
+@@ -831,7 +858,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         // Foreground mode (serve --foreground) — log to stderr unchanged.
+         tracing_subscriber::fmt()
+             .with_env_filter(filter)
+-            .with_writer(std::io::stderr)
++            .with_writer(tolerant_stderr)
+             .init();
+     }
+ 
+@@ -1622,7 +1649,7 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(tolerant_stderr)
+         .init();
+ 
+     tracing::info!("starting unimatrix server");
+@@ -2072,7 +2099,7 @@ async fn tokio_main_bridge(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(tolerant_stderr)
+         .init();
+ 
+     tracing::debug!("bridge mode starting");

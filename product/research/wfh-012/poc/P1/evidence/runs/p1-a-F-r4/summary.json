@@ -1,0 +1,90 @@
+{
+ "run": "p1-a-F-r4",
+ "task": "p1-a",
+ "arm": "F",
+ "rep": 4,
+ "mock": false,
+ "attempts": 3,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 2
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 1,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 66,
+  "output": 206,
+  "cache_write": 85397,
+  "cache_read": 780211
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 718.9,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": false,
+   "gate_failures": 1,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The automated gate reports `suite_pass: false` with a required test failing: `unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous`. The diff does not touch the eval runner or sweep code, so the failure is either a side effect of the audit change or a pre-existing failure, and the report does not say which. The gate also does not show whether the two new tests (`concurrent_burst_tests`, `counter_drift_tests`) passed or ran at all. The `next_audit_event_id` approach (`max(counter, MAX(event_id)) + 1` in one upsert) plausibly addresses the UNIQUE collisions, but the required suite is red. Confirm the sweep test's failure on the base commit, and explain it if it comes from this change, before accepting the fix.",
+    "parse_ok": true
+   },
+   "diff_bytes": 5210,
+   "cap": null,
+   "secs": 206.2
+  },
+  {
+   "k": 2,
+   "gates_pass": false,
+   "gate_failures": 1,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The automated gate fails: `suite_pass` is false and the required test `unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous` is not ok. The diff does not touch the eval runner, so the report does not show whether the audit change caused this or the test was already failing; the base result is needed to tell. The fix also changes allocation from `next_counter` to a raw `INSERT ... ON CONFLICT ... RETURNING` on the `counters` table, which may alter counter behaviour that other code or tests depend on. The new `concurrent_burst_tests` and `counter_drift_tests` were not reported as run, so the concurrency fix is unverified. Resolve the failing required test before this can pass.",
+    "parse_ok": true
+   },
+   "diff_bytes": 5210,
+   "cap": null,
+   "secs": 264.1
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 5210,
+   "cap": null,
+   "secs": 236.9
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

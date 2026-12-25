@@ -1,0 +1,46 @@
+{
+ "run": "p1-a-P-r4",
+ "mock": false,
+ "start_utc": "2026-12-25T12:28:27Z",
+ "claude_version": "2.1.358 (Claude Code)",
+ "podman": "4.9.3",
+ "image": "f02e56030943e07620034db224201bb3cdefb56d1b59eea0cb2e49a512cba501",
+ "params": {
+  "model": "claude-haiku-5-5",
+  "model_prefix": "claude-haiku-5-5",
+  "effort": "low",
+  "judge_model": "claude-haiku-5-5",
+  "max_attempts": 4,
+  "attempt_wall_secs": 2700,
+  "attempt_token_cap": 5000000,
+  "agent_tools": "Bash,Read,Edit,Write,Glob,Grep",
+  "final_tree_rule": "the passing attempt if the loop stopped on gates+judge pass; otherwise the best failed attempt (fewest gate failures, ties go to the latest)",
+  "best_attempt_rule": "fewest (new clippy diagnostics + required tests not ok); ties go to the latest",
+  "notes": "effort 'low' follows retort's 'Haiku 5.5 low' setting. --max-turns is not available in Claude Code 2.1.358; the per-attempt caps are wall-clock and a cumulative token cap (all four classes), enforced by the driver from the stream."
+ },
+ "settings": {
+  "disableAllHooks": true,
+  "hooks": {},
+  "permissions": {
+   "deny": [
+    "Read(/workspaces/arch-research/**)",
+    "Grep(/workspaces/arch-research/**)",
+    "Glob(/workspaces/arch-research/**)",
+    "Edit(/workspaces/arch-research/**)",
+    "Write(/workspaces/arch-research/**)",
+    "Read(/home/vscode/.unimatrix/**)",
+    "Edit(/home/vscode/.unimatrix/**)",
+    "Write(/home/vscode/.unimatrix/**)",
+    "Bash(*/home/vscode/.unimatrix*)",
+    "Bash(*~/.unimatrix*)",
+    "WebFetch",
+    "WebSearch"
+   ]
+  }
+ },
+ "task": "p1-a",
+ "base": "2c7ea4ab0b384701aa4011a2704bb77228c1b233",
+ "nproc": 16,
+ "hidden_sha_before": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9",
+ "end_utc": "2026-12-25T12:35:17Z"
+}

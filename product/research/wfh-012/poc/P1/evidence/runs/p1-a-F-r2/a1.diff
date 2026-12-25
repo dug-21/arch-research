@@ -1,0 +1,132 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..cc62c31 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,23 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        let mut id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++
++        // Self-heal: the counter upsert above is the first write in this transaction,
++        // so the write lock is held and `audit_log` is stable for the rest of the txn.
++        // If the counter has fallen behind the highest persisted event_id (counter
++        // reset, stale seed, or rows written outside this path), the INSERT would hit
++        // UNIQUE(event_id) and the audit row would be silently dropped. Re-seed the
++        // counter past the current max and use that id instead.
++        let max_event_id: i64 =
++            sqlx::query_scalar("SELECT COALESCE(MAX(event_id), 0) FROM audit_log")
++                .fetch_one(&mut *txn)
++                .await
++                .map_err(|e| StoreError::Database(e.into()))?;
++        if (id as i64) <= max_event_id {
++            id = max_event_id as u64 + 1;
++            counters::set_counter(&mut *txn, counters::AUDIT_EVENT_COUNTER, id).await?;
++        }
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -385,6 +401,58 @@ mod tests {
+         );
+     }
+ 
++    // -- #1003: counter behind persisted audit_log rows must not cause UNIQUE failures --
++    //
++    // Simulates the counter falling behind the table (e.g. counter reset / stale seed).
++    // log_audit_event must reconcile against MAX(event_id) and succeed with a fresh id.
++    #[tokio::test]
++    async fn test_audit_counter_behind_max_event_id_self_heals() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        // Persist rows at event_id 1..=5 while the counter stays at 0.
++        for i in 1..=5_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 'sess-1003', 'agent-1003', 'context_store',
++                         '[]', 0, 'seeded row', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("reset counter behind table");
++
++        let event = AuditEvent {
++            operation: "context_search".to_string(),
++            metadata: "{}".to_string(),
++            ..AuditEvent::default()
++        };
++        let id = store
++            .log_audit_event(event)
++            .await
++            .expect("log_audit_event must recover from a counter behind audit_log");
++        assert_eq!(id, 6, "must allocate past MAX(event_id)=5");
++
++        // Subsequent writes keep advancing without collisions.
++        let next = store
++            .log_audit_event(AuditEvent {
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("second write must succeed");
++        assert_eq!(next, 7);
++    }
++
+     // -- AE-I-07: counter upgrade continuity — counter name regression guard (#587) --
+     //
+     // This test detects the bug where `next_counter` is called with the wrong name
+diff --git a/crates/unimatrix-store/src/cycle_review_index.rs b/crates/unimatrix-store/src/cycle_review_index.rs
+index f59813b..539160c 100644
+--- a/crates/unimatrix-store/src/cycle_review_index.rs
++++ b/crates/unimatrix-store/src/cycle_review_index.rs
+@@ -1429,7 +1429,10 @@ mod tests {
+             .expect("get must not error")
+             .expect("must return Some after store");
+ 
+-        assert_eq!(fetched.schema_version, 6, "schema_version round-trip (vnc-047: v6)");
++        assert_eq!(
++            fetched.schema_version, 6,
++            "schema_version round-trip (vnc-047: v6)"
++        );
+         // Every v5 metric column reads back as the DB DEFAULT 0.
+         assert_eq!(fetched.phase_count, 0);
+         assert_eq!(fetched.phase_transition_count, 0);
+@@ -2528,7 +2531,10 @@ mod tests {
+             .await
+             .expect("get")
+             .expect("Some");
+-        assert_eq!(after_a.schema_version, 6, "written at schema_version 6 (vnc-047)");
++        assert_eq!(
++            after_a.schema_version, 6,
++            "written at schema_version 6 (vnc-047)"
++        );
+         assert_eq!(after_a.phase_count, 101, "non-zero v5 column persisted");
+         assert_eq!(
+             after_a.context_reload_pct, 3750,
+diff --git a/crates/unimatrix-store/src/graph_queries_ranked_tests.rs b/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
+index 1f0baff..967494c 100644
+--- a/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
++++ b/crates/unimatrix-store/src/graph_queries_ranked_tests.rs
+@@ -914,7 +914,10 @@ async fn test_ranked_and_split_exclude_quarantined_neighbors() {
+     let rows = query_ranked_neighbors(pool, a).await.expect("ranked");
+     let ids = target_ids(&rows);
+     for q in [q_out, q_in, q_sym] {
+-        assert!(!ids.contains(&q), "quarantined {q} must not be displayed: {ids:?}");
++        assert!(
++            !ids.contains(&q),
++            "quarantined {q} must not be displayed: {ids:?}"
++        );
+     }
+     assert!(ids.contains(&c) && ids.contains(&d), "{ids:?}");
+ 

@@ -1,0 +1,58 @@
+diff --git a/crates/unimatrix-vector/src/persistence.rs b/crates/unimatrix-vector/src/persistence.rs
+index afbf448..787e68b 100644
+--- a/crates/unimatrix-vector/src/persistence.rs
++++ b/crates/unimatrix-vector/src/persistence.rs
+@@ -201,6 +201,18 @@ impl VectorIndex {
+         // Rebuild IdMap from VECTOR_MAP
+         let mappings = store.iter_vector_mappings().await?;
+ 
++        // Count-consistency check (#972): the VECTOR_MAP table is the recorded
++        // truth for "what should be indexed". If the physical HNSW graph holds
++        // fewer points than VECTOR_MAP records (e.g. the DB was copied without
++        // the HNSW dump), the IdMap built above would claim every entry is
++        // indexed and the maintenance heal (Sub-case B, keyed on
++        // `VectorIndex::contains`) would never fire. Degrade to an empty index
++        // instead so the existing capped heal repopulates it from the store.
++        let loaded_points = hnsw.get_nb_point();
++        if loaded_points < mappings.len() {
++            return VectorIndex::new(store, config);
++        }
++
+         Ok(VectorIndex::from_parts(
+             hnsw,
+             store,
+@@ -416,6 +428,34 @@ mod tests {
+         assert_eq!(meta_now, prior_meta);
+     }
+ 
++    // -- #972: VECTOR_MAP recorded count exceeds loaded HNSW count --
++
++    #[tokio::test]
++    async fn test_load_degrades_when_vector_map_exceeds_hnsw_points() {
++        let tvi = TestVectorIndex::new().await;
++        let ids = seed_vectors(tvi.vi(), tvi.store(), 10).await;
++        let dump_dir = tvi.dir().join("index");
++        tvi.vi().dump(&dump_dir).unwrap();
++
++        // Simulate a copied DB: VECTOR_MAP has rows with no corresponding HNSW points.
++        for i in 0..5u64 {
++            tvi.store()
++                .put_vector_mapping(9_000 + i, 5_000 + i)
++                .await
++                .unwrap();
++        }
++
++        let loaded = VectorIndex::load(tvi.store().clone(), VectorConfig::default(), &dump_dir)
++            .await
++            .unwrap();
++
++        // Degraded to an empty index so the maintenance heal (keyed on contains()) repopulates.
++        assert_eq!(loaded.point_count(), 0);
++        for id in &ids {
++            assert!(!loaded.contains(*id));
++        }
++    }
++
+     // -- AC-10: Load Restores Index --
+ 
+     #[tokio::test]

@@ -1,0 +1,91 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..af4dbf2 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,6 +23,21 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
++        // Self-heal the counter before allocating. The counter must never fall behind
++        // the rows already in audit_log: a stale or missing `next_audit_id` row (e.g. after
++        // an import/restore or a skipped migration seed) would otherwise make every insert
++        // collide on the event_id PRIMARY KEY (#584/#587/#633/#1003). Raising the counter
++        // to MAX(event_id) inside the same transaction keeps allocation atomic.
++        sqlx::query(
++            "INSERT INTO counters (name, value)
++             VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log))
++             ON CONFLICT(name) DO UPDATE SET value = MAX(value, excluded.value)",
++        )
++        .bind(counters::AUDIT_EVENT_COUNTER)
++        .execute(&mut *txn)
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++
+         let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+@@ -457,6 +472,64 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003: counter lagging behind audit_log rows must not cause UNIQUE failures --
++
++    async fn seed_audit_rows(store: &SqlxStore, n: i64) {
++        for i in 1..=n {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 'sess', 'agent', 'context_store',
++                         '[]', 0, 'seeded', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++    }
++
++    #[tokio::test]
++    async fn test_log_audit_event_counter_behind_rows_does_not_collide() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++        seed_audit_rows(&store, 5).await;
++        // Counter rewound to 0 while rows 1..=5 exist.
++        crate::counters::set_counter(
++            store.write_pool_server(),
++            crate::counters::AUDIT_EVENT_COUNTER,
++            0,
++        )
++        .await
++        .unwrap();
++
++        let id = store
++            .log_audit_event(AuditEvent::default())
++            .await
++            .expect("must not hit UNIQUE constraint on event_id");
++        assert_eq!(id, 6);
++    }
++
++    #[tokio::test]
++    async fn test_log_audit_event_missing_counter_row_does_not_collide() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++        seed_audit_rows(&store, 3).await;
++        sqlx::query("DELETE FROM counters WHERE name = 'next_audit_id'")
++            .execute(store.write_pool_server())
++            .await
++            .unwrap();
++
++        let id = store
++            .log_audit_event(AuditEvent::default())
++            .await
++            .expect("must not hit UNIQUE constraint on event_id");
++        assert_eq!(id, 4);
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]

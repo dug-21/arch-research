@@ -1,0 +1,14 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": false,
+ "required_not_ok": [
+  "unimatrix_server::eval::runner::sweep_tests::test_ac14_correlated_sweep_non_vacuous"
+ ],
+ "required_not_ok_count": 1,
+ "flaky_once": [
+  "cert_provisioner::test_concurrent_first_boot_converges"
+ ],
+ "pass": false,
+ "secs": 258.5
+}

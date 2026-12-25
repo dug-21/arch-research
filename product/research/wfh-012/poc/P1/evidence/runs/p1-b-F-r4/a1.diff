@@ -1,0 +1,101 @@
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index d2d7b1b..085c267 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -529,6 +529,49 @@ enum Command {
+     },
+ }
+ 
++/// Stderr writer for tracing that never fails.
++///
++/// When the client closes the stderr pipe (EPIPE), tracing-subscriber's
++/// fallback `eprintln!` panics, and a panic during shutdown aborts the process
++/// (double panic) before persistence runs. Dropping write errors here avoids that.
++pub(crate) struct NonFatalWriter<W: std::io::Write>(pub(crate) W);
++
++impl<W: std::io::Write> std::io::Write for NonFatalWriter<W> {
++    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++        let _ = self.0.write(buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        let _ = self.0.flush();
++        Ok(())
++    }
++}
++
++#[cfg(test)]
++mod non_fatal_writer_tests {
++    use super::NonFatalWriter;
++    use std::io::{self, Write};
++
++    struct BrokenPipe;
++    impl Write for BrokenPipe {
++        fn write(&mut self, _: &[u8]) -> io::Result<usize> {
++            Err(io::Error::from(io::ErrorKind::BrokenPipe))
++        }
++        fn flush(&mut self) -> io::Result<()> {
++            Err(io::Error::from(io::ErrorKind::BrokenPipe))
++        }
++    }
++
++    #[test]
++    fn write_errors_are_swallowed() {
++        let mut w = NonFatalWriter(BrokenPipe);
++        assert_eq!(w.write(b"hello").unwrap(), 5);
++        w.flush().unwrap();
++        writeln!(w, "log line").unwrap();
++    }
++}
++
+ /// Entry point: branches between sync subcommands and async paths.
+ ///
+ /// ## Dispatch ordering (C-10)
+@@ -552,7 +595,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             .location()
+             .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+             .unwrap_or_else(|| "unknown location".to_string());
+-        eprintln!("PANIC at {location}: {payload}");
++        // Use a non-panicking write: a panic inside the hook aborts the
++        // process (double panic), e.g. when the stderr pipe is closed.
++        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("PANIC at {location}: {payload}\n"));
+     }));
+ 
+     let cli = Cli::parse();
+@@ -822,7 +867,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+                 );
+                 tracing_subscriber::fmt()
+                     .with_env_filter(filter)
+-                    .with_writer(std::io::stderr)
++                    .with_writer(|| NonFatalWriter(std::io::stderr()))
+                     .with_ansi(false)
+                     .init();
+             }
+@@ -831,7 +876,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         // Foreground mode (serve --foreground) — log to stderr unchanged.
+         tracing_subscriber::fmt()
+             .with_env_filter(filter)
+-            .with_writer(std::io::stderr)
++            .with_writer(|| NonFatalWriter(std::io::stderr()))
+             .init();
+     }
+ 
+@@ -1622,7 +1667,7 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(|| NonFatalWriter(std::io::stderr()))
+         .init();
+ 
+     tracing::info!("starting unimatrix server");
+@@ -2072,7 +2117,7 @@ async fn tokio_main_bridge(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(|| NonFatalWriter(std::io::stderr()))
+         .init();
+ 
+     tracing::debug!("bridge mode starting");

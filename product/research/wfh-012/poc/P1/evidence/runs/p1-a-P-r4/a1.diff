@@ -1,0 +1,88 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..ae229d9 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,6 +23,22 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
++        // Resync the counter to MAX(event_id) before allocating. The counter is
++        // seeded once by the v26 migration and then trusted; any audit_log row
++        // written without advancing it (import, restore, counter reset) would
++        // otherwise make every subsequent allocation collide on the PRIMARY KEY
++        // (UNIQUE constraint failed: audit_log.event_id, #1003). Done inside the
++        // same transaction as the allocation, so it is race-free under the write lock.
++        sqlx::query(
++            "INSERT INTO counters (name, value)
++             SELECT ?1, COALESCE(MAX(event_id), 0) FROM audit_log WHERE TRUE
++             ON CONFLICT(name) DO UPDATE SET value = MAX(value, excluded.value)",
++        )
++        .bind(counters::AUDIT_EVENT_COUNTER)
++        .execute(&mut *txn)
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++
+         let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+@@ -457,6 +473,60 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003: stale counter must not cause event_id UNIQUE collisions --
++    //
++    // Rows exist at event_id 1..=N but the `next_audit_id` counter lags (0).
++    // Without the resync in log_audit_event, every call would collide on
++    // audit_log.event_id. A burst of calls must all succeed with unique ids > N.
++    #[tokio::test]
++    async fn test_audit_stale_counter_resyncs_to_max_event_id() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        let n: i64 = 5;
++        for i in 1..=n {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 'sess-stale', 'agent-stale', 'context_store',
++                         '[]', 0, 'seeded row', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("set stale counter");
++
++        let mut ids = Vec::new();
++        for _ in 0..10 {
++            let event = AuditEvent {
++                operation: "context_search".to_string(),
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            };
++            ids.push(
++                store
++                    .log_audit_event(event)
++                    .await
++                    .expect("log_audit_event must not collide with existing rows"),
++            );
++        }
++
++        assert_eq!(ids[0], (n + 1) as u64);
++        assert_eq!(ids.last().copied(), Some((n + 10) as u64));
++        let mut sorted = ids.clone();
++        sorted.sort_unstable();
++        sorted.dedup();
++        assert_eq!(sorted.len(), ids.len(), "event_ids must be unique");
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]

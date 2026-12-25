@@ -1,0 +1,70 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..6961d17 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,24 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        // Allocate atomically and self-healingly: the new value is one past
++        // max(counter, MAX(event_id)). If the counter ever lags behind rows already
++        // in audit_log (stale seed, import/restore, concurrent-burst desync), the
++        // allocation still skips past them instead of violating the PRIMARY KEY
++        // (UNIQUE constraint failed: audit_log.event_id, #1003).
++        let id: i64 = sqlx::query_scalar(
++            "INSERT INTO counters (name, value)
++                 VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log) + 1)
++             ON CONFLICT(name) DO UPDATE SET
++                 value = MAX(counters.value,
++                             (SELECT COALESCE(MAX(event_id), 0) FROM audit_log)) + 1
++             RETURNING value",
++        )
++        .bind(counters::AUDIT_EVENT_COUNTER)
++        .fetch_one(&mut *txn)
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++        let id = id as u64;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -385,6 +402,39 @@ mod tests {
+         );
+     }
+ 
++    // -- #1003: allocation must skip past existing event_ids even if the counter lags --
++    #[tokio::test]
++    async fn test_audit_allocation_skips_rows_ahead_of_counter() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        // Rows exist at event_id 1..=3 but the counter is stale (0).
++        for i in 1..=3_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, 1700000000, 's', 'a', 'context_store',
++                         '[]', 0, '', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed row");
++        }
++
++        let event = AuditEvent {
++            operation: "context_search".to_string(),
++            metadata: "{}".to_string(),
++            ..AuditEvent::default()
++        };
++        let a = store.log_audit_event(event.clone()).await.expect("first");
++        let b = store.log_audit_event(event).await.expect("second");
++        assert_eq!(a, 4);
++        assert_eq!(b, 5);
++    }
++
+     // -- AE-I-07: counter upgrade continuity — counter name regression guard (#587) --
+     //
+     // This test detects the bug where `next_counter` is called with the wrong name

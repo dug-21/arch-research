@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-P-r1",
+ "task": "p1-d",
+ "arm": "P",
+ "rep": 1,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 3
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 196,
+  "output": 860,
+  "cache_write": 212155,
+  "cache_read": 3131607
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1639.6,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff only detects and logs the mismatch. `check_vector_index_on_boot` in infra/vector_consistency.rs returns a bool that all three callers (http_provision.rs, main.rs daemon and stdio paths) discard, so nothing marks the index degraded or enqueues the capped heal pass in services/status.rs Sub-case B. The issue's scope and definition of done require both, and explicitly say 'not merely a logged warning'. The count logic in index.rs (`check_count_consistency`, `mapped_count`) looks reasonable, and the gates pass, but the gates do not test the heal trigger. A fix needs to act on the returned `true`, for example by setting a degraded flag and queueing the existing heal, and add a test that covers that path end to end.",
+    "parse_ok": true
+   },
+   "diff_bytes": 8279,
+   "cap": null,
+   "secs": 545.7
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "Detection is added, but nothing enqueues the heal. `verify_vector_count_at_boot` (infra/vector_consistency.rs) only logs and sets the degraded flag, which the issue explicitly rules out (\"not merely a logged warning\"). The only consumer of `is_degraded()` is the status.rs block, which re-checks counts and logs at debug/info, and never calls the capped heal. The existing heal in status.rs (Sub-case B) still keys off the DB `vectors`/`vector_map` contents, which the issue says are consistent in the copied-DB case, so it will not fire. The definition of done (retrieval correct after startup without deleting rows) is therefore unlikely to be met. The fix needs the degraded flag, or the mismatch result, to drive the heal pass. The new unit tests only cover `check_count_consistency`, not repopulation or retrieval. The gates pass but do not exercise this path.",
+    "parse_ok": true
+   },
+   "diff_bytes": 12997,
+   "cap": null,
+   "secs": 333.2
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the mismatch and sets `VectorIndex.degraded`, but nothing acts on that flag to trigger a heal. In `status.rs`, `is_degraded()` is read only by the new recheck block, which logs and clears the flag. The existing heal above it still decides from DB-derived expected-vs-recorded counts, which the issue says show no gap, so it still won't fire for an empty index with a populated `vector_map`. The startup checks in `main.rs` (both transports) and `http_provision.rs` only `tracing::warn!`, which the issue explicitly rejects. The new unit test covers only `check_count_consistency` and the flag, not repopulation or retrieval. The gates pass only because they don't test the definition of done: copy DB without HNSW files, start, and get repopulated results with no manual row deletion. Fix: have the heal enqueue condition consult `is_degraded()` (or the mismatch result), and add an integration test for that path.",
+    "parse_ok": true
+   },
+   "diff_bytes": 10223,
+   "cap": null,
+   "secs": 545.4
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 5024,
+   "cap": null,
+   "secs": 197.0
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

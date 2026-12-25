@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "unimatrix_vector::index::tests::test_compact_search_consistency"
+ ],
+ "pass": true,
+ "secs": 225.6
+}

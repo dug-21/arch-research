@@ -1,0 +1,117 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index fc0d5d5..a2794ef 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3929,6 +3929,7 @@ dependencies = [
+  "rand 0.9.2",
+  "tempfile",
+  "tokio",
++ "tracing",
+  "unimatrix-store",
+ ]
+ 
+diff --git a/crates/unimatrix-vector/Cargo.toml b/crates/unimatrix-vector/Cargo.toml
+index ec18d93..e926037 100644
+--- a/crates/unimatrix-vector/Cargo.toml
++++ b/crates/unimatrix-vector/Cargo.toml
+@@ -12,6 +12,7 @@ test-support = ["unimatrix-store/test-support", "dep:tempfile", "dep:rand"]
+ unimatrix-store = { path = "../unimatrix-store" }
+ hnsw_rs = { version = "0.3", features = ["simdeez_f"] }
+ anndists = "0.1"
++tracing = "0.1"
+ tempfile = { version = "3", optional = true }
+ rand = { version = "0.9", optional = true }
+ 
+diff --git a/crates/unimatrix-vector/src/persistence.rs b/crates/unimatrix-vector/src/persistence.rs
+index afbf448..d0bbe00 100644
+--- a/crates/unimatrix-vector/src/persistence.rs
++++ b/crates/unimatrix-vector/src/persistence.rs
+@@ -199,7 +199,33 @@ impl VectorIndex {
+         })?;
+ 
+         // Rebuild IdMap from VECTOR_MAP
+-        let mappings = store.iter_vector_mappings().await?;
++        let mut mappings = store.iter_vector_mappings().await?;
++
++        // Count-consistency check (GH #972). VECTOR_MAP is the recorded truth for
++        // "what should be indexed"; the loaded graph is what is actually searchable.
++        // A DB copied without its HNSW files (or with a graph holding fewer points)
++        // leaves VECTOR_MAP over-counting the graph. Trusting VECTOR_MAP blindly
++        // would make `contains()` true for vectors that are not in the graph, so
++        // the heal pass would never re-embed them. Keep only mappings whose data_id
++        // is physically present; the rest report `contains() == false`, which makes
++        // the existing capped heal pass re-embed them (reusing their data_id).
++        let graph_points = hnsw.get_nb_point();
++        let recorded = mappings.len();
++        if graph_points < recorded {
++            let present: std::collections::HashSet<u64> = hnsw
++                .get_point_indexation()
++                .into_iter()
++                .map(|p| p.get_origin_id() as u64)
++                .collect();
++            mappings.retain(|&(_, data_id)| present.contains(&data_id));
++            tracing::warn!(
++                graph_points,
++                recorded,
++                indexed = mappings.len(),
++                "vector index under-count: VECTOR_MAP records more vectors than the HNSW graph holds; \
++                 unindexed entries will be re-embedded by the maintenance heal pass"
++            );
++        }
+ 
+         Ok(VectorIndex::from_parts(
+             hnsw,
+@@ -661,4 +687,53 @@ mod tests {
+         // VECTOR_MAP still has old entries
+         assert!(tvi.store().get_vector_mapping(1).await.unwrap().is_some());
+     }
++
++    // -- GH #972: startup count-consistency check --
++
++    /// DB (with a populated `vectors` table) copied without matching HNSW files:
++    /// the loaded graph holds fewer points than VECTOR_MAP records. Entries whose
++    /// vectors are not in the graph must report `contains() == false` so the heal
++    /// pass re-embeds them, instead of being treated as indexed.
++    #[tokio::test]
++    async fn test_load_under_count_marks_unindexed_entries_for_heal() {
++        let tvi = TestVectorIndex::new().await;
++        let ids = seed_vectors(tvi.vi(), tvi.store(), 10).await;
++
++        // A graph holding only 3 points (data_ids 0..3), dumped separately.
++        let other = TestVectorIndex::new().await;
++        seed_vectors(other.vi(), other.store(), 3).await;
++        let dump_dir = tvi.dir().join("short_index");
++        other.vi().dump(&dump_dir).unwrap();
++
++        // VECTOR_MAP (from tvi's store) still records all 10 vectors.
++        let loaded = VectorIndex::load(tvi.store().clone(), VectorConfig::default(), &dump_dir)
++            .await
++            .unwrap();
++
++        assert_eq!(loaded.point_count(), 3);
++        let contained = ids.iter().filter(|id| loaded.contains(**id)).count();
++        assert_eq!(
++            contained, 3,
++            "only entries physically in the graph may be reported as indexed"
++        );
++    }
++
++    /// Empty graph with a populated VECTOR_MAP (copied DB, no HNSW points):
++    /// nothing is reported as indexed, so every entry is eligible for heal.
++    #[tokio::test]
++    async fn test_load_empty_graph_populated_vector_map_reports_nothing_indexed() {
++        let tvi = TestVectorIndex::new().await;
++        let ids = seed_vectors(tvi.vi(), tvi.store(), 5).await;
++
++        let other = TestVectorIndex::new().await;
++        let dump_dir = tvi.dir().join("empty_index");
++        other.vi().dump(&dump_dir).unwrap();
++
++        let loaded = VectorIndex::load(tvi.store().clone(), VectorConfig::default(), &dump_dir)
++            .await
++            .unwrap();
++
++        assert_eq!(loaded.point_count(), 0);
++        assert!(ids.iter().all(|id| !loaded.contains(*id)));
++    }
+ }

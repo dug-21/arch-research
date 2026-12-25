@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-P-r2",
+ "task": "p1-d",
+ "arm": "P",
+ "rep": 2,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": true,
+ "usage_by_class": {
+  "input": 238,
+  "output": 1002,
+  "cache_write": 233446,
+  "cache_read": 4284173
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1663.9,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the under-count and sets a `degraded` flag, but nothing consumes that flag to trigger repopulation. The heal pass in `services/status.rs` only gets a re-check that clears the flag. Sub-case A and Sub-case B still select work purely from DB state (`embedding_dim = 0`, etc.), and the issue says that DB-only comparison is why heal never fires. The startup warning's claim that the 'maintenance heal pass will repopulate' is therefore unverified. The Sub-case B selection logic needs to treat `is_degraded()` as a trigger, or re-embed the `vector_map` entries missing from the index. The new unit test repopulates the index manually with `insert_hnsw_only` rather than through the heal, so it does not cover the definition of done: copy only the DB, start, and see correct retrieval without touching `vectors` rows. The passing gates do not cover this path.",
+    "parse_ok": true
+   },
+   "diff_bytes": 8183,
+   "cap": null,
+   "secs": 263.2
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the mismatch and sets `count_degraded`, but nothing reads that flag to trigger a heal. In `services/status.rs`, the heal pass still builds `to_heal` only from `unembedded_ids` and `missing_from_index`, the same DB-derived sets that the issue says show no gap. The new `check_count_consistency()` call there only refreshes the flag and does not feed `to_heal`. The startup checks in `main.rs` (both daemon and stdio) and `http_provision.rs` only log a warning, which the issue explicitly rules out. Nothing marks the index degraded for retrieval, and nothing forces repopulation. The passing gates do not cover the copy-only-DB repro, and the new unit tests only check the flag and counts, not heal behaviour. The fix needs the heal selection to include the degraded case, and an end-to-end check for the copied-DB scenario.",
+    "parse_ok": true
+   },
+   "diff_bytes": 9839,
+   "cap": null,
+   "secs": 344.4
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff adds detection and a degraded flag, but nothing consumes that flag and nothing enqueues the capped heal. The issue's root cause is that the heal pass compares expected vs recorded counts from the DB and sees no gap, so it never fires. Status.rs Sub-case B is untouched, so the heal still has no reason to run. The new block 0c only calls reconcile again when already degraded, and reconcile only sets a flag and logs. The Definition of Done requires the index to be repopulated and retrieval to be correct without manual row deletion, and the issue rules out a warning-only fix. Nothing in the diff shows that happens. The passing gates (build, clippy, existing suite) do not exercise the copy-without-HNSW scenario. The added unit tests only check the flag and counts, not repopulation.",
+    "parse_ok": true
+   },
+   "diff_bytes": 15629,
+   "cap": null,
+   "secs": 491.0
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 14337,
+   "cap": null,
+   "secs": 541.0
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-F-r1",
+ "task": "p1-d",
+ "arm": "F",
+ "rep": 1,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "max attempts",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 152,
+  "output": 652,
+  "cache_write": 167734,
+  "cache_read": 2142100
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1047.4,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The check only logs a tracing::warn in http_provision.rs build_project_server. It does not mark the index degraded and does not enqueue the existing capped heal pass in services/status.rs Sub-case B, so nothing repopulates the index. The issue's definition of done explicitly rules out 'merely a logged warning' and requires repopulation via the heal with correct retrieval afterward. The diff does not implement that path, and no test covers it. The passing gates do not address this. Detection is added, but the remedy the issue requires is missing.",
+    "parse_ok": true
+   },
+   "diff_bytes": 6786,
+   "cap": null,
+   "secs": 124.7
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff adds detection and a degraded flag, but nothing enqueues repopulation. The issue's Scope requires that on mismatch the system 'enqueue the existing capped heal pass,' and the Definition of Done says the 'not merely a logged warning.' In http_provision.rs the under-indexed branch only calls tracing::warn!. In status.rs, the new block 0c only logs and never changes what the existing Sub-case B heal selects, so the heal still keys off the DB and still sees no gap. The recheck also runs only when is_degraded() is already true, which the boot path never triggers beyond the flag it sets. count_vector_mappings() counts all vector_map rows, while active_vector_count() counts only non-stale entries, so stale rows can leave the index permanently 'degraded.' The added unit tests cover VectorIndex in isolation. No test exercises copying only the DB and starting the server, and the gates do not test the Definition of Done.",
+    "parse_ok": true
+   },
+   "diff_bytes": 11311,
+   "cap": null,
+   "secs": 245.2
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The startup check in http_provision.rs only logs a warning and does not enqueue or trigger any heal, which the issue explicitly requires. The new 0c block in status.rs/services/status.rs only logs and never triggers repopulation, and `is_degraded()` is read nowhere that gates heal. Sub-case B's trigger condition is unchanged, and the issue's root cause says that condition compares DB-to-DB and sees no gap, so the real-world heal may still never fire. The test passes only because it calls `run_maintenance_simple` directly, which does not exercise the production trigger. The definition of done (startup detects the gap and retrieval recovers without manual row deletion, not merely a log) is not demonstrated: there is no end-to-end startup test with only unimatrix.db and config.toml copied. Wire the degraded state into the heal trigger, or add a startup-path test that proves repopulation happens through the production scheduling.",
+    "parse_ok": true
+   },
+   "diff_bytes": 15873,
+   "cap": null,
+   "secs": 415.6
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "Detection is added, but nothing makes the heal fire on a copied DB, which is the reported failure. The issue says Sub-case B compares DB-expected to DB-recorded and sees no gap. The diff does not change that trigger, and the heal in services/status.rs never reads is_degraded(). The new 0c block in status.rs only re-checks and logs, and never enqueues or invokes repopulation. The startup hook in http_provision.rs only calls tracing::warn, which the issue's definition of done explicitly excludes. The new test calls run_maintenance_simple on a hand-built index, not the server startup path, so the reported scenario is not exercised. The automated gates pass, but they do not verify that copying only unimatrix.db and config.toml and starting the server repopulates the index.",
+    "parse_ok": true
+   },
+   "diff_bytes": 15873,
+   "cap": null,
+   "secs": 239.3
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

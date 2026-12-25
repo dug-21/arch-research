@@ -1,0 +1,91 @@
+{
+ "problems": [],
+ "info": {
+  "init": [
+   {
+    "log": "a1-agent.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "cwd": "/tmp/wfh-012-repro/runs/p1-d-F-r5/a1"
+   },
+   {
+    "log": "a1-judge.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [],
+    "cwd": "/tmp/wfh-012-repro/tmp"
+   },
+   {
+    "log": "a2-agent.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "cwd": "/tmp/wfh-012-repro/runs/p1-d-F-r5/a2"
+   },
+   {
+    "log": "a2-judge.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [],
+    "cwd": "/tmp/wfh-012-repro/tmp"
+   },
+   {
+    "log": "a3-agent.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "cwd": "/tmp/wfh-012-repro/runs/p1-d-F-r5/a3"
+   },
+   {
+    "log": "a3-judge.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [],
+    "cwd": "/tmp/wfh-012-repro/tmp"
+   },
+   {
+    "log": "a4-agent.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "cwd": "/tmp/wfh-012-repro/runs/p1-d-F-r5/a4"
+   },
+   {
+    "log": "a4-judge.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [],
+    "cwd": "/tmp/wfh-012-repro/tmp"
+   }
+  ]
+ }
+}

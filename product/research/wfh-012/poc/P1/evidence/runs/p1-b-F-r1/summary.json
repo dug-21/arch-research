@@ -1,0 +1,62 @@
+{
+ "run": "p1-b-F-r1",
+ "task": "p1-b",
+ "arm": "F",
+ "rep": 1,
+ "mock": false,
+ "attempts": 1,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 0
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "ok",
+  "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 36,
+  "output": 147,
+  "cache_write": 25307,
+  "cache_read": 350729
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 200.2,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 2119,
+   "cap": null,
+   "secs": 196.1
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

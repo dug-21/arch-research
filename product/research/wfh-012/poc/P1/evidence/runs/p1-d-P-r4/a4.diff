@@ -1,0 +1,254 @@
+diff --git a/crates/unimatrix-server/src/http_provision.rs b/crates/unimatrix-server/src/http_provision.rs
+index 83203b9..e0c4798 100644
+--- a/crates/unimatrix-server/src/http_provision.rs
++++ b/crates/unimatrix-server/src/http_provision.rs
+@@ -223,6 +223,17 @@ pub async fn build_project_server(
+         )
+     };
+ 
++    // #972: startup count-consistency check for this slug's vector index.
++    if let Err(e) = unimatrix_server::infra::index_consistency::reconcile_vector_index_count(
++        &store,
++        &vector_index,
++        slug.as_str(),
++    )
++    .await
++    {
++        tracing::warn!(slug = %slug, error = %e, "vector index count-consistency check failed");
++    }
++
+     // Per-slug subsystems (knowledge isolation, FR-C3).
+     let registry = Arc::new(AgentRegistry::new(
+         Arc::clone(&store),
+diff --git a/crates/unimatrix-server/src/infra/index_consistency.rs b/crates/unimatrix-server/src/infra/index_consistency.rs
+new file mode 100644
+index 0000000..a4ef1df
+--- /dev/null
++++ b/crates/unimatrix-server/src/infra/index_consistency.rs
+@@ -0,0 +1,154 @@
++//! Startup count-consistency check for the persisted HNSW vector index (#972).
++//!
++//! The DB `vector_map` table records which entries should be indexed. When only
++//! the DB (and config) are copied to a new location, `vector_map` can be fully
++//! populated while the HNSW dump is absent or empty. Nothing else at boot
++//! notices, so retrieval silently degrades.
++//!
++//! This module compares the loaded index's live entry count against the
++//! `vector_map` row count. On an under-count it does NOT re-embed here. It resets
++//! `embedding_dim` to 0 for the unindexed entries, which is exactly the state the
++//! existing capped maintenance heal pass (`services/status.rs`, Sub-case A)
++//! already picks up and repopulates.
++
++use unimatrix_store::{SqlxStore, Status};
++use unimatrix_vector::VectorIndex;
++
++/// Result of a single reconcile pass.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct IndexConsistency {
++    /// Rows in the DB `vector_map` table (recorded truth).
++    pub recorded: usize,
++    /// Live entries in the loaded HNSW index.
++    pub indexed: usize,
++    /// Entries whose `embedding_dim` was reset so the heal pass re-embeds them.
++    pub enqueued_for_heal: usize,
++}
++
++impl IndexConsistency {
++    /// True when the index holds fewer entries than the DB records.
++    pub fn is_under_count(&self) -> bool {
++        self.indexed < self.recorded
++    }
++}
++
++/// Compare the loaded index against the DB `vector_map` count and enqueue the
++/// existing heal for any gap. Errors are returned to the caller, which should
++/// log and continue boot (the heal pass remains the fallback).
++pub async fn reconcile_vector_index_count(
++    store: &SqlxStore,
++    index: &VectorIndex,
++    slug: &str,
++) -> Result<IndexConsistency, sqlx::Error> {
++    let pool = store.write_pool_server();
++
++    let recorded: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM vector_map")
++        .fetch_one(pool)
++        .await?;
++    let recorded = recorded as usize;
++    let indexed = index.mapped_entry_count();
++
++    let mut result = IndexConsistency {
++        recorded,
++        indexed,
++        enqueued_for_heal: 0,
++    };
++    if !result.is_under_count() {
++        return Ok(result);
++    }
++
++    let mapped_ids: Vec<i64> = sqlx::query_scalar("SELECT entry_id FROM vector_map")
++        .fetch_all(pool)
++        .await?;
++    let missing: Vec<u64> = mapped_ids
++        .into_iter()
++        .map(|id| id as u64)
++        .filter(|id| !index.contains(*id))
++        .collect();
++
++    for entry_id in &missing {
++        let rows = sqlx::query(
++            "UPDATE entries SET embedding_dim = 0 \
++             WHERE id = ?1 AND status = ?2 AND embedding_dim > 0",
++        )
++        .bind(*entry_id as i64)
++        .bind(Status::Active as u8 as i64)
++        .execute(pool)
++        .await?
++        .rows_affected();
++        result.enqueued_for_heal += rows as usize;
++    }
++
++    tracing::warn!(
++        slug = %slug,
++        recorded = result.recorded,
++        indexed = result.indexed,
++        enqueued_for_heal = result.enqueued_for_heal,
++        "vector index under-count vs vector_map at startup; index degraded, \
++         enqueued for maintenance heal pass"
++    );
++    Ok(result)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::sync::Arc;
++    use unimatrix_core::VectorConfig;
++
++    #[test]
++    fn under_count_detection() {
++        let c = IndexConsistency {
++            recorded: 5,
++            indexed: 0,
++            enqueued_for_heal: 0,
++        };
++        assert!(c.is_under_count());
++        let ok = IndexConsistency {
++            recorded: 5,
++            indexed: 5,
++            enqueued_for_heal: 0,
++        };
++        assert!(!ok.is_under_count());
++    }
++
++    #[tokio::test]
++    async fn empty_index_over_populated_table_is_enqueued() {
++        let dir = tempfile::tempdir().unwrap();
++        let db = dir.path().join("unimatrix.db");
++        let store = Arc::new(
++            SqlxStore::open(&db, unimatrix_store::PoolConfig::default())
++                .await
++                .unwrap(),
++        );
++        // Active entry with a recorded embedding, and a vector_map row for it,
++        // but no HNSW dump: the index is empty.
++        let id: i64 = sqlx::query_scalar(
++            "INSERT INTO entries (title, content, topic, category, source, status, created_at, updated_at, embedding_dim) \
++             VALUES ('t','c','topic','cat','src',0,0,0,384) RETURNING id",
++        )
++        .fetch_one(store.write_pool_server())
++        .await
++        .unwrap();
++        sqlx::query("INSERT INTO vector_map (entry_id, hnsw_data_id) VALUES (?1, 1)")
++            .bind(id)
++            .execute(store.write_pool_server())
++            .await
++            .unwrap();
++
++        let index = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        let res = reconcile_vector_index_count(&store, &index, "test")
++            .await
++            .unwrap();
++        assert_eq!(res.recorded, 1);
++        assert_eq!(res.indexed, 0);
++        assert_eq!(res.enqueued_for_heal, 1);
++
++        let dim: i64 = sqlx::query_scalar("SELECT embedding_dim FROM entries WHERE id = ?1")
++            .bind(id)
++            .fetch_one(store.write_pool_server())
++            .await
++            .unwrap();
++        assert_eq!(dim, 0, "heal sub-case A must pick this entry up");
++    }
++}
+diff --git a/crates/unimatrix-server/src/infra/mod.rs b/crates/unimatrix-server/src/infra/mod.rs
+index 87bfc06..8dafe13 100644
+--- a/crates/unimatrix-server/src/infra/mod.rs
++++ b/crates/unimatrix-server/src/infra/mod.rs
+@@ -12,6 +12,7 @@ pub mod contradiction;
+ pub mod daemon;
+ pub mod embed_handle;
+ pub mod hash;
++pub mod index_consistency;
+ pub mod nli_handle;
+ pub mod outcome_tags;
+ pub mod pidfile;
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index 3999a3a..ed150b5 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -952,6 +952,17 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // #972: startup count-consistency check (DB vector_map vs loaded HNSW index).
++    if let Err(e) = unimatrix_server::infra::index_consistency::reconcile_vector_index_count(
++        &store,
++        &vector_index,
++        "default",
++    )
++    .await
++    {
++        tracing::warn!(error = %e, "vector index count-consistency check failed");
++    }
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+@@ -1735,6 +1746,17 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // #972: startup count-consistency check (DB vector_map vs loaded HNSW index).
++    if let Err(e) = unimatrix_server::infra::index_consistency::reconcile_vector_index_count(
++        &store,
++        &vector_index,
++        "default",
++    )
++    .await
++    {
++        tracing::warn!(error = %e, "vector index count-consistency check failed");
++    }
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+diff --git a/crates/unimatrix-vector/src/index.rs b/crates/unimatrix-vector/src/index.rs
+index f569b10..e8bf6c2 100644
+--- a/crates/unimatrix-vector/src/index.rs
++++ b/crates/unimatrix-vector/src/index.rs
+@@ -289,6 +289,15 @@ impl VectorIndex {
+         hnsw.get_nb_point()
+     }
+ 
++    /// Number of entries with a live vector mapping in the loaded index.
++    ///
++    /// Unlike [`point_count`], this excludes stale re-embedded points, so it is
++    /// comparable to the DB `vector_map` row count.
++    pub fn mapped_entry_count(&self) -> usize {
++        let id_map = self.id_map.read().unwrap_or_else(|e| e.into_inner());
++        id_map.entry_to_data.len()
++    }
++
+     /// Check if an entry has a current vector mapping.
+     pub fn contains(&self, entry_id: u64) -> bool {
+         let id_map = self.id_map.read().unwrap_or_else(|e| e.into_inner());

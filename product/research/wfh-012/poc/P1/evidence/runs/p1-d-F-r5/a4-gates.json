@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "sqlite_parity_specialized::test_wal_mode_creates_wal_file"
+ ],
+ "pass": true,
+ "secs": 197.8
+}

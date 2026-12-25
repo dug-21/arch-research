@@ -1,0 +1,13 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "import_integration::test_import_slug_live_pid_hard_errors_no_vector_write",
+  "unimatrix_server::uds::hook::tests::write_stdout_briefing_content_empty"
+ ],
+ "pass": true,
+ "secs": 290.8
+}

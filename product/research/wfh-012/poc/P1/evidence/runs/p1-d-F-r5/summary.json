@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-F-r5",
+ "task": "p1-d",
+ "arm": "F",
+ "rep": 5,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "max attempts",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 136,
+  "output": 609,
+  "cache_write": 169520,
+  "cache_read": 1996713
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1222.5,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the under-count but does not trigger the heal, which the issue requires (\"not merely a logged warning\"). In http_provision.rs, main.rs (daemon and stdio), the only action on mismatch is a tracing::warn!, and the comment says the heal 'will' re-embed, but nothing enqueues the capped maintenance heal pass. The new `degraded` AtomicBool in vector/src/index.rs is set but never read: `is_degraded()` has no caller outside the tests, and services/status.rs Sub-case B is untouched. Retrieval after a copy-only restore would still be served from the empty index. The unit tests in persistence.rs only assert the flag, not repopulation, and the gates do not exercise the copied-DB scenario, so the green gate report does not show the issue is resolved. Also, comparing `point_count()` (which includes stale points) against `vector_map` could miss some under-counts.",
+    "parse_ok": true
+   },
+   "diff_bytes": 8306,
+   "cap": null,
+   "secs": 354.4
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff adds detection (verify_count_consistency sets a degraded flag) but does not show the heal pass repopulating the index. The issue says the heal compares DB-to-DB and sees no gap, and the diff never changes that selection logic in services/status.rs Sub-case B. It is unclear whether the heal re-embeds vector_map entries that are absent from the loaded HNSW index, and the heal is not gated on is_degraded(). The degraded flag only changes tick scheduling, and nothing reads it for retrieval. The re-check in status.rs runs only inside the heal branch, so if the heal does nothing, degraded stays set and the index never recovers. The gates are build, clippy and existing unit tests, which do not exercise the issue's definition of done (copy only unimatrix.db and config.toml, start, and get correct retrieval without deleting vectors rows). Verify that Sub-case B re-embeds mapped-but-unloaded entries, or add an end-to-end test for the copied-DB scenario.",
+    "parse_ok": true
+   },
+   "diff_bytes": 12558,
+   "cap": null,
+   "secs": 311.6
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff adds detection and a degraded flag, but nothing makes the existing heal run when the flag is set. The issue says the DB-side gap check sees no gap for a copied DB, so the heal gate in services/status.rs (Sub-case B) stays closed. The new re-check in status.rs is inside that gated block, so it never runs either. Only the tick-loop first-tick skip in background.rs and tick_loop.rs depends on is_degraded(), and skipping one wait does not start a heal. The end-to-end test calls run_maintenance_simple directly, bypassing the gate, so it does not exercise the real startup path. The gate needs to consider is_degraded() (or the under-count) and the test should drive the real tick or maintenance entry point. Gates passing does not cover this, since the test suite never reaches the gated path.",
+    "parse_ok": true
+   },
+   "diff_bytes": 15821,
+   "cap": null,
+   "secs": 296.4
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The detection is added, but the trigger path is not shown to fire on it. `is_degraded()` only skips the first interval tick in background.rs and tick_loop.rs. The heal in status.rs is not changed to run when `degraded` is set, and the issue says the existing heal's gap check compares DB-to-DB and sees no gap. The new re-check sits inside that heal block, so it only runs if the block is already entered. Nothing shown makes the heal select entries that are in `vector_map` but absent from the loaded HNSW index. Retrieval also does not consult `degraded`, so the issue's 'must not silently serve wrong' requirement is unaddressed. The passing gates do not show that a real copy-only boot repopulates the index without deleting `vector_map` rows.",
+    "parse_ok": true
+   },
+   "diff_bytes": 15821,
+   "cap": null,
+   "secs": 233.0
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

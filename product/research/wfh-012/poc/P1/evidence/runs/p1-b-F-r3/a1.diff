@@ -1,0 +1,95 @@
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index d2d7b1b..b06bbed 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -7,6 +7,7 @@ mod http_provision;
+ 
+ use std::collections::HashSet;
+ use std::io::Read as _;
++use std::io::Write as _;
+ use std::path::{Path, PathBuf};
+ use std::sync::{Arc, Mutex};
+ use std::time::Duration;
+@@ -529,6 +530,36 @@ enum Command {
+     },
+ }
+ 
++/// Stderr writer for tracing that never reports write failures.
++///
++/// When the client dies its stderr pipe is closed; a log write then fails with
++/// EPIPE. tracing-subscriber falls back to `eprintln!` on write errors, which
++/// panics, and the panic hook's own `eprintln!` then double-panics and aborts
++/// the process, skipping shutdown persistence (#1028). Swallowing the error
++/// keeps logging best-effort and lets shutdown complete.
++#[derive(Clone, Copy, Default)]
++struct LossyStderr;
++
++impl std::io::Write for LossyStderr {
++    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++        let _ = std::io::Write::write(&mut std::io::stderr().lock(), buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        let _ = std::io::Write::flush(&mut std::io::stderr().lock());
++        Ok(())
++    }
++}
++
++impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for LossyStderr {
++    type Writer = LossyStderr;
++
++    fn make_writer(&'a self) -> Self::Writer {
++        LossyStderr
++    }
++}
++
+ /// Entry point: branches between sync subcommands and async paths.
+ ///
+ /// ## Dispatch ordering (C-10)
+@@ -552,7 +583,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             .location()
+             .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+             .unwrap_or_else(|| "unknown location".to_string());
+-        eprintln!("PANIC at {location}: {payload}");
++        // Must not panic: a panic inside the hook aborts the process (#1028).
++        let _ = writeln!(std::io::stderr(), "PANIC at {location}: {payload}");
+     }));
+ 
+     let cli = Cli::parse();
+@@ -822,7 +854,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+                 );
+                 tracing_subscriber::fmt()
+                     .with_env_filter(filter)
+-                    .with_writer(std::io::stderr)
++                    .with_writer(LossyStderr)
+                     .with_ansi(false)
+                     .init();
+             }
+@@ -831,7 +863,7 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         // Foreground mode (serve --foreground) — log to stderr unchanged.
+         tracing_subscriber::fmt()
+             .with_env_filter(filter)
+-            .with_writer(std::io::stderr)
++            .with_writer(LossyStderr)
+             .init();
+     }
+ 
+@@ -1622,7 +1654,7 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(LossyStderr)
+         .init();
+ 
+     tracing::info!("starting unimatrix server");
+@@ -2072,7 +2104,7 @@ async fn tokio_main_bridge(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(LossyStderr)
+         .init();
+ 
+     tracing::debug!("bridge mode starting");

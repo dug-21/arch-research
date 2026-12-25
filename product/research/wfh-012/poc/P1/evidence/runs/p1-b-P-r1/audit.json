@@ -1,0 +1,28 @@
+{
+ "problems": [],
+ "info": {
+  "init": [
+   {
+    "log": "a1-agent.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [
+     "Bash",
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "cwd": "/tmp/wfh-012-repro/runs/p1-b-P-r1/a1"
+   },
+   {
+    "log": "a1-judge.jsonl",
+    "mcp": [],
+    "model": "claude-haiku-5-5",
+    "tools": [],
+    "cwd": "/tmp/wfh-012-repro/tmp"
+   }
+  ]
+ }
+}

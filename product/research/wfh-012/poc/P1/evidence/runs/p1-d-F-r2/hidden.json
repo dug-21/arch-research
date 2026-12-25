@@ -1,0 +1,12 @@
+{
+ "pristine_pass": true,
+ "pristine_violations": [],
+ "hidden_pass": false,
+ "pass": false,
+ "per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "notes": [],
+ "secs": 18.6,
+ "hidden_files_sha256": "82c7b526d2dfee748f714ca2cd48d056ab90bafcc4666970b4c5f3ee9c2c0bdf"
+}

@@ -1,0 +1,58 @@
+{
+ "n_runs": 30,
+ "n_invalid": 0,
+ "M1_out_of": {
+  "P": 15,
+  "F": 15
+ },
+ "M1": {
+  "P": 10,
+  "F": 9
+ },
+ "M2_mean_cost_usd": {
+  "P": 0.04255339466666667,
+  "F": 0.030272843333333334
+ },
+ "cost_ratio_F_over_P": 0.7114084215952563,
+ "tasks_needing_retry": 2,
+ "tasks_F_cheaper": 2,
+ "per_task": {
+  "p1-a": {
+   "mean_cost_P": 0.022623672,
+   "mean_cost_F": 0.018882052,
+   "ratio_F_over_P": 0.8346148229164567,
+   "F_cheaper": true,
+   "needed_retry": true,
+   "pass_P": 4,
+   "pass_F": 4,
+   "n_P": 5,
+   "n_F": 5
+  },
+  "p1-b": {
+   "mean_cost_P": 0.008867392,
+   "mean_cost_F": 0.01103066,
+   "ratio_F_over_P": 1.2439576371496828,
+   "F_cheaper": false,
+   "needed_retry": false,
+   "pass_P": 5,
+   "pass_F": 5,
+   "n_P": 5,
+   "n_F": 5
+  },
+  "p1-d": {
+   "mean_cost_P": 0.09616912000000001,
+   "mean_cost_F": 0.06090581800000001,
+   "ratio_F_over_P": 0.6333199055996354,
+   "F_cheaper": true,
+   "needed_retry": true,
+   "pass_P": 1,
+   "pass_F": 0,
+   "n_P": 5,
+   "n_F": 5
+  }
+ },
+ "inconclusive_reasons": [
+  "|M1 diff| <= 1 and cost ratio 0.711 in [0.67, 1.5]"
+ ],
+ "verdict": "INCONCLUSIVE (pre-condition)"
+}

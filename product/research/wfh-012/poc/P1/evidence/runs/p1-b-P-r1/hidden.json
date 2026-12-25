@@ -1,0 +1,13 @@
+{
+ "pristine_pass": true,
+ "pristine_violations": [],
+ "hidden_pass": true,
+ "pass": true,
+ "per_test": {
+  "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "ok",
+  "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "ok"
+ },
+ "notes": [],
+ "secs": 17.3,
+ "hidden_files_sha256": "3104e735f26e1739d7d182e25fca1cdaae24d77fbc168d8e9ecccbc873ceccc3"
+}

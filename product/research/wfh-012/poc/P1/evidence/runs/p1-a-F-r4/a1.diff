@@ -1,0 +1,131 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..02a84d5 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,7 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        let id = next_audit_event_id(&mut txn).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -133,6 +133,29 @@ impl SqlxStore {
+     }
+ }
+ 
++/// Allocate the next `audit_log.event_id` inside the open write transaction.
++///
++/// The counter is advanced to `max(counter, MAX(event_id)) + 1` in a single
++/// atomic upsert. Taking the maximum with the table's highest existing
++/// `event_id` means a lagging counter (stale seed, import, migration IGNORE)
++/// can never hand out an id that already exists (#1003, #584, #587, #633).
++async fn next_audit_event_id(conn: &mut sqlx::SqliteConnection) -> Result<u64> {
++    let val: Option<i64> = sqlx::query_scalar(
++        "INSERT INTO counters (name, value)
++             VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) + 1 FROM audit_log))
++         ON CONFLICT(name) DO UPDATE SET value =
++             MAX(value, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log)) + 1
++         RETURNING value",
++    )
++    .bind(counters::AUDIT_EVENT_COUNTER)
++    .fetch_optional(&mut *conn)
++    .await
++    .map_err(|e| StoreError::Database(e.into()))?;
++
++    val.map(|v| v as u64)
++        .ok_or_else(|| StoreError::Database("audit counter RETURNING returned no row".into()))
++}
++
+ fn current_unix_seconds() -> u64 {
+     std::time::SystemTime::now()
+         .duration_since(std::time::UNIX_EPOCH)
+@@ -477,3 +500,87 @@ mod tests {
+ #[cfg(test)]
+ #[path = "audit_count_tests.rs"]
+ mod audit_count_tests;
++
++#[cfg(test)]
++mod concurrent_burst_tests {
++    use super::*;
++    use crate::pool_config::PoolConfig;
++
++    /// Regression guard for #1003: a burst of concurrent `log_audit_event` calls
++    /// (as produced by hook bursts) must never fail with a UNIQUE constraint on
++    /// `audit_log.event_id` and must yield distinct event_ids.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 8)]
++    async fn test_concurrent_log_audit_event_no_unique_collision() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let path = dir.path().join("burst.db");
++        let store = std::sync::Arc::new(
++            SqlxStore::open(&path, PoolConfig::default())
++                .await
++                .expect("open store"),
++        );
++
++        let mut handles = Vec::new();
++        for i in 0..200 {
++            let s = store.clone();
++            handles.push(tokio::spawn(async move {
++                s.log_audit_event(AuditEvent {
++                    operation: format!("burst_{i}"),
++                    ..AuditEvent::default()
++                })
++                .await
++            }));
++        }
++
++        let mut ids = std::collections::HashSet::new();
++        for h in handles {
++            let id = h
++                .await
++                .expect("join")
++                .expect("log_audit_event must not fail under burst");
++            assert!(ids.insert(id), "duplicate event_id {id} returned");
++        }
++        assert_eq!(ids.len(), 200);
++    }
++}
++
++#[cfg(test)]
++mod counter_drift_tests {
++    use super::*;
++    use crate::test_helpers::open_test_store;
++
++    /// Regression guard for #1003: if the `next_audit_id` counter lags behind
++    /// existing `audit_log` rows (e.g. a migration seed that was IGNOREd because a
++    /// stale row already existed, or an import), `log_audit_event` must still
++    /// allocate an id above MAX(event_id) instead of failing with a UNIQUE
++    /// constraint violation.
++    #[tokio::test]
++    async fn test_log_audit_event_recovers_from_lagging_counter() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        for i in 1..=5_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, 1, 's', 'a', 'op', '[]', 0, '', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        // Counter lags behind the table (stale value 2 while max event_id = 5).
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 2)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed lagging counter");
++
++        let id = store
++            .log_audit_event(AuditEvent::default())
++            .await
++            .expect("must not collide with existing rows");
++        assert_eq!(id, 6, "id must be above MAX(event_id)=5");
++    }
++}

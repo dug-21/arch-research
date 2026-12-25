@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "unimatrix_server::uds::hook::tests::write_stdout_subagent_inject_response_empty_entries_returns_ok"
+ ],
+ "pass": true,
+ "secs": 286.8
+}

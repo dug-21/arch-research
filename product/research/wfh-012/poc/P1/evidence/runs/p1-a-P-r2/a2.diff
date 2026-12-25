@@ -1,0 +1,113 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..d18ccd4 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,9 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        // Allocate against MAX(audit_log.event_id) as well as the counter so a
++        // lagging counter can never produce a duplicate event_id (#1003).
++        let id = counters::next_audit_event_id(&mut txn).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -457,6 +459,56 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003: counter lagging behind audit_log must not yield duplicate event_id --
++    //
++    // Reproduces the UNIQUE constraint failure: audit_log holds event_ids 1..=N
++    // (inserted with explicit IDs) while the `next_audit_id` counter is 0 or stale.
++    // log_audit_event must allocate past MAX(event_id) rather than collide.
++    #[tokio::test]
++    async fn test_audit_event_id_not_duplicated_when_counter_lags() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        let n: i64 = 5;
++        for i in 1..=n {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 'sess-lag', 'agent-lag', 'context_store',
++                         '[]', 0, 'seeded row', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++
++        // Counter deliberately lags: 0 (stale, as after a bad import/reset).
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed lagging counter");
++
++        let mut ids = Vec::new();
++        for _ in 0..3 {
++            let event = AuditEvent {
++                operation: "context_search".to_string(),
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            };
++            ids.push(
++                store
++                    .log_audit_event(event)
++                    .await
++                    .expect("must not fail with UNIQUE constraint error"),
++            );
++        }
++        assert_eq!(ids, vec![(n + 1) as u64, (n + 2) as u64, (n + 3) as u64]);
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]
+diff --git a/crates/unimatrix-store/src/counters.rs b/crates/unimatrix-store/src/counters.rs
+index faa4848..5c98127 100644
+--- a/crates/unimatrix-store/src/counters.rs
++++ b/crates/unimatrix-store/src/counters.rs
+@@ -106,6 +106,36 @@ pub async fn next_counter(conn: &mut SqliteConnection, name: &str) -> Result<u64
+         .ok_or_else(|| StoreError::Database("next_counter RETURNING returned no row".into()))
+ }
+ 
++/// Atomically allocate the next audit `event_id`, guaranteed to be greater than
++/// every `event_id` already present in `audit_log`.
++///
++/// A plain counter increment (`next_counter`) can hand out an ID that is already
++/// in `audit_log` whenever the counter row lags behind the table (explicit-ID
++/// inserts during import, migration seeding, or a counter reset), producing
++/// `UNIQUE constraint failed: audit_log.event_id` (1555) and silently dropping
++/// the audit row. This allocator folds the table maximum into the single
++/// upsert, so the result is `max(counter, MAX(event_id)) + 1` in one atomic
++/// statement and the counter self-heals on the next allocation.
++///
++/// Must be called on the write connection inside the transaction that performs
++/// the `audit_log` INSERT.
++pub async fn next_audit_event_id(conn: &mut SqliteConnection) -> Result<u64> {
++    let val: Option<i64> = sqlx::query_scalar(
++        "INSERT INTO counters (name, value)
++         VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log) + 1)
++         ON CONFLICT(name) DO UPDATE SET value =
++             MAX(value, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log)) + 1
++         RETURNING value",
++    )
++    .bind(AUDIT_EVENT_COUNTER)
++    .fetch_optional(&mut *conn)
++    .await
++    .map_err(|e| StoreError::Database(e.into()))?;
++
++    val.map(|v| v as u64)
++        .ok_or_else(|| StoreError::Database("next_audit_event_id RETURNING returned no row".into()))
++}
++
+ /// Allocate the next entry ID within an open transaction.
+ ///
+ /// Atomically increments the `next_entry_id` counter and returns the allocated

@@ -1,0 +1,96 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..d8a1bef 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -10,6 +10,31 @@ use crate::db::SqlxStore;
+ use crate::error::{Result, StoreError};
+ use crate::schema::{AuditEvent, Outcome};
+ 
++/// Allocate the next `audit_log.event_id` inside the caller's transaction.
++///
++/// The allocation is `max(counter, MAX(audit_log.event_id)) + 1`, performed in
++/// a single atomic upsert. The counter alone is not sufficient: if it ever lags
++/// behind the rows already in `audit_log` (counter desync after a rename,
++/// import, or migration — the #587/#633 class), a plain increment yields an
++/// `event_id` that already exists and the audit row is silently dropped
++/// (#1003). Taking the max with the table makes the allocation self-healing.
++async fn next_audit_event_id(conn: &mut sqlx::SqliteConnection) -> Result<u64> {
++    let val: Option<i64> = sqlx::query_scalar(
++        "INSERT INTO counters (name, value)
++             VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) + 1 FROM audit_log))
++         ON CONFLICT(name) DO UPDATE SET
++             value = MAX(value, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log)) + 1
++         RETURNING value",
++    )
++    .bind(counters::AUDIT_EVENT_COUNTER)
++    .fetch_optional(&mut *conn)
++    .await
++    .map_err(|e| StoreError::Database(e.into()))?;
++
++    val.map(|v| v as u64)
++        .ok_or_else(|| StoreError::Database("audit event id RETURNING returned no row".into()))
++}
++
+ impl SqlxStore {
+     /// Append an audit event to the audit_log table.
+     ///
+@@ -23,7 +48,7 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        let id = next_audit_event_id(&mut txn).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -457,6 +482,50 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003: counter lagging behind audit_log rows must not yield a UNIQUE collision --
++    //
++    // Seeds rows 1..=N but leaves `next_audit_id` at 0 (desynced counter). Every
++    // allocation must still skip past the existing max event_id and stay unique.
++    #[tokio::test]
++    async fn test_audit_counter_lag_does_not_collide() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        for i in 1..=3_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 's', 'a', 'context_store',
++                         '[]', 0, 'seeded', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed lagging counter");
++
++        let mut ids = Vec::new();
++        for _ in 0..3 {
++            let id = store
++                .log_audit_event(AuditEvent {
++                    operation: "context_search".to_string(),
++                    metadata: "{}".to_string(),
++                    ..AuditEvent::default()
++                })
++                .await
++                .expect("log_audit_event must not collide with existing rows");
++            ids.push(id);
++        }
++        assert_eq!(ids, vec![4, 5, 6]);
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]

@@ -1,0 +1,77 @@
+{
+ "run": "p1-a-P-r2",
+ "task": "p1-a",
+ "arm": "P",
+ "rep": 2,
+ "mock": false,
+ "attempts": 2,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 1
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 66,
+  "output": 312,
+  "cache_write": 84828,
+  "cache_read": 926056
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 291.5,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The issue attributes the failures to a concurrent counter read+write race when hook events share a millisecond. The diff instead targets counter drift (counter behind MAX(event_id)), which the issue never establishes as the cause in the 311-failure store. Nothing shows the counter lags the rows there. The resync runs inside the same transaction, so it only closes a race if the concurrent allocations actually interleave, and the diff doesn't show that they can. The added test AE-I-08 seeds a lagging counter, so it exercises the drift scenario only. No test reproduces concurrent bursts or same-millisecond allocation. The gates pass, but they don't cover the reported race.",
+    "parse_ok": true
+   },
+   "diff_bytes": 3815,
+   "cap": null,
+   "secs": 86.3
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 5077,
+   "cap": null,
+   "secs": 193.9
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

@@ -1,0 +1,80 @@
+diff --git a/crates/unimatrix-vector/src/persistence.rs b/crates/unimatrix-vector/src/persistence.rs
+index afbf448..039726d 100644
+--- a/crates/unimatrix-vector/src/persistence.rs
++++ b/crates/unimatrix-vector/src/persistence.rs
+@@ -4,6 +4,7 @@ use std::sync::Arc;
+ use anndists::dist::DistDot;
+ use hnsw_rs::api::AnnT;
+ use hnsw_rs::hnswio;
++use hnsw_rs::prelude::Hnsw;
+ use unimatrix_store::SqlxStore;
+ 
+ use crate::config::VectorConfig;
+@@ -201,6 +202,32 @@ impl VectorIndex {
+         // Rebuild IdMap from VECTOR_MAP
+         let mappings = store.iter_vector_mappings().await?;
+ 
++        // Count-consistency check (GH #972): the recorded truth is the VECTOR_MAP
++        // count; the loaded hnsw_rs graph is the physical index. If the store
++        // records more vectors than the index holds (e.g. the DB was copied without
++        // the HNSW files, or the dump is torn), the IdMap would claim entries that
++        // search cannot return. Discard the loaded graph and start from an empty
++        // graph with no IdMap entries, so every recorded entry looks un-indexed and
++        // the capped maintenance heal pass (Sub-case B) repopulates it. The
++        // next_data_id is preserved so reused VECTOR_MAP data ids never collide.
++        let loaded_points = hnsw.get_nb_point();
++        if loaded_points < mappings.len() {
++            let empty_hnsw = Hnsw::<f32, DistDot>::new(
++                config.max_nb_connection,
++                config.max_elements,
++                config.max_layer,
++                config.ef_construction,
++                DistDot,
++            );
++            return Ok(VectorIndex::from_parts(
++                empty_hnsw,
++                store,
++                config,
++                next_data_id,
++                Vec::new(),
++            ));
++        }
++
+         Ok(VectorIndex::from_parts(
+             hnsw,
+             store,
+@@ -470,6 +497,34 @@ mod tests {
+         assert_eq!(loaded.point_count(), original_count);
+     }
+ 
++    // -- GH #972: count-consistency between loaded HNSW and VECTOR_MAP --
++
++    #[tokio::test]
++    async fn test_load_under_count_discards_graph_and_heals_from_map() {
++        let tvi = TestVectorIndex::new().await;
++        seed_vectors(tvi.vi(), tvi.store(), 5).await;
++        let dump_dir = tvi.dir().join("index");
++        tvi.vi().dump(&dump_dir).unwrap();
++
++        // Recorded truth grows past the dumped graph (VECTOR_MAP has 10, dump has 5).
++        let extra = seed_vectors(tvi.vi(), tvi.store(), 5).await;
++
++        let loaded = VectorIndex::load(tvi.store().clone(), VectorConfig::default(), &dump_dir)
++            .await
++            .unwrap();
++        assert_eq!(
++            loaded.point_count(),
++            0,
++            "under-counted graph must be discarded"
++        );
++        for id in &extra {
++            assert!(
++                !loaded.contains(*id),
++                "entries must look un-indexed so the heal pass re-embeds them"
++            );
++        }
++    }
++
+     #[tokio::test]
+     async fn test_load_idmap_consistent() {
+         let tvi = TestVectorIndex::new().await;

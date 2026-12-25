@@ -1,0 +1,271 @@
+diff --git a/crates/unimatrix-server/src/http_provision.rs b/crates/unimatrix-server/src/http_provision.rs
+index 83203b9..e76485a 100644
+--- a/crates/unimatrix-server/src/http_provision.rs
++++ b/crates/unimatrix-server/src/http_provision.rs
+@@ -223,6 +223,23 @@ pub async fn build_project_server(
+         )
+     };
+ 
++    // Boot-time count-consistency check (#972): recorded vector count must not
++    // exceed the loaded HNSW graph; on under-count the index is replaced by an
++    // empty degraded one and the capped maintenance heal refills it.
++    let (vector_index, vector_gap) =
++        VectorIndex::reconcile_with_store(Arc::clone(&vector_index), VectorConfig::default())
++            .await
++            .map_err(|e| ServerError::Core(CoreError::Vector(e)))?;
++    if let Some(gap) = vector_gap {
++        tracing::warn!(
++            slug = %slug,
++            vector_dir = %vector_dir.display(),
++            missing = gap,
++            "per-slug vector index under-count vs store (copied DB without HNSW dump?); \
++             marked degraded, deferring to maintenance heal pass"
++        );
++    }
++
+     // Per-slug subsystems (knowledge isolation, FR-C3).
+     let registry = Arc::new(AgentRegistry::new(
+         Arc::clone(&store),
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index 3999a3a..4efe495 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -952,6 +952,22 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // Boot-time count-consistency check (#972): the store's recorded vector
++    // count must not exceed the loaded HNSW graph. On under-count the index is
++    // replaced by an empty degraded one and the capped maintenance heal refills it.
++    let (vector_index, vector_gap) =
++        VectorIndex::reconcile_with_store(Arc::clone(&vector_index), VectorConfig::default())
++            .await
++            .map_err(|e| ServerError::Core(CoreError::Vector(e)))?;
++    if let Some(gap) = vector_gap {
++        tracing::warn!(
++            vector_dir = %paths.vector_dir.display(),
++            missing = gap,
++            "vector index under-count vs store (copied DB without HNSW dump?); \
++             marked degraded, deferring to maintenance heal pass"
++        );
++    }
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+@@ -1735,6 +1751,22 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // Boot-time count-consistency check (#972): the store's recorded vector
++    // count must not exceed the loaded HNSW graph. On under-count the index is
++    // replaced by an empty degraded one and the capped maintenance heal refills it.
++    let (vector_index, vector_gap) =
++        VectorIndex::reconcile_with_store(Arc::clone(&vector_index), VectorConfig::default())
++            .await
++            .map_err(|e| ServerError::Core(CoreError::Vector(e)))?;
++    if let Some(gap) = vector_gap {
++        tracing::warn!(
++            vector_dir = %paths.vector_dir.display(),
++            missing = gap,
++            "vector index under-count vs store (copied DB without HNSW dump?); \
++             marked degraded, deferring to maintenance heal pass"
++        );
++    }
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+diff --git a/crates/unimatrix-store/src/read.rs b/crates/unimatrix-store/src/read.rs
+index e3eefc5..db538fa 100644
+--- a/crates/unimatrix-store/src/read.rs
++++ b/crates/unimatrix-store/src/read.rs
+@@ -497,6 +497,15 @@ impl SqlxStore {
+             .collect()
+     }
+ 
++    /// Count the rows in vector_map (the recorded set of indexed vectors).
++    pub async fn count_vector_mappings(&self) -> Result<u64> {
++        let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM vector_map")
++            .fetch_one(self.read_pool())
++            .await
++            .map_err(|e| StoreError::Database(e.into()))?;
++        Ok(n as u64)
++    }
++
+     /// Read a named counter value. Returns 0 if the counter does not exist.
+     pub async fn read_counter(&self, name: &str) -> Result<u64> {
+         crate::counters::read_counter(self.read_pool(), name).await
+diff --git a/crates/unimatrix-vector/src/index.rs b/crates/unimatrix-vector/src/index.rs
+index f569b10..880de3a 100644
+--- a/crates/unimatrix-vector/src/index.rs
++++ b/crates/unimatrix-vector/src/index.rs
+@@ -1,5 +1,5 @@
+ use std::collections::{HashMap, HashSet};
+-use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+ use std::sync::{Arc, RwLock};
+ 
+ use anndists::dist::DistDot;
+@@ -21,6 +21,12 @@ pub struct SearchResult {
+     pub similarity: f64,
+ }
+ 
++/// Pure under-count rule: `Some(recorded - loaded)` when `recorded > loaded`.
++pub(crate) fn undercount_gap(loaded: usize, recorded: u64) -> Option<u64> {
++    let loaded = loaded as u64;
++    (recorded > loaded).then(|| recorded - loaded)
++}
++
+ /// Internal bidirectional map between entry IDs and hnsw data IDs.
+ struct IdMap {
+     data_to_entry: HashMap<u64, u64>,
+@@ -52,6 +58,9 @@ pub struct VectorIndex {
+     config: VectorConfig,
+     next_data_id: AtomicU64,
+     id_map: RwLock<IdMap>,
++    /// Set when the boot-time count check finds the store records more vectors
++    /// than the loaded HNSW graph holds (see [`VectorIndex::undercount_vs_store`]).
++    degraded: AtomicBool,
+ }
+ 
+ impl VectorIndex {
+@@ -73,6 +82,7 @@ impl VectorIndex {
+             config,
+             next_data_id: AtomicU64::new(0),
+             id_map: RwLock::new(IdMap::new()),
++            degraded: AtomicBool::new(false),
+         })
+     }
+ 
+@@ -101,9 +111,60 @@ impl VectorIndex {
+                 data_to_entry,
+                 entry_to_data,
+             }),
++            degraded: AtomicBool::new(false),
++        }
++    }
++
++    /// Compare the HNSW graph's point count against the store's recorded
++    /// `vector_map` count (the recorded truth for "what should be indexed").
++    ///
++    /// Returns `Ok(Some(gap))` when the store records more vectors than the
++    /// graph holds (`gap = recorded - point_count`), which happens when the DB
++    /// was copied without the HNSW dump. Returns `Ok(None)` when consistent.
++    /// This is a count-only check: no re-embedding happens here.
++    ///
++    /// Stale (re-embedded) points inflate `point_count`, so this check can miss
++    /// a small under-count; it never reports a false positive for a healthy index.
++    pub async fn undercount_vs_store(&self) -> Result<Option<u64>> {
++        let recorded = self
++            .store
++            .count_vector_mappings()
++            .await
++            .map_err(VectorError::Store)?;
++        Ok(undercount_gap(self.point_count(), recorded))
++    }
++
++    /// Boot-time reconciliation of a loaded (or freshly created) index against
++    /// the store's recorded vector count.
++    ///
++    /// On under-count, the index is replaced by an empty one marked degraded.
++    /// Its `contains()` then reports `false` for every entry, so the existing
++    /// capped maintenance heal pass (Sub-case B) repopulates it from the store.
++    /// Returns the replacement index and the detected gap (`None` if consistent).
++    pub async fn reconcile_with_store(
++        index: Arc<VectorIndex>,
++        config: VectorConfig,
++    ) -> Result<(Arc<VectorIndex>, Option<u64>)> {
++        match index.undercount_vs_store().await? {
++            None => Ok((index, None)),
++            Some(gap) => {
++                let fresh = VectorIndex::new(Arc::clone(&index.store), config)?;
++                fresh.mark_degraded();
++                Ok((Arc::new(fresh), Some(gap)))
++            }
+         }
+     }
+ 
++    /// Mark this index degraded (its contents do not match the store).
++    pub fn mark_degraded(&self) {
++        self.degraded.store(true, Ordering::Release);
++    }
++
++    /// Whether this index has been marked degraded.
++    pub fn is_degraded(&self) -> bool {
++        self.degraded.load(Ordering::Acquire)
++    }
++
+     /// Validate that the embedding dimension matches the configured dimension.
+     fn validate_dimension(&self, embedding: &[f32]) -> Result<()> {
+         if embedding.len() != self.config.dimension {
+@@ -468,6 +529,19 @@ impl VectorIndex {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++
++    #[test]
++    fn test_undercount_gap_detects_empty_index_with_recorded_vectors() {
++        assert_eq!(undercount_gap(0, 5), Some(5));
++        assert_eq!(undercount_gap(3, 5), Some(2));
++    }
++
++    #[test]
++    fn test_undercount_gap_none_when_consistent_or_over() {
++        assert_eq!(undercount_gap(5, 5), None);
++        assert_eq!(undercount_gap(7, 5), None);
++        assert_eq!(undercount_gap(0, 0), None);
++    }
+     use crate::test_helpers::{
+         TestVectorIndex, assert_results_sorted, assert_search_contains, assert_search_excludes,
+         random_normalized_embedding, seed_vectors,
+@@ -1635,3 +1709,49 @@ mod tests {
+         );
+     }
+ }
++
++#[cfg(test)]
++mod reconcile_tests {
++    use super::*;
++    use crate::test_helpers::TestVectorIndex;
++
++    /// #972: DB copied with a populated `vector_map` but no HNSW dump — the
++    /// fresh index holds zero points, so the count check must flag the gap.
++    #[tokio::test]
++    async fn test_reconcile_flags_populated_vector_map_against_empty_index() {
++        let tvi = TestVectorIndex::new().await;
++        let store = Arc::clone(tvi.store());
++        store.put_vector_mapping(1, 0).await.unwrap();
++        store.put_vector_mapping(2, 1).await.unwrap();
++
++        assert_eq!(tvi.vi().undercount_vs_store().await.unwrap(), Some(2));
++
++        let index = Arc::new(VectorIndex::new(store.clone(), VectorConfig::default()).unwrap());
++        let (healed, gap) = VectorIndex::reconcile_with_store(index, VectorConfig::default())
++            .await
++            .unwrap();
++        assert_eq!(gap, Some(2));
++        assert!(healed.is_degraded());
++        // Empty replacement: every entry is missing, so the maintenance heal
++        // (which keys off `contains`) will repopulate them.
++        assert!(!healed.contains(1));
++        assert!(!healed.contains(2));
++    }
++
++    /// Consistent state (no recorded vectors, empty index) is not flagged.
++    #[tokio::test]
++    async fn test_reconcile_consistent_empty_index_not_flagged() {
++        let tvi = TestVectorIndex::new().await;
++        assert_eq!(tvi.vi().undercount_vs_store().await.unwrap(), None);
++
++        let index =
++            Arc::new(VectorIndex::new(Arc::clone(tvi.store()), VectorConfig::default()).unwrap());
++        let (same, gap) =
++            VectorIndex::reconcile_with_store(Arc::clone(&index), VectorConfig::default())
++                .await
++                .unwrap();
++        assert_eq!(gap, None);
++        assert!(!same.is_degraded());
++        assert!(Arc::ptr_eq(&same, &index));
++    }
++}

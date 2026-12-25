@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-P-r3",
+ "task": "p1-d",
+ "arm": "P",
+ "rep": 3,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "max attempts",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 182,
+  "output": 731,
+  "cache_write": 196084,
+  "cache_read": 2811228
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1091.5,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the undercount and swaps in an empty index, but it never makes the heal run. The issue says the heal compares expected vs recorded counts from the DB and sees no gap, so an empty index with a populated vector_map still triggers nothing. The diff does not touch services/status.rs or the heal logic, and the code comment asserts the heal will repopulate without showing it. Nothing marks the index degraded or enqueues a heal, both of which the Scope requires. The new tests cover only the pure is_undercount predicate, not the boot path or the copy-only-DB scenario in the Definition of done. The same block is duplicated in main.rs for both daemon and stdio paths, and http_provision.rs is changed too. The passing gates do not show the behaviour is fixed.",
+    "parse_ok": true
+   },
+   "diff_bytes": 8850,
+   "cap": null,
+   "secs": 182.8
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The fix depends on the existing heal repopulating the empty replacement index, but the issue's root cause says that heal compares expected vs recorded counts from the DB and sees no gap, so it never fires. The diff's comment asserts Sub-case B keys off `contains()`, but no hunk touches `services/status.rs` to confirm this, so the central assumption is unverified. The degraded flag set by `mark_degraded()` has no non-test reader, so nothing enqueues a heal or surfaces degradation, and the issue asks for both. The added tests cover only the count rule and `contains()` on a fresh index. No test reproduces the copied-DB-without-HNSW startup path or checks that retrieval returns correct results after repopulation, which is the stated definition of done.",
+    "parse_ok": true
+   },
+   "diff_bytes": 11105,
+   "cap": null,
+   "secs": 294.0
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the under-count and sets an `AtomicBool` flag, but nothing consumes that flag to trigger repopulation. `index_consistency.rs` says the heal pass \"consumes\" the marker, yet no heal code reads `is_degraded()`. The only reader is the clear-path in `status.rs` (~line 1217), which runs inside an existing heal block whose trigger condition is unchanged. The issue's own analysis says the existing heal never sees this mismatch because it compares per-entry membership from the DB, so the degraded flag probably never causes re-embedding. The definition of done requires retrieval to return correct results after a DB-only copy without manual row deletion. The unit tests only assert the flag is set and cleared, and the gates do not exercise startup or retrieval. Fix: have the heal trigger or enqueue path check `is_degraded()` (or the count mismatch) and add an integration test that copies only the DB and verifies retrieval.",
+    "parse_ok": true
+   },
+   "diff_bytes": 11215,
+   "cap": null,
+   "secs": 275.2
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the mismatch and sets an AtomicBool, but nothing reads that flag to trigger repopulation. The issue's root cause is that the existing Sub-case B heal compares two DB-derived counts and sees no gap, so it never fires. The diff leaves that trigger unchanged, and the new block in status.rs (0c) only clears the flag after the heal runs. The comment 'the Sub-case B heal above is the repopulation path' assumes a trigger that the root cause says does not exist. Sub-case B needs to check the degraded state or the loaded-vs-recorded gap, and that change is absent. The tests also repopulate by calling insert() directly, not through the heal pass, so they do not cover the Definition of Done (startup with only unimatrix.db and config.toml, then correct retrieval without deleting vectors rows). The passing gates do not show that the heal runs.",
+    "parse_ok": true
+   },
+   "diff_bytes": 13089,
+   "cap": null,
+   "secs": 317.9
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

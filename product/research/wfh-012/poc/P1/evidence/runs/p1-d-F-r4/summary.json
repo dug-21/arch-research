@@ -1,0 +1,87 @@
+{
+ "run": "p1-d-F-r4",
+ "task": "p1-d",
+ "arm": "F",
+ "rep": 4,
+ "mock": false,
+ "attempts": 3,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 2
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": true,
+ "usage_by_class": {
+  "input": 138,
+  "output": 694,
+  "cache_write": 159091,
+  "cache_read": 2477237
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 4528.4,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff only emits a tracing::warn! in build_project_server (http_provision.rs). The issue's definition of done explicitly rules out a logged warning and requires the slug to be marked degraded and the existing capped heal pass to be enqueued. Nothing in the diff sets a degraded flag or triggers the heal in services/status.rs Sub-case B. The comment claiming the heal runs 'on its next tick' is not backed by any change. The new count_vector_mappings only reads the DB, and the tests only cover the pure vector_index_under_counts helper, not the boot path. The gates passing does not show the retrieval-repopulation behaviour the issue requires. Missing: wiring the under-count result into the degraded state and the heal enqueue, plus an integration test that copies only the DB and checks repopulation.",
+    "parse_ok": true
+   },
+   "diff_bytes": 3704,
+   "cap": null,
+   "secs": 213.4
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The degraded flag is set in build_project_server and cleared in status.rs, but nothing makes the heal pass consume it. The issue says Sub-case B does not fire for a copied DB because it compares DB counts to DB counts, and this diff leaves that trigger condition unchanged in services/status.rs. The new test calls mark_degraded() by hand and passes, so it never exercises the startup path. The tests also cover only the helper and a unit-level heal, not the definition of done: copy only unimatrix.db and config.toml, start the server, and confirm retrieval is repaired without deleting vector_map rows. Add a path from is_degraded() to the capped heal enqueue, or show that Sub-case B already triggers on point_count < vector_map count, and add an end-to-end startup test for the copied-DB scenario.",
+    "parse_ok": true
+   },
+   "diff_bytes": 11454,
+   "cap": null,
+   "secs": 1845.5
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 15624,
+   "cap": null,
+   "secs": 2455.5
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

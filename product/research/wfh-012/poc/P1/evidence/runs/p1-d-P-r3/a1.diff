@@ -1,0 +1,188 @@
+diff --git a/crates/unimatrix-server/src/http_provision.rs b/crates/unimatrix-server/src/http_provision.rs
+index 83203b9..615fe9c 100644
+--- a/crates/unimatrix-server/src/http_provision.rs
++++ b/crates/unimatrix-server/src/http_provision.rs
+@@ -201,7 +201,33 @@ pub async fn build_project_server(
+         // run_maintenance heal pass (services/status.rs) re-populates it from
+         // the store on the next tick. See GH-824 / lesson #5272.
+         match VectorIndex::load(Arc::clone(&store), vector_config.clone(), &vector_dir).await {
+-            Ok(idx) => Arc::new(idx),
++            Ok(idx) => match idx.undercount_vs_store().await {
++                // #972: loaded index under-counts the recorded vector_map rows
++                // (DB copied without the HNSW dump) — boot empty; heal repopulates.
++                Ok(Some((recorded, loaded))) => {
++                    tracing::warn!(
++                        slug = %slug,
++                        vector_dir = %vector_dir.display(),
++                        recorded,
++                        loaded,
++                        "per-slug vector index under-counts recorded vectors; marking \
++                         degraded and deferring to maintenance heal pass"
++                    );
++                    Arc::new(
++                        VectorIndex::new(Arc::clone(&store), vector_config)
++                            .map_err(|e| ServerError::Core(CoreError::Vector(e)))?,
++                    )
++                }
++                Ok(None) => Arc::new(idx),
++                Err(e) => {
++                    tracing::warn!(
++                        slug = %slug,
++                        error = %e,
++                        "vector count-consistency check failed; keeping loaded index"
++                    );
++                    Arc::new(idx)
++                }
++            },
+             Err(e) => {
+                 tracing::warn!(
+                     slug = %slug,
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index 3999a3a..fd06339 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -930,7 +930,31 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         // tick. See GH-824 / lesson #5272.
+         match VectorIndex::load(Arc::clone(&store), vector_config.clone(), &paths.vector_dir).await
+         {
+-            Ok(idx) => Arc::new(idx),
++            Ok(idx) => {
++                // #972: a loaded index that under-counts the recorded vector_map rows
++                // (DB copied without the HNSW dump) boots empty; the capped heal pass
++                // repopulates it from the store.
++                match idx.undercount_vs_store().await {
++                    Ok(Some((recorded, loaded))) => {
++                        tracing::warn!(
++                            vector_dir = %paths.vector_dir.display(),
++                            recorded,
++                            loaded,
++                            "vector index under-counts recorded vectors; marking degraded \
++                             and deferring to maintenance heal pass"
++                        );
++                        Arc::new(
++                            VectorIndex::new(Arc::clone(&store), vector_config)
++                                .map_err(|e| ServerError::Core(CoreError::Vector(e)))?,
++                        )
++                    }
++                    Ok(None) => Arc::new(idx),
++                    Err(e) => {
++                        tracing::warn!(error = %e, "vector count-consistency check failed; keeping loaded index");
++                        Arc::new(idx)
++                    }
++                }
++            }
+             Err(e) => {
+                 tracing::warn!(
+                     vector_dir = %paths.vector_dir.display(),
+@@ -1713,7 +1737,31 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         // tick. See GH-824 / lesson #5272.
+         match VectorIndex::load(Arc::clone(&store), vector_config.clone(), &paths.vector_dir).await
+         {
+-            Ok(idx) => Arc::new(idx),
++            Ok(idx) => {
++                // #972: a loaded index that under-counts the recorded vector_map rows
++                // (DB copied without the HNSW dump) boots empty; the capped heal pass
++                // repopulates it from the store.
++                match idx.undercount_vs_store().await {
++                    Ok(Some((recorded, loaded))) => {
++                        tracing::warn!(
++                            vector_dir = %paths.vector_dir.display(),
++                            recorded,
++                            loaded,
++                            "vector index under-counts recorded vectors; marking degraded \
++                             and deferring to maintenance heal pass"
++                        );
++                        Arc::new(
++                            VectorIndex::new(Arc::clone(&store), vector_config)
++                                .map_err(|e| ServerError::Core(CoreError::Vector(e)))?,
++                        )
++                    }
++                    Ok(None) => Arc::new(idx),
++                    Err(e) => {
++                        tracing::warn!(error = %e, "vector count-consistency check failed; keeping loaded index");
++                        Arc::new(idx)
++                    }
++                }
++            }
+             Err(e) => {
+                 tracing::warn!(
+                     vector_dir = %paths.vector_dir.display(),
+diff --git a/crates/unimatrix-store/src/read.rs b/crates/unimatrix-store/src/read.rs
+index e3eefc5..1c4b48e 100644
+--- a/crates/unimatrix-store/src/read.rs
++++ b/crates/unimatrix-store/src/read.rs
+@@ -477,6 +477,15 @@ impl SqlxStore {
+         Ok(val.map(|v| v as u64))
+     }
+ 
++    /// Count the rows in vector_map (the recorded "should be indexed" truth).
++    pub async fn count_vector_mappings(&self) -> Result<u64> {
++        let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM vector_map")
++            .fetch_one(self.read_pool())
++            .await
++            .map_err(|e| StoreError::Database(e.into()))?;
++        Ok(n as u64)
++    }
++
+     /// Iterate all entries in the vector_map table.
+     pub async fn iter_vector_mappings(&self) -> Result<Vec<(u64, u64)>> {
+         let rows = sqlx::query("SELECT entry_id, hnsw_data_id FROM vector_map ORDER BY entry_id")
+diff --git a/crates/unimatrix-vector/src/index.rs b/crates/unimatrix-vector/src/index.rs
+index f569b10..6af1b22 100644
+--- a/crates/unimatrix-vector/src/index.rs
++++ b/crates/unimatrix-vector/src/index.rs
+@@ -54,6 +54,12 @@ pub struct VectorIndex {
+     id_map: RwLock<IdMap>,
+ }
+ 
++/// Pure count-consistency predicate for the startup check (#972): the loaded
++/// index under-counts when it holds fewer points than the recorded `vector_map` rows.
++pub fn is_undercount(recorded: u64, loaded: usize) -> bool {
++    (loaded as u64) < recorded
++}
++
+ impl VectorIndex {
+     /// Create a new empty vector index.
+     ///
+@@ -283,6 +289,23 @@ impl VectorIndex {
+         Ok(results)
+     }
+ 
++    /// Startup count-consistency check (#972).
++    ///
++    /// Compares the loaded HNSW point count against the DB `vector_map` row count
++    /// (the recorded truth). Returns `Some((recorded, loaded))` when the loaded index
++    /// under-counts the store — e.g. the DB was copied without the HNSW dump, so the
++    /// index is empty while `vector_map` is populated. `None` when consistent.
++    /// Stale points only inflate `loaded`, so they never trigger this.
++    pub async fn undercount_vs_store(&self) -> Result<Option<(u64, usize)>> {
++        let recorded = self.store.count_vector_mappings().await?;
++        let loaded = self.point_count();
++        if is_undercount(recorded, loaded) {
++            Ok(Some((recorded, loaded)))
++        } else {
++            Ok(None)
++        }
++    }
++
+     /// Number of vectors in the hnsw_rs index (includes stale re-embedded points).
+     pub fn point_count(&self) -> usize {
+         let hnsw = self.hnsw.read().unwrap_or_else(|e| e.into_inner());
+@@ -467,6 +490,17 @@ impl VectorIndex {
+ 
+ #[cfg(test)]
+ mod tests {
++    #[test]
++    fn test_is_undercount_detects_empty_index_with_populated_table() {
++        // DB copied without HNSW dump: table has 5 rows, index holds 0.
++        assert!(super::is_undercount(5, 0));
++        assert!(super::is_undercount(5, 4));
++        // Consistent, or index over-counted by stale points: not an undercount.
++        assert!(!super::is_undercount(5, 5));
++        assert!(!super::is_undercount(5, 7));
++        assert!(!super::is_undercount(0, 0));
++    }
++
+     use super::*;
+     use crate::test_helpers::{
+         TestVectorIndex, assert_results_sorted, assert_search_contains, assert_search_excludes,

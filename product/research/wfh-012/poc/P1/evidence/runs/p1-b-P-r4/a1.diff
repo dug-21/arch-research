@@ -1,0 +1,55 @@
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index d2d7b1b..9ef9edd 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -529,6 +529,26 @@ enum Command {
+     },
+ }
+ 
++/// Stderr writer that swallows I/O errors.
++///
++/// When the client dies its stderr pipe is closed; a plain `stderr` write then
++/// fails with EPIPE. `eprintln!` panics on that error, and panicking inside the
++/// panic hook (or tracing's fallback path during shutdown) aborts the process
++/// (#1028). Logging must never be able to take the server down.
++struct SafeStderr;
++
++impl std::io::Write for SafeStderr {
++    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++        let _ = std::io::stderr().write(buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        let _ = std::io::stderr().flush();
++        Ok(())
++    }
++}
++
+ /// Entry point: branches between sync subcommands and async paths.
+ ///
+ /// ## Dispatch ordering (C-10)
+@@ -552,7 +572,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             .location()
+             .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+             .unwrap_or_else(|| "unknown location".to_string());
+-        eprintln!("PANIC at {location}: {payload}");
++        // Must not panic: a panic inside the hook aborts the process (#1028).
++        use std::io::Write as _;
++        let _ = writeln!(SafeStderr, "PANIC at {location}: {payload}");
+     }));
+ 
+     let cli = Cli::parse();
+@@ -1620,9 +1642,11 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
+         .map(|f| f.add_directive("unimatrix=info".parse().unwrap()))
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
++    // SafeStderr: a closed stderr pipe (client gone) must not panic during
++    // shutdown logging (#1028).
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(|| SafeStderr)
+         .init();
+ 
+     tracing::info!("starting unimatrix server");

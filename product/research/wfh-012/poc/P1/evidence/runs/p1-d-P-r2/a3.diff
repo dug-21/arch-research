@@ -1,0 +1,408 @@
+diff --git a/crates/unimatrix-server/src/http_provision.rs b/crates/unimatrix-server/src/http_provision.rs
+index 83203b9..56c5a38 100644
+--- a/crates/unimatrix-server/src/http_provision.rs
++++ b/crates/unimatrix-server/src/http_provision.rs
+@@ -223,6 +223,15 @@ pub async fn build_project_server(
+         )
+     };
+ 
++    // #972: per-slug count-consistency check. A slug whose DB was copied without its
++    // HNSW dump would otherwise boot with an empty index and no detected gap.
++    unimatrix_server::infra::vector_consistency::reconcile_vector_index(
++        &store,
++        &vector_index,
++        slug.as_str(),
++    )
++    .await;
++
+     // Per-slug subsystems (knowledge isolation, FR-C3).
+     let registry = Arc::new(AgentRegistry::new(
+         Arc::clone(&store),
+diff --git a/crates/unimatrix-server/src/infra/mod.rs b/crates/unimatrix-server/src/infra/mod.rs
+index 87bfc06..99a6a4b 100644
+--- a/crates/unimatrix-server/src/infra/mod.rs
++++ b/crates/unimatrix-server/src/infra/mod.rs
+@@ -26,5 +26,6 @@ pub mod transcript_activity;
+ pub mod transcript_hold;
+ pub mod usage_dedup;
+ pub mod validation;
++pub mod vector_consistency;
+ 
+ pub use rayon_pool::{RayonError, RayonPool};
+diff --git a/crates/unimatrix-server/src/infra/vector_consistency.rs b/crates/unimatrix-server/src/infra/vector_consistency.rs
+new file mode 100644
+index 0000000..b1e2fe8
+--- /dev/null
++++ b/crates/unimatrix-server/src/infra/vector_consistency.rs
+@@ -0,0 +1,212 @@
++//! Startup count-consistency check for the persisted HNSW vector index (#972).
++//!
++//! The `vector_map` table in the store is the recorded truth for "how many
++//! vectors should be indexed". When a deployment is moved by copying only the
++//! DB (no HNSW dump files), the table says N vectors exist while the freshly
++//! created or loaded index holds fewer. Nothing else compares the two, so the
++//! maintenance heal pass would silently never see a gap.
++//!
++//! This check compares the live mapped-vector count of the loaded index against
++//! the store's recorded count of Active `vector_map` rows. On under-count it
++//! flags the index degraded and logs a warning. The existing capped heal pass in
++//! `services::status::run_maintenance` (Sub-case B) then re-embeds the missing
++//! entries; no new healing path is added here.
++
++use unimatrix_core::{Store, VectorIndex};
++
++/// Result of one consistency comparison.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum ConsistencyOutcome {
++    /// Loaded index holds at least as many live vectors as the store records.
++    Consistent { recorded: u64, loaded: usize },
++    /// Loaded index holds fewer live vectors than the store records. The index
++    /// has been marked degraded so the heal pass repopulates it.
++    Under { recorded: u64, loaded: usize },
++    /// The recorded count could not be read; no state was changed.
++    Skipped,
++}
++
++/// Compare the loaded index against the store and update the degraded flag.
++///
++/// `scope` labels the call site in logs (e.g. `"daemon"` or a project slug).
++/// Never fails boot: a query error is logged and reported as [`ConsistencyOutcome::Skipped`].
++pub async fn reconcile_vector_index(
++    store: &Store,
++    index: &VectorIndex,
++    scope: &str,
++) -> ConsistencyOutcome {
++    let recorded = match store.count_active_vector_mappings().await {
++        Ok(n) => n,
++        Err(e) => {
++            tracing::warn!(
++                scope,
++                error = %e,
++                "vector index consistency check: recorded count query failed; skipping"
++            );
++            return ConsistencyOutcome::Skipped;
++        }
++    };
++    let loaded = index.mapped_count();
++
++    if (loaded as u64) < recorded {
++        index.mark_degraded();
++        tracing::warn!(
++            scope,
++            recorded,
++            loaded,
++            "vector index under-count: store records more vectors than the loaded index; \
++             marked degraded, maintenance heal pass will repopulate"
++        );
++        ConsistencyOutcome::Under { recorded, loaded }
++    } else {
++        if index.is_degraded() {
++            index.clear_degraded();
++            tracing::info!(scope, recorded, loaded, "vector index consistency restored");
++        }
++        ConsistencyOutcome::Consistent { recorded, loaded }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use std::sync::Arc;
++
++    use unimatrix_core::VectorConfig;
++    use unimatrix_store::pool_config::PoolConfig;
++    use unimatrix_store::{NewEntry, SqlxStore, Status};
++
++    use super::*;
++
++    async fn open_store(dir: &tempfile::TempDir) -> Arc<SqlxStore> {
++        Arc::new(
++            SqlxStore::open(&dir.path().join("test.db"), PoolConfig::default())
++                .await
++                .expect("store open"),
++        )
++    }
++
++    fn new_entry(i: usize, status: Status) -> NewEntry {
++        NewEntry {
++            title: format!("entry {i}"),
++            content: format!("content {i}"),
++            topic: "test".to_string(),
++            category: "convention".to_string(),
++            tags: vec![],
++            source: "test".to_string(),
++            status,
++            created_by: "test".to_string(),
++            feature_cycle: "bugfix-972".to_string(),
++            trust_source: "agent".to_string(),
++        }
++    }
++
++    /// A unit-length embedding of the configured dimension (distinct per `i`).
++    fn embedding(i: usize) -> Vec<f32> {
++        let dim = VectorConfig::default().dimension;
++        let mut v = vec![0.0f32; dim];
++        v[i % dim] = 1.0;
++        v
++    }
++
++    /// Store `n` entries with `status`, embedding each into `populated`, and return their ids.
++    async fn seed(
++        store: &Arc<SqlxStore>,
++        populated: &VectorIndex,
++        statuses: &[Status],
++    ) -> Vec<u64> {
++        let mut ids = Vec::new();
++        for (i, status) in statuses.iter().enumerate() {
++            let id = store
++                .insert(new_entry(i, *status))
++                .await
++                .expect("insert entry");
++            populated
++                .insert(id, &embedding(i))
++                .await
++                .expect("insert vector");
++            ids.push(id);
++        }
++        ids
++    }
++
++    /// #972 scenario: DB copied with a populated `vector_map`, HNSW dump absent.
++    /// A fresh empty index over the same store must be flagged degraded.
++    #[tokio::test]
++    async fn under_count_marks_index_degraded() {
++        let dir = tempfile::tempdir().expect("tempdir");
++        let store = open_store(&dir).await;
++        let populated = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        seed(&store, &populated, &[Status::Active; 3]).await;
++        drop(populated);
++
++        let empty = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        assert!(!empty.is_degraded());
++
++        let outcome = reconcile_vector_index(&store, &empty, "test").await;
++
++        assert_eq!(
++            outcome,
++            ConsistencyOutcome::Under {
++                recorded: 3,
++                loaded: 0
++            }
++        );
++        assert!(
++            empty.is_degraded(),
++            "under-count must mark the index degraded"
++        );
++    }
++
++    /// A loaded index that matches the store is consistent and any stale flag is cleared.
++    #[tokio::test]
++    async fn matching_count_clears_degraded_flag() {
++        let dir = tempfile::tempdir().expect("tempdir");
++        let store = open_store(&dir).await;
++        let index = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        seed(&store, &index, &[Status::Active; 2]).await;
++
++        index.mark_degraded();
++        let outcome = reconcile_vector_index(&store, &index, "test").await;
++
++        assert_eq!(
++            outcome,
++            ConsistencyOutcome::Consistent {
++                recorded: 2,
++                loaded: 2
++            }
++        );
++        assert!(!index.is_degraded());
++    }
++
++    /// Only Active entries are recorded truth: Deprecated `vector_map` rows must not
++    /// make a fully-healthy index look under-populated (the heal pass skips them).
++    #[tokio::test]
++    async fn deprecated_vectors_are_not_counted() {
++        let dir = tempfile::tempdir().expect("tempdir");
++        let store = open_store(&dir).await;
++        let populated = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        let ids = seed(
++            &store,
++            &populated,
++            &[Status::Active, Status::Active, Status::Deprecated],
++        )
++        .await;
++        drop(populated);
++
++        let loaded = VectorIndex::new(Arc::clone(&store), VectorConfig::default()).unwrap();
++        // Index only the two Active entries (the first two seeded).
++        loaded.insert(ids[0], &embedding(0)).await.expect("insert");
++        loaded.insert(ids[1], &embedding(1)).await.expect("insert");
++
++        assert_eq!(store.count_active_vector_mappings().await.unwrap(), 2);
++        let outcome = reconcile_vector_index(&store, &loaded, "test").await;
++        assert_eq!(
++            outcome,
++            ConsistencyOutcome::Consistent {
++                recorded: 2,
++                loaded: 2
++            }
++        );
++        assert!(!loaded.is_degraded());
++    }
++}
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index 3999a3a..0050c1e 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -952,6 +952,15 @@ async fn tokio_main_daemon(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // #972: detect a populated `vector_map` vs under-populated loaded index (e.g. DB
++    // copied without HNSW dump files) and mark degraded so the heal pass repopulates.
++    unimatrix_server::infra::vector_consistency::reconcile_vector_index(
++        &store,
++        &vector_index,
++        "daemon",
++    )
++    .await;
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+@@ -1735,6 +1744,15 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         )
+     };
+ 
++    // #972: detect a populated `vector_map` vs under-populated loaded index (e.g. DB
++    // copied without HNSW dump files) and mark degraded so the heal pass repopulates.
++    unimatrix_server::infra::vector_consistency::reconcile_vector_index(
++        &store,
++        &vector_index,
++        "stdio",
++    )
++    .await;
++
+     // Initialize embedding service (lazy — background task).
+     let embed_handle = EmbedServiceHandle::new();
+     embed_handle.start_loading(
+diff --git a/crates/unimatrix-server/src/services/status.rs b/crates/unimatrix-server/src/services/status.rs
+index 2c580dd..41463ee 100644
+--- a/crates/unimatrix-server/src/services/status.rs
++++ b/crates/unimatrix-server/src/services/status.rs
+@@ -1216,6 +1216,18 @@ impl StatusService {
+             }
+         }
+ 
++        // 0c. (#972) While the index is flagged degraded by the startup count-consistency
++        // check, re-compare against the store so the flag clears once the capped heal
++        // pass above has brought the index back in line.
++        if self.vector_index.is_degraded() {
++            crate::infra::vector_consistency::reconcile_vector_index(
++                &self.store,
++                &self.vector_index,
++                "maintenance",
++            )
++            .await;
++        }
++
+         // 1. Co-access cleanup
+         let staleness_cutoff = now_ts.saturating_sub(crate::coaccess::CO_ACCESS_STALENESS_SECONDS);
+         let stale_pairs_cleaned = match self.store.cleanup_stale_co_access(staleness_cutoff).await {
+diff --git a/crates/unimatrix-store/src/read.rs b/crates/unimatrix-store/src/read.rs
+index e3eefc5..0bafc1f 100644
+--- a/crates/unimatrix-store/src/read.rs
++++ b/crates/unimatrix-store/src/read.rs
+@@ -477,6 +477,25 @@ impl SqlxStore {
+         Ok(val.map(|v| v as u64))
+     }
+ 
++    /// Count `vector_map` rows whose entry is `Active` (#972).
++    ///
++    /// This is the recorded truth the startup consistency check compares the
++    /// loaded HNSW index against. Only Active entries are counted because the
++    /// maintenance heal pass only re-embeds Active entries; counting other
++    /// statuses would leave a healthy index permanently flagged as degraded.
++    pub async fn count_active_vector_mappings(&self) -> Result<u64> {
++        let n: i64 = sqlx::query_scalar(
++            "SELECT COUNT(*) FROM vector_map vm \
++             INNER JOIN entries e ON e.id = vm.entry_id \
++             WHERE e.status = ?1",
++        )
++        .bind(Status::Active as u8 as i64)
++        .fetch_one(self.read_pool())
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++        Ok(n as u64)
++    }
++
+     /// Iterate all entries in the vector_map table.
+     pub async fn iter_vector_mappings(&self) -> Result<Vec<(u64, u64)>> {
+         let rows = sqlx::query("SELECT entry_id, hnsw_data_id FROM vector_map ORDER BY entry_id")
+diff --git a/crates/unimatrix-vector/src/index.rs b/crates/unimatrix-vector/src/index.rs
+index f569b10..c5b3d5a 100644
+--- a/crates/unimatrix-vector/src/index.rs
++++ b/crates/unimatrix-vector/src/index.rs
+@@ -1,5 +1,5 @@
+ use std::collections::{HashMap, HashSet};
+-use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+ use std::sync::{Arc, RwLock};
+ 
+ use anndists::dist::DistDot;
+@@ -52,6 +52,10 @@ pub struct VectorIndex {
+     config: VectorConfig,
+     next_data_id: AtomicU64,
+     id_map: RwLock<IdMap>,
++    /// Set when the startup count-consistency check (or a maintenance tick)
++    /// finds the loaded index holds fewer live vectors than the store records.
++    /// Cleared once the heal pass has brought the index back in line (#972).
++    degraded: AtomicBool,
+ }
+ 
+ impl VectorIndex {
+@@ -73,6 +77,7 @@ impl VectorIndex {
+             config,
+             next_data_id: AtomicU64::new(0),
+             id_map: RwLock::new(IdMap::new()),
++            degraded: AtomicBool::new(false),
+         })
+     }
+ 
+@@ -101,6 +106,7 @@ impl VectorIndex {
+                 data_to_entry,
+                 entry_to_data,
+             }),
++            degraded: AtomicBool::new(false),
+         }
+     }
+ 
+@@ -295,6 +301,31 @@ impl VectorIndex {
+         id_map.entry_to_data.contains_key(&entry_id)
+     }
+ 
++    /// Number of live entry → vector mappings in the index.
++    ///
++    /// Unlike [`point_count`](Self::point_count), this excludes stale HNSW points
++    /// (re-embedded or pruned entries), so it is comparable to the store's
++    /// `vector_map` row count.
++    pub fn mapped_count(&self) -> usize {
++        let id_map = self.id_map.read().unwrap_or_else(|e| e.into_inner());
++        id_map.active_count()
++    }
++
++    /// Whether the index is flagged as under-populated relative to the store (#972).
++    pub fn is_degraded(&self) -> bool {
++        self.degraded.load(Ordering::Acquire)
++    }
++
++    /// Flag the index as degraded (store records more vectors than are loaded).
++    pub fn mark_degraded(&self) {
++        self.degraded.store(true, Ordering::Release);
++    }
++
++    /// Clear the degraded flag once the index matches the store again.
++    pub fn clear_degraded(&self) {
++        self.degraded.store(false, Ordering::Release);
++    }
++
+     /// Retrieve the stored embedding for an entry.
+     ///
+     /// Returns `None` if the entry has no vector mapping or the underlying

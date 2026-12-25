@@ -1,0 +1,54 @@
+diff --git a/crates/unimatrix-server/src/main.rs b/crates/unimatrix-server/src/main.rs
+index d2d7b1b..3e9df26 100644
+--- a/crates/unimatrix-server/src/main.rs
++++ b/crates/unimatrix-server/src/main.rs
+@@ -529,6 +529,27 @@ enum Command {
+     },
+ }
+ 
++/// Stderr writer that never fails.
++///
++/// If the stderr pipe is closed (e.g. the MCP client died), a write returns EPIPE.
++/// `eprintln!` and tracing's `std::io::stderr` writer turn that into a panic, and a
++/// panic during shutdown (or inside the panic hook) aborts the process before
++/// persistence runs (#1028). Dropping the bytes is the correct behavior here.
++#[derive(Clone, Copy, Default)]
++struct LossyStderr;
++
++impl std::io::Write for LossyStderr {
++    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++        let _ = std::io::Write::write(&mut std::io::stderr(), buf);
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> std::io::Result<()> {
++        let _ = std::io::Write::flush(&mut std::io::stderr());
++        Ok(())
++    }
++}
++
+ /// Entry point: branches between sync subcommands and async paths.
+ ///
+ /// ## Dispatch ordering (C-10)
+@@ -552,7 +573,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+             .location()
+             .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
+             .unwrap_or_else(|| "unknown location".to_string());
+-        eprintln!("PANIC at {location}: {payload}");
++        // Not eprintln!: a write failure there panics inside the hook and aborts (#1028).
++        let _ = std::io::Write::write_fmt(
++            &mut std::io::stderr(),
++            format_args!("PANIC at {location}: {payload}\n"),
++        );
+     }));
+ 
+     let cli = Cli::parse();
+@@ -1622,7 +1647,7 @@ async fn tokio_main_stdio(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
+         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(default_level));
+     tracing_subscriber::fmt()
+         .with_env_filter(filter)
+-        .with_writer(std::io::stderr)
++        .with_writer(|| LossyStderr)
+         .init();
+ 
+     tracing::info!("starting unimatrix server");

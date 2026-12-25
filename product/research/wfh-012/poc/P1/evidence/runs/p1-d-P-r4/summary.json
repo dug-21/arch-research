@@ -1,0 +1,100 @@
+{
+ "run": "p1-d-P-r4",
+ "task": "p1-d",
+ "arm": "P",
+ "rep": 4,
+ "mock": false,
+ "attempts": 4,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 3
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_maintenance_heal_repopulates_graph_undercount_after_db_only_copy_load": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": true,
+ "usage_by_class": {
+  "input": 170,
+  "output": 749,
+  "cache_write": 177897,
+  "cache_read": 2434066
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "unimatrix_snapshot_diff": {
+  "new_dirs": [],
+  "touched_dirs": [],
+  "removed_dirs": [],
+  "new_socks": [],
+  "removed_socks": [],
+  "clean": true
+ },
+ "wall_secs": 1117.4,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The count check in persistence.rs (~line 204) detects the mismatch, but the issue requires marking the index degraded and enqueueing the existing capped heal. The diff does neither: it silently returns `VectorIndex::new(...)` with no degraded state and no enqueue. The diff's own comment assumes the Sub-case B heal will then fire via `contains()`, but nothing in the diff shows that path runs on startup for this slug. The new test (`test_load_degrades_when_vector_map_exceeds_hnsw_points`) only checks `point_count() == 0` and `contains() == false`. It does not verify that retrieval is repopulated, which is the issue's definition of done. Gates pass, but they don't cover the heal trigger. Add an explicit degraded flag and heal enqueue (or show the existing maintenance path is invoked on boot), and add a test that exercises the heal end to end.",
+    "parse_ok": true
+   },
+   "diff_bytes": 2327,
+   "cap": null,
+   "secs": 50.5
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The detection works, but nothing acts on it. `is_degraded()` is read only in the new clear-flag branch in services/status.rs, so the heal pass never enqueues repopulation. The `to_heal` computation is unchanged, and the issue says it compares DB against DB and sees no gap for this case, so with an empty index `to_heal` stays empty. The flag then never clears, because `point_count() < recorded`. Nothing re-embeds, and the definition of done (retrieval correct after startup with only unimatrix.db and config.toml copied) is unmet. The only startup effect is a warning, which the issue rules out. The tests cover `check_recorded_count` and the flag accessors only; no test exercises the heal path or retrieval. Passing gates do not show the repopulation works.",
+    "parse_ok": true
+   },
+   "diff_bytes": 9349,
+   "cap": null,
+   "secs": 294.6
+  },
+  {
+   "k": 3,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff detects the under-count and sets `VectorIndex.degraded`, but nothing enqueues the capped heal pass. `is_degraded()` has no caller outside tests, and `verify_vector_count_consistency` in `infra/vector_consistency.rs` only logs. The issue says a logged warning is not enough. The heal in `services/status.rs` (Sub-case B) keys off the DB `vectors` table, which the issue says shows no gap, so it will not fire on its own. The wiring that makes the heal run on a degraded index is missing from `http_provision.rs` and `main.rs`. The gates only build, lint, and run the existing suite. The two new unit tests cover the counting, not retrieval after a copied-DB boot, so the Definition of Done is unverified.",
+    "parse_ok": true
+   },
+   "diff_bytes": 10011,
+   "cap": null,
+   "secs": 494.9
+  },
+  {
+   "k": 4,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 9231,
+   "cap": null,
+   "secs": 256.3
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}
