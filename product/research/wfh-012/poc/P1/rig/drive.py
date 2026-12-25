@@ -44,22 +44,26 @@ def tree_diff(dest):
     return subprocess.run(["git", "diff", "--cached", "--binary", "HEAD"], cwd=dest, capture_output=True, text=True).stdout
 
 
-def agent_env(task):
+def agent_env(task, rid="smoke"):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GH_", "GITHUB_"))}
     env.update(CARGO_TARGET_DIR=f"{ROOT}/target/agent-{task['id']}", GH_CONFIG_DIR=f"{ROOT}/empty-gh",
                ORT_LIB_LOCATION=f"{ROOT}/ort-host/lib", ORT_PREFER_DYNAMIC_LINK="1",
                LD_LIBRARY_PATH=f"{ROOT}/ort-host/lib", ORT_DYLIB_PATH=f"{ROOT}/ort-host/lib/libonnxruntime.so",
                UNIMATRIX_MODEL_CACHE=f"{ROOT}/models", CARGO_BUILD_JOBS="6")  # Amendment 6
+    # Amendment 8: per-run temp HOME (task-built binaries resolve their data dir from HOME); claude keeps its config
+    home = f"{ROOT}/home/{rid}"
+    if os.path.exists(home): shutil.rmtree(home)
+    os.makedirs(home)
+    env.update(HOME=home, CLAUDE_CONFIG_DIR="/home/vscode/.claude", XDG_CACHE_HOME=f"{home}/.cache",
+               XDG_DATA_HOME=f"{home}/.local/share", XDG_CONFIG_HOME=f"{home}/.config")
     for k in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_MESSAGING_SOCKET",
               "CLAUDE_CODE_MESSAGING_TOKEN", "CLAUDE_PID", "CLAUDE_CODE_ENTRYPOINT"):
         env.pop(k, None)
     return env
 
 
-SETTINGS = {"disableAllHooks": True,
-            "permissions": {"deny": ["Read(/workspaces/arch-research/**)", "Grep(/workspaces/arch-research/**)",
-                                     "Glob(/workspaces/arch-research/**)", "Edit(/workspaces/arch-research/**)",
-                                     "Write(/workspaces/arch-research/**)", "WebFetch", "WebSearch"]}}
+SETTINGS_FILE = os.path.join(RIG, "agent-settings.json")  # Amendment 8: hook-free profile, file not inline
+SETTINGS = json.load(open(SETTINGS_FILE))
 
 
 def claude(cwd, text, tools, log, env, mock=False):
@@ -68,7 +72,7 @@ def claude(cwd, text, tools, log, env, mock=False):
         return mock_claude(cwd, text, tools, log)
     cmd = ["claude", "-p", text, "--model", MODEL, "--effort", EFFORT, "--output-format", "stream-json", "--verbose",
            "--tools", tools, "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
-           "--setting-sources", "", "--settings", json.dumps(SETTINGS),
+           "--setting-sources", "", "--settings", SETTINGS_FILE,
            "--permission-mode", "bypassPermissions", "--no-session-persistence"]
     t0, cap = time.time(), None
     tot = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
@@ -132,6 +136,31 @@ def judge(task, diff, gates, log, env, mock):
     return {"verdict": verdict, "diagnosis": str(v.get("diagnosis", out[:800])), "session": r, "parse_ok": bool(v)}
 
 
+REAL_UMX = "/home/vscode/.unimatrix"
+
+
+def unimatrix_snapshot():
+    """Amendment 8: names+mtimes of ~/.unimatrix dirs lacking both root and remote.json, plus every *.sock."""
+    dirs, socks = {}, []
+    if os.path.isdir(REAL_UMX):
+        for n in sorted(os.listdir(REAL_UMX)):
+            d = os.path.join(REAL_UMX, n)
+            if os.path.isdir(d) and not os.path.exists(os.path.join(d, "root")) and not os.path.exists(os.path.join(d, "remote.json")):
+                dirs[n] = os.stat(d).st_mtime
+        for dp, _, fs in os.walk(REAL_UMX):
+            socks += [os.path.join(dp, f) for f in fs if f.endswith(".sock")]
+    return {"dirs": dirs, "socks": sorted(socks)}
+
+
+def snapshot_diff(a, b):
+    new = sorted(set(b["dirs"]) - set(a["dirs"]))
+    touched = sorted(n for n in a["dirs"] if n in b["dirs"] and b["dirs"][n] != a["dirs"][n])
+    gone = sorted(set(a["dirs"]) - set(b["dirs"]))
+    newsock = sorted(set(b["socks"]) - set(a["socks"])); gonesock = sorted(set(a["socks"]) - set(b["socks"]))
+    return {"new_dirs": new, "touched_dirs": touched, "removed_dirs": gone, "new_socks": newsock, "removed_socks": gonesock,
+            "clean": not (new or touched or gone or newsock or gonesock)}
+
+
 def secrecy(task, logs):
     """Mechanical: grep every tool_use input for hidden paths and hidden test names (PREREG §0.4 b)."""
     # Amendment 5: "wfh-012" dropped (it matches the run working dir)
@@ -159,7 +188,8 @@ def run(tid, arm, rep, mock=False):
     for d in (wd, ev):
         if os.path.exists(d): shutil.rmtree(d)
         os.makedirs(d)
-    env = agent_env(task)
+    env = agent_env(task, rid)
+    snap_before = unimatrix_snapshot()
     hidden_sha_before = check.hidden_sha(task)
     envelope = {"run": rid, "mock": mock, "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "claude_version": subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip(),
@@ -213,13 +243,15 @@ def run(tid, arm, rep, mock=False):
     if hits: invalid.append("secrecy")
     if not mock and any(not m.startswith(FROZEN["model_prefix"]) for m in models): invalid.append("model-mismatch")
     if check.hidden_sha(task) != hidden_sha_before: invalid.append("hidden-files-changed")
+    sdiff = snapshot_diff(snap_before, unimatrix_snapshot())
+    if not sdiff["clean"]: invalid.append("real-unimatrix-side-effect")
     summary = {"run": rid, "task": tid, "arm": arm, "rep": rep, "mock": mock,
                "attempts": len(attempts), "stop": stop, "hidden_pass": h["pass"], "pristine_pass": h["pristine_pass"],
                "hidden_per_test": h["per_test"], "cap_hit": bool(caps), "caps": caps,
                "repeat_failures": repeat_failures(ev, len(attempts)),
                "judge_false_pass": any(a["judge"]["verdict"] == "pass" for a in attempts) and not h["hidden_pass"],
                "usage_by_class": usage, "models_seen": models, "invalid": invalid,
-               "secrecy_hits": hits, "wall_secs": round(sum(s["secs"] for s in sessions), 1),
+               "secrecy_hits": hits, "unimatrix_snapshot_diff": sdiff, "wall_secs": round(sum(s["secs"] for s in sessions), 1),
                "attempt_log": [{k2: v for k2, v in a.items() if k2 not in ("diff", "session", "judge_session")}
                                | {"cap": a["session"]["cap"], "secs": a["session"]["secs"]} for a in attempts]}
     envelope["end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

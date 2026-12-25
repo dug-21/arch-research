@@ -1,0 +1,103 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..8438c3d 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,7 +23,7 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
+-        let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
++        let id = next_audit_event_id(&mut txn).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+             .map_err(|e| StoreError::Serialization(e.to_string()))?;
+@@ -133,6 +133,32 @@ impl SqlxStore {
+     }
+ }
+ 
++/// Atomically allocate the next `audit_log.event_id`.
++///
++/// The value is `max(counter, MAX(event_id)) + 1`, computed in a single upsert so
++/// the allocation can never return an ID already present in `audit_log`. A plain
++/// counter increment is insufficient on its own: if `next_audit_id` ever lags the
++/// table (counter reset, re-seed, or import desync), the INSERT fails with
++/// `UNIQUE constraint failed: audit_log.event_id` and the fire-and-forget caller
++/// silently drops the audit row (#1003). `event_id` is the rowid PRIMARY KEY, so
++/// the MAX lookup is an O(log n) b-tree probe.
++async fn next_audit_event_id(conn: &mut sqlx::SqliteConnection) -> Result<u64> {
++    let val: Option<i64> = sqlx::query_scalar(
++        "INSERT INTO counters (name, value)
++             VALUES (?1, (SELECT COALESCE(MAX(event_id), 0) + 1 FROM audit_log))
++         ON CONFLICT(name) DO UPDATE SET
++             value = MAX(counters.value, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log)) + 1
++         RETURNING value",
++    )
++    .bind(counters::AUDIT_EVENT_COUNTER)
++    .fetch_optional(&mut *conn)
++    .await
++    .map_err(|e| StoreError::Database(e.into()))?;
++
++    val.map(|v| v as u64)
++        .ok_or_else(|| StoreError::Database("audit event id allocation returned no row".into()))
++}
++
+ fn current_unix_seconds() -> u64 {
+     std::time::SystemTime::now()
+         .duration_since(std::time::UNIX_EPOCH)
+@@ -472,6 +498,56 @@ mod tests {
+         let parsed: serde_json::Value = serde_json::from_str(&metadata).unwrap();
+         assert!(parsed.get("client_type").is_none());
+     }
++
++    // -- AE-I-08: counter lagging behind existing rows must not cause UNIQUE failures (#1003) --
++    //
++    // Reproduces the state behind recurring `UNIQUE constraint failed: audit_log.event_id`:
++    // audit_log already holds rows 1..=N but the `next_audit_id` counter is behind
++    // (here 0, as after a re-seed or counter-row reset). Allocation must skip past
++    // MAX(event_id) instead of handing out an ID that is already taken.
++    #[tokio::test]
++    async fn test_audit_counter_lagging_behind_rows_no_unique_violation() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        for i in 1..=3_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, 1700000000, 'sess-lag', 'agent-lag', 'context_store',
++                         '[]', 0, 'seeded row', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("set lagging counter");
++
++        let id = store
++            .log_audit_event(AuditEvent {
++                operation: "context_search".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("must not fail with UNIQUE constraint on audit_log.event_id");
++        assert_eq!(id, 4, "allocation must continue after MAX(event_id)=3");
++
++        // Subsequent allocations keep advancing without collision.
++        let id2 = store
++            .log_audit_event(AuditEvent {
++                operation: "context_search".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("second allocation must succeed");
++        assert_eq!(id2, 5);
++    }
+ }
+ 
+ #[cfg(test)]

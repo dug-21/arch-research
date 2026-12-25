@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "cert_provisioner::test_concurrent_first_boot_converges"
+ ],
+ "pass": true,
+ "secs": 230.1
+}

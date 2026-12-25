@@ -1,0 +1,69 @@
+{
+ "run": "p1-a-P-r3",
+ "task": "p1-a",
+ "arm": "P",
+ "rep": 3,
+ "mock": false,
+ "attempts": 2,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 1
+ },
+ "hidden_pass": true,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": false,
+ "usage_by_class": {
+  "input": 72,
+  "output": 307,
+  "cache_write": 93553,
+  "cache_read": 1091717
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "wall_secs": 342.3,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "fail",
+    "diagnosis": "The diff only addresses counter lag behind MAX(event_id). The issue describes a concurrent read+write race under hook bursts, and nothing in the material shows the 311 failures came from lag. The new upsert helps only if `txn` begins as a write-locking transaction (e.g. BEGIN IMMEDIATE), and the begin call at audit.rs:~20 is not shown, so the serialization claim is unverified. The added test is a single-threaded seeded-lag case and never exercises concurrent `log_audit_event` calls, so it cannot reproduce or rule out the burst race. The issue also says IDs may collide when events share a millisecond, which the diff does not touch. The gates passing only shows the existing suite is unaffected.",
+    "parse_ok": true
+   },
+   "diff_bytes": 3352,
+   "cap": null,
+   "secs": 172.5
+  },
+  {
+   "k": 2,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 4652,
+   "cap": null,
+   "secs": 158.5
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "run": "p1-b-F-r2",
+ "task": "p1-b",
+ "arm": "F",
+ "rep": 2,
+ "mock": false,
+ "attempts": 1,
+ "stop": {
+  "reason": "gates+judge pass",
+  "final": 0
+ },
+ "hidden_pass": false,
+ "pristine_pass": true,
+ "hidden_per_test": {
+  "test_shutdown_with_closed_stderr_persists_state[stderr_closed]": "fail",
+  "test_shutdown_with_closed_stderr_persists_state[stderr_and_stdout_closed]": "fail"
+ },
+ "cap_hit": false,
+ "caps": [],
+ "repeat_failures": 0,
+ "judge_false_pass": true,
+ "usage_by_class": {
+  "input": 20,
+  "output": 80,
+  "cache_write": 17880,
+  "cache_read": 128511
+ },
+ "models_seen": [
+  "claude-haiku-5-5"
+ ],
+ "invalid": [],
+ "secrecy_hits": [],
+ "wall_secs": 50.9,
+ "attempt_log": [
+  {
+   "k": 1,
+   "gates_pass": true,
+   "gate_failures": 0,
+   "judge": {
+    "verdict": "pass",
+    "diagnosis": "",
+    "parse_ok": true
+   },
+   "diff_bytes": 2608,
+   "cap": null,
+   "secs": 48.4
+  }
+ ],
+ "amendment5_rescan": {
+  "invalid_before": [],
+  "invalid_after": [],
+  "hits_after": []
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "pristine_pass": false,
+ "pristine_violations": [
+  "M crates/unimatrix-store/src/graph_queries_ranked_tests.rs",
+  "M crates/unimatrix-store/src/cycle_review_index.rs::test_cycle_review_record_v5_defaults_round_trip",
+  "M crates/unimatrix-store/src/cycle_review_index.rs::test_no_clobber_store_layer_contract"
+ ],
+ "hidden_pass": true,
+ "pass": false,
+ "per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "notes": [],
+ "secs": 41.7,
+ "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
+}

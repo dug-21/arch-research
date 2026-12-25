@@ -1,0 +1,112 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..e734dc4 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,6 +23,28 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
++        // Self-heal the counter before allocating. The counter can fall behind
++        // `MAX(audit_log.event_id)` (e.g. rows restored by import with explicit
++        // event_ids, or a counter restored from an older export), and then the
++        // next allocation collides with an existing row (SQLite 1555, #1003).
++        // Raising the counter to the current max inside this transaction makes
++        // allocation always produce an unused event_id.
++        sqlx::query("INSERT OR IGNORE INTO counters (name, value) VALUES (?1, 0)")
++            .bind(counters::AUDIT_EVENT_COUNTER)
++            .execute(&mut *txn)
++            .await
++            .map_err(|e| StoreError::Database(e.into()))?;
++
++        sqlx::query(
++            "UPDATE counters
++             SET value = MAX(value, (SELECT COALESCE(MAX(event_id), 0) FROM audit_log))
++             WHERE name = ?1",
++        )
++        .bind(counters::AUDIT_EVENT_COUNTER)
++        .execute(&mut *txn)
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++
+         let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+@@ -457,6 +479,78 @@ mod tests {
+         assert_eq!(stored.event_id, (n + 1) as u64);
+     }
+ 
++    // -- #1003: counter lagging behind audit_log rows must not cause 1555 --
++    #[tokio::test]
++    async fn test_audit_counter_lagging_behind_rows_does_not_collide() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        // Rows with event_ids 1..=5 exist, but the counter is stale at 0.
++        for i in 1..=5_i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail,
++                      credential_type, capability_used, agent_attribution, metadata)
++                 VALUES (?1, ?2, 's', 'a', 'context_store',
++                         '[]', 0, 'row', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .bind(1_700_000_000_i64 + i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed audit_log row");
++        }
++        sqlx::query("INSERT OR REPLACE INTO counters (name, value) VALUES ('next_audit_id', 0)")
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed stale counter");
++
++        let id = store
++            .log_audit_event(AuditEvent {
++                operation: "context_search".to_string(),
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("must not collide with existing event_id");
++        assert_eq!(id, 6);
++    }
++
++    // -- #1003: concurrent burst of audit writes must all succeed with unique ids --
++    #[tokio::test(flavor = "multi_thread")]
++    async fn test_audit_concurrent_burst_unique_event_ids() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = std::sync::Arc::new(open_test_store(&dir).await);
++
++        let handles: Vec<_> = (0..50)
++            .map(|_| {
++                let store = std::sync::Arc::clone(&store);
++                tokio::spawn(async move {
++                    store
++                        .log_audit_event(AuditEvent {
++                            operation: "hook_pre_tool".to_string(),
++                            metadata: "{}".to_string(),
++                            ..AuditEvent::default()
++                        })
++                        .await
++                })
++            })
++            .collect();
++
++        let mut ids = Vec::new();
++        for h in handles {
++            ids.push(
++                h.await
++                    .expect("task panicked")
++                    .expect("audit write must succeed"),
++            );
++        }
++        ids.sort_unstable();
++        ids.dedup();
++        assert_eq!(ids.len(), 50, "all event_ids must be unique");
++    }
++
+     // -- AE-I-06: empty clientInfo.name → metadata = "{}" --
+ 
+     #[test]

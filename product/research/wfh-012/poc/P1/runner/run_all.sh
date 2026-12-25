@@ -15,6 +15,8 @@ for t in p1-a p1-b p1-d; do
     [ -f /tmp/wfh-012-repro/GO ] || { echo "STOP: GO removed"; exit 4; }
     timeout 14400 python3 drive.py run $t $arm $rep > /tmp/wfh-012-repro/logs/run-$rid.log 2>&1
     if [ ! -f $P1/evidence/runs/$rid/summary.json ]; then echo "STOP: no summary for $rid"; tail -20 /tmp/wfh-012-repro/logs/run-$rid.log; exit 2; fi
+    python3 -c "import json,sys;d=json.load(open('$P1/evidence/runs/$rid/summary.json')).get('unimatrix_snapshot_diff');sys.exit(0 if d and d['clean'] else 1)" || { echo "STOP: A8 real ~/.unimatrix snapshot changed (or missing) in $rid"; exit 6; }
+    rm -rf /tmp/wfh-012-repro/home/$rid
     python3 $P1/runner/rescan.py $P1/evidence/runs/$rid >/dev/null
     python3 $P1/runner/audit_run.py $P1/evidence/runs/$rid || { echo "STOP: audit problems in $rid"; exit 3; }
     tail -1 /tmp/wfh-012-repro/logs/run-$rid.log

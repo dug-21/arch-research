@@ -1,0 +1,15 @@
+{
+ "pristine_pass": true,
+ "pristine_violations": [],
+ "hidden_pass": true,
+ "pass": true,
+ "per_test": {
+  "audit::tests::test_log_audit_event_counter_trails_max_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_counter_absent_returns_max_plus_one": "ok",
+  "audit::tests::test_log_audit_event_concurrent_two_writers_no_unique_error": "ok",
+  "import::tests::test_gh1003_import_trailing_audit_counter_then_audit_write_succeeds": "ok"
+ },
+ "notes": [],
+ "secs": 42.2,
+ "hidden_files_sha256": "adab70b9cf72c4f07e805ed07cdc8d3b23024ebb288bf21580a03279c999f7e9"
+}

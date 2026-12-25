@@ -1,0 +1,114 @@
+diff --git a/crates/unimatrix-store/src/audit.rs b/crates/unimatrix-store/src/audit.rs
+index 8ad1fbc..d338e3b 100644
+--- a/crates/unimatrix-store/src/audit.rs
++++ b/crates/unimatrix-store/src/audit.rs
+@@ -23,6 +23,21 @@ impl SqlxStore {
+             .await
+             .map_err(|e| StoreError::Database(e.into()))?;
+ 
++        // Self-heal (#1003): the counter must never lag behind rows already in
++        // audit_log, or the allocated event_id collides with an existing row
++        // (UNIQUE constraint 1555). Raise the counter to MAX(event_id) first,
++        // creating the row if it is missing. Both steps run inside this write
++        // transaction, so the bump and the increment are atomic.
++        sqlx::query(
++            "INSERT INTO counters (name, value)
++             SELECT ?1, COALESCE(MAX(event_id), 0) FROM audit_log WHERE TRUE
++             ON CONFLICT(name) DO UPDATE SET value = MAX(value, excluded.value)",
++        )
++        .bind(counters::AUDIT_EVENT_COUNTER)
++        .execute(&mut *txn)
++        .await
++        .map_err(|e| StoreError::Database(e.into()))?;
++
+         let id = counters::next_counter(&mut txn, counters::AUDIT_EVENT_COUNTER).await?;
+ 
+         let target_ids_json = serde_json::to_string(&event.target_ids)
+@@ -477,3 +492,87 @@ mod tests {
+ #[cfg(test)]
+ #[path = "audit_count_tests.rs"]
+ mod audit_count_tests;
++
++#[cfg(test)]
++mod concurrent_event_id_tests {
++    use super::*;
++    use crate::schema::Outcome;
++    use crate::test_helpers::open_test_store;
++    use std::collections::HashSet;
++    use std::sync::Arc;
++
++    // Burst of concurrent log_audit_event calls (hook-burst shape, #1003).
++    // Every call must succeed and every event_id must be unique.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 8)]
++    async fn test_concurrent_log_audit_event_unique_ids() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = Arc::new(open_test_store(&dir).await);
++
++        let mut handles = Vec::new();
++        for i in 0..200u32 {
++            let s = Arc::clone(&store);
++            handles.push(tokio::spawn(async move {
++                let event = AuditEvent {
++                    operation: "hook_burst".to_string(),
++                    detail: format!("burst {i}"),
++                    outcome: Outcome::Success,
++                    metadata: "{}".to_string(),
++                    ..AuditEvent::default()
++                };
++                s.log_audit_event(event).await
++            }));
++        }
++
++        let mut ids = HashSet::new();
++        let mut errors = Vec::new();
++        for h in handles {
++            match h.await.unwrap() {
++                Ok(id) => {
++                    ids.insert(id);
++                }
++                Err(e) => errors.push(e.to_string()),
++            }
++        }
++        assert!(
++            errors.is_empty(),
++            "concurrent audit writes failed: {errors:?}"
++        );
++        assert_eq!(ids.len(), 200, "event_ids must be unique");
++    }
++
++    // Lagging-counter regression (#1003): audit_log already holds event_id 1..=50
++    // but the counter row is 0 (or absent). The next write must not collide.
++    #[tokio::test]
++    async fn test_log_audit_event_heals_lagging_counter() {
++        let dir = tempfile::TempDir::new().unwrap();
++        let store = open_test_store(&dir).await;
++
++        for i in 1..=50i64 {
++            sqlx::query(
++                "INSERT INTO audit_log
++                     (event_id, timestamp, session_id, agent_id, operation,
++                      target_ids, outcome, detail, credential_type, capability_used,
++                      agent_attribution, metadata)
++                 VALUES (?1, 1700000000, 's', 'a', 'seed', '[]', 0, '', 'none', '', '', '{}')",
++            )
++            .bind(i)
++            .execute(store.write_pool_server())
++            .await
++            .expect("seed row");
++        }
++        sqlx::query("UPDATE counters SET value = 0 WHERE name = 'next_audit_id'")
++            .execute(store.write_pool_server())
++            .await
++            .expect("lag counter");
++
++        let id = store
++            .log_audit_event(AuditEvent {
++                operation: "hook_burst".to_string(),
++                metadata: "{}".to_string(),
++                ..AuditEvent::default()
++            })
++            .await
++            .expect("must not hit UNIQUE constraint on event_id");
++        assert_eq!(id, 51);
++    }
++}

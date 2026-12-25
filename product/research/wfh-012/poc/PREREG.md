@@ -647,3 +647,39 @@ path.
 3. **Re-applied mechanically to all completed runs** (11): no problems. **p1-b-P-r4 is kept.** Its outcome was
    already known to factory-poc when this amendment was written. The change alters only what counts as
    live-store contact, never scoring.
+
+## Amendment 8 (2026-12-25, after the run-15 incident, owner ruling on #106; written before any further P1 run)
+
+**Process failure, recorded:** A7 permitted a task-built binary only "with a temporary HOME" but nothing
+enforced it. `drive.py` still passed the real HOME. During p1-b-F-r2 (run 15) the agent ran
+`rm -f /home/vscode/.unimatrix/*/unimatrix.sock` and started its built server with the real HOME, which
+created `~/.unimatrix/9aea83edc5a3e6ab/`. 33 project-hash dirs dated 2026-12-25 now sit in the real
+`~/.unimatrix`, from agent-side tests and binary runs. Whether any other local socket existed before the
+`rm` was **not measured**. The live store is remote and believed unaffected, but that is **attested, not
+measured**. A rule that is written down and never checked is a control that is present, believed and inert.
+Item 3 below is the enforcement A7 lacked.
+
+1. **Runs 1–15 discarded and re-run.** Their evidence moved to `P1/evidence/discarded/a6-runs-1-15/`
+   (with DISCARDED.txt). Nothing was deleted. factory-poc had already seen their interim outcomes. The
+   discard is ruled on environment validity, not on outcome, and all 30 runs re-run in frozen order.
+2. **Agent environment (drive.py `agent_env`).** Each run gets its own `HOME=/tmp/wfh-012-repro/home/<rid>`
+   (created fresh) and `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so auth is unchanged. XDG cache, data and
+   config dirs live under the temp HOME. run_all.sh removes the temp HOME after each run passes its audit.
+3. **Hook-free profile.** The settings are a file, `rig/agent-settings.json`, passed via `--settings`. It
+   sets `disableAllHooks` and denies Read, Edit, Write, Grep and Glob on `/workspaces/arch-research/**` and
+   `/home/vscode/.unimatrix/**`, plus Bash commands containing `/home/vscode/.unimatrix` or `~/.unimatrix`.
+   `--setting-sources ""` loads no user, project or local settings, so `.claude/settings.local.json` and its
+   Unimatrix hooks are not loaded. `--strict-mcp-config` with empty servers is unchanged. Caveat: Bash
+   deny patterns are string matches and can be evaded, so item 4 is the actual control.
+4. **Side-effect snapshot (the enforcement).** Before and after each run, drive.py records the names and
+   mtimes of real `~/.unimatrix` subdirs that lack both `root` and `remote.json`, plus every `*.sock`
+   beneath it. Any new, removed or touched entry, or any socket change, marks the run invalid
+   (`real-unimatrix-side-effect`). run_all.sh then **stops P1** (exit 6). A missing diff also stops P1.
+5. **factory-poc's own deny rule:** no command I issue may reference `/home/vscode/.unimatrix`, or `$HOME`
+   outside the temp HOME. One exception, which the leader ordered: the read-only listing for
+   `UNIMATRIX-CLEANUP.md`, plus the snapshot function in drive.py.
+6. **Cleanup** is a list only, in `poc/UNIMATRIX-CLEANUP.md`. Nothing has been deleted. Deletion is the
+   owner's act.
+7. The scoring, gates, caps, order and decision rule are unchanged. `check.py` is unchanged, so no
+   baseline re-freeze is needed. `FROZEN.sha256` is re-hashed for `rig/drive.py` and the new
+   `rig/agent-settings.json`.

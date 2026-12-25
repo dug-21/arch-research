@@ -1,0 +1,12 @@
+{
+ "clippy_pass": true,
+ "new_diagnostics": [],
+ "suite_pass": true,
+ "required_not_ok": [],
+ "required_not_ok_count": 0,
+ "flaky_once": [
+  "pipeline_e2e::test_seed_filter_retains_terminal_active_head"
+ ],
+ "pass": true,
+ "secs": 209.6
+}

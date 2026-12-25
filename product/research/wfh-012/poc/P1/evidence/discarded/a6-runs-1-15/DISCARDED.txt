@@ -1,0 +1,1 @@
+Discarded under Amendment 8 (owner ruling on the run-15 incident): agent environment used the real HOME, so agent-side activity wrote stores into the real ~/.unimatrix and runs could share state. All 15 are re-run in place under the A8 environment.
