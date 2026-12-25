@@ -58,3 +58,17 @@ The qualitative reading is supported: the loop terminates on the judge, and on p
 
 ## Grade implication
 INCONCLUSIVE supports nothing. Recommended grade movement for S02: **none**. It stays at whatever grade it held before. This artifact cannot raise it, and under the ceiling no `proven` is possible. Envelope, if cited: 3 tasks, n = 5 per cell, claude-haiku-5-5 at effort low, Claude Code 2.1.358, judge = same model, under the A6 caps.
+
+## Re-validation 1 (rework commit 071d83c): PASS
+
+I checked the rework independently against the defects above. No model calls, no commits.
+- **M2:** `analyze.py` `session_usage` now uses the last result event per session. The regenerated `analysis-final.json` shows M1 10/9, M2 P $0.039893 and F $0.030273, a ratio of 0.7588, and per-task ratios of 0.835, 1.244 and 0.691. These match my independent recompute to the last digit. RESULTS reports 110 sessions, 31,747,839 tokens and $1.0525, which also match. The multi-event sessions are named.
+- **Discarded set:** my own scan found no session with more than one result event in `discarded/` or `smoke-a8/`, so $0.3207 over 41 sessions stands. The grand total is $1.3732 over 151 sessions.
+- **Judge false-pass:** 8 runs, split into 7 of hidden kind and 1 of pristine kind (p1-a-F-r2), which matches §4. The root cause is stated: drive.py compared the judge against the hidden-only result.
+- **Evidence edit, accepted:** p1-a-F-r2 `summary.json` was edited in place, but the edit is a disclosed `corrections` record with the `was` value kept. The raw sources (`hidden.json`, jsonl logs) are unchanged. FROZEN.sha256 still checks 51/51.
+- **Verdict:** INCONCLUSIVE, confirmed. The rule that fired is |M1 diff| ≤ 1 with the ratio at 0.759, inside [0.67, 1.5].
+- **Two non-blocking nits:**
+  - The `verdict` label in `analysis-final.json` still reads "(pre-condition)", but the clause that fired is the M1/cost band.
+  - The false-pass bullet heading in RESULTS still says "the hidden tests failed". With the pristine case added, it should say "the scored pass failed".
+
+The grade implication is unchanged: no movement for S02.
