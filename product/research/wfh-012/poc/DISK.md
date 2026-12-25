@@ -32,3 +32,5 @@ _None yet._
 - 2026-12-25T12:45:50Z A9 (leader ruling): deleted /tmp/wfh-012-repro/target/p1-b (8.5G) and target/agent-p1-b (4.2G). These were stale build outputs from the discarded run 15. diag-capped (owner's) left in place. Root is now 21G.
 - 2026-12-25T13:40:52Z Owner ruling relayed by leader: 30G cap lifted; disk is no longer a stop condition; logging and end-of-run cleanup still required. Root now 22G.
 - 2026-12-25T20:57:10Z P1 complete; end-of-run cleanup: removed stale runs/p1-a-P-r1 and home/smoke-a8; targets removed by run_all. Root now 7.8G (diag-capped kept).
+- 2026-12-25T21:35:35Z leader instruction: deleted /tmp/wfh-012-repro/target/p3-a (6.6G), the #888 freeze build output (task ineligible). Root now 8.6G.
+- 2026-12-25T21:42:45Z P2-0 static read: /tmp/wfh-012-repro/quarantine/retort (shallow clone of adrianco/retort @ 9e4c6b9378ad, 334M; read only, nothing installed or run); /tmp/wfh-012-repro/quarantine/metaharness-adr/ADR-085.md (single doc via gh api at 206c837, 8K).

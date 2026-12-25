@@ -1,0 +1,14 @@
+# wfh-012 P1 check image. Candidate code runs in it only with --network none.
+# ORT provisioning mirrors dug-21/unimatrix product/test/infra-001/Dockerfile (hash-pinned 1.20.1).
+FROM docker.io/library/rust:1.100-bookworm
+ARG ORT_VERSION=1.20.1
+ARG ORT_SHA256_X64=67db4dc1561f1e3fd42e619575c82c601ef89849afc7ea85a003abbac1a1a105
+RUN rustup component add clippy rustfmt \
+ && apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv nodejs npm cmake clang \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL -o /tmp/ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-x64-${ORT_VERSION}.tgz" \
+ && echo "${ORT_SHA256_X64}  /tmp/ort.tgz" | sha256sum -c - \
+ && tar -xzf /tmp/ort.tgz -C /tmp && cp -a /tmp/onnxruntime-linux-x64-${ORT_VERSION}/lib/*.so* /usr/local/lib/ \
+ && rm -rf /tmp/ort.tgz /tmp/onnxruntime-linux-* && ldconfig && test -e /usr/local/lib/libonnxruntime.so
+ENV ORT_LIB_LOCATION=/usr/local/lib ORT_PREFER_DYNAMIC_LINK=1 LD_LIBRARY_PATH=/usr/local/lib ORT_DYLIB_PATH=/usr/local/lib/libonnxruntime.so UNIMATRIX_MODEL_CACHE=/models
+RUN pip install --break-system-packages --no-cache-dir pytest==8.3.4 pytest-timeout==2.3.1 pytest-json-report==1.5.0

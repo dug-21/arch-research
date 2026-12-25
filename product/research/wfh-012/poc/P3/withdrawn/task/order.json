@@ -1,0 +1,22 @@
+{
+ "seed": 20261225,
+ "rule": "seeded shuffle within model; haiku block first (cheaper, shakes out the rig), then opus. DELIB runs are appended only if DELIB is frozen by a later amendment.",
+ "runs": {
+  "haiku": [
+   "EXT-haiku-r3",
+   "BARE-haiku-r2",
+   "EXT-haiku-r2",
+   "BARE-haiku-r3",
+   "BARE-haiku-r1",
+   "EXT-haiku-r1"
+  ],
+  "opus": [
+   "EXT-opus-r2",
+   "EXT-opus-r3",
+   "EXT-opus-r1",
+   "BARE-opus-r3",
+   "BARE-opus-r1",
+   "BARE-opus-r2"
+  ]
+ }
+}

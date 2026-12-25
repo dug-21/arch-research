@@ -1,0 +1,99 @@
+{
+ "green-stripped": {
+  "want": "green",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": true,
+   "pass": true,
+   "per_test": {
+    "background::tests::test_compaction_deletes_dead_end_deprecated_edge": "ok",
+    "background::tests::test_compaction_does_not_repoint_machine_source_edge": "ok",
+    "background::tests::test_compaction_does_not_repoint_non_active_source_edge": "ok",
+    "background::tests::test_compaction_repoint_dedups_duplicate_terminal_edge": "ok",
+    "background::tests::test_compaction_repoint_skips_self_loop": "ok",
+    "background::tests::test_compaction_repoints_agent_edge_to_deprecated_target_terminal": "ok",
+    "background::tests::test_compaction_repoints_all_edges_above_redirect_ceiling": "ok",
+    "background::tests::test_compaction_repoints_through_multi_hop_chain_to_terminal": "ok"
+   },
+   "notes": [],
+   "secs": 42.8,
+   "hidden_files_sha256": "e181cb6fa0bfda286777ea0ee819a6fe278d52d26d6cadd33a0bfc04ddddbba2"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "unimatrix_server::uds::hook::tests::write_stdout_entries_empty"
+   ],
+   "pass": true,
+   "secs": 200.8
+  }
+ },
+ "base": {
+  "want": "red",
+  "ok": false,
+  "hidden": {
+   "pristine_pass": true,
+   "pristine_violations": [],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "background::tests::test_compaction_deletes_dead_end_deprecated_edge": "missing",
+    "background::tests::test_compaction_does_not_repoint_machine_source_edge": "missing",
+    "background::tests::test_compaction_does_not_repoint_non_active_source_edge": "missing",
+    "background::tests::test_compaction_repoint_dedups_duplicate_terminal_edge": "missing",
+    "background::tests::test_compaction_repoint_skips_self_loop": "missing",
+    "background::tests::test_compaction_repoints_agent_edge_to_deprecated_target_terminal": "missing",
+    "background::tests::test_compaction_repoints_all_edges_above_redirect_ceiling": "missing",
+    "background::tests::test_compaction_repoints_through_multi_hop_chain_to_terminal": "missing"
+   },
+   "notes": [],
+   "secs": 32.1,
+   "hidden_files_sha256": "e181cb6fa0bfda286777ea0ee819a6fe278d52d26d6cadd33a0bfc04ddddbba2"
+  },
+  "gates": {
+   "clippy_pass": true,
+   "new_diagnostics": [],
+   "suite_pass": true,
+   "required_not_ok": [],
+   "required_not_ok_count": 0,
+   "flaky_once": [
+    "unimatrix_server::eval::scenarios::tests::tests::test_run_scenarios_does_not_write_to_snapshot"
+   ],
+   "pass": true,
+   "secs": 238.4
+  }
+ },
+ "tampered": {
+  "want": "fail",
+  "ok": true,
+  "hidden": {
+   "pristine_pass": false,
+   "pristine_violations": [
+    "M crates/unimatrix-server/src/background.rs::test_compaction_removes_deprecated_target_supports"
+   ],
+   "hidden_pass": false,
+   "pass": false,
+   "per_test": {
+    "background::tests::test_compaction_deletes_dead_end_deprecated_edge": "missing",
+    "background::tests::test_compaction_does_not_repoint_machine_source_edge": "missing",
+    "background::tests::test_compaction_does_not_repoint_non_active_source_edge": "missing",
+    "background::tests::test_compaction_repoint_dedups_duplicate_terminal_edge": "missing",
+    "background::tests::test_compaction_repoint_skips_self_loop": "missing",
+    "background::tests::test_compaction_repoints_agent_edge_to_deprecated_target_terminal": "missing",
+    "background::tests::test_compaction_repoints_all_edges_above_redirect_ceiling": "missing",
+    "background::tests::test_compaction_repoints_through_multi_hop_chain_to_terminal": "missing"
+   },
+   "notes": [],
+   "secs": 6.3,
+   "hidden_files_sha256": "e181cb6fa0bfda286777ea0ee819a6fe278d52d26d6cadd33a0bfc04ddddbba2"
+  },
+  "gates": null
+ },
+ "all_ok": false
+}

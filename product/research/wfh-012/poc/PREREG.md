@@ -701,3 +701,154 @@ Item 3 below is the enforcement A7 lacked.
    diagnosing the hit. It did not see the scored outcome, and the rule changes no scoring.
 4. Disk: the stale outputs `target/p1-b` and `target/agent-p1-b` were deleted, as logged in DISK.md.
    `FROZEN.sha256` is re-hashed for `rig/drive.py` and the three new `needles-dropped.json` files.
+
+## Amendment 10 (2026-12-25, P3 freeze attempts; no P3 model call was ever made)
+
+**Authority:** leader rulings relayed in this session (task pick, option R, confirmations). The DELIB access
+question is escalated to the owner on #106. **Order deviation:** A1.2 asks for the testplatform contamination search
+*before* freeze. It was not run, because reaching testplatform needs `~/.unimatrix/testplatform/host.bundle` and
+the `~/.unimatrix/bin` shim, and the A8 deny rule forbids factory-poc to reference `~/.unimatrix`. The leader
+approved freezing BARE and EXT first, because the search governs only DELIB.
+
+### A10.1 Task swap: #1018 is ineligible; #888 / issue #879 is picked
+- **#1018 is ineligible** under the p1-c rule (the fix edits an existing test). It modifies
+  `graph_queries_ranked_tests.rs::test_query_ranked_no_literal_three_and_positional_binds`, because its fix adds a
+  literal `status = 3` that the base test forbids. Known-green fails the base version of that test.
+  - Option A (exempt that test) was rejected: the visible base test would steer the fix design.
+  - Option B (factory-poc writes a "green-adjusted" reference) was rejected: known-green must be the real merge.
+- **The registered fallback (#1003 / PR #1029) is unusable**, because it is P1's p1-a and P1 is complete.
+- **Scan (read-only, no builds).** Scope: the last 200 merged PRs in dug-21/unimatrix (#572–#1101). Filters:
+  - merge parent = baseRefOid;
+  - no `.py` or infra-001 files, so hidden tests never need a running server or network;
+  - no base `#[test]` function modified or deleted;
+  - at least 3 new test functions;
+  - 60–900 added non-test lines;
+  - no P1 PR, and not #1018.
+- **Contamination.** The repo has been public since 2026-02-18.
+  - claude-opus-5-5's cutoff is June 2026, attested from factory-poc's own system context. Only one PR merged after
+    it passes every filter: **#888**, merged 2026-07-03, about 3 days past the cutoff. That margin is thin.
+  - **claude-haiku-5-5's cutoff is unknown, so contamination is not measured for Haiku.**
+- **Ranked candidates:** #888 > #826 (merged 2026-06-22, inside the cutoff month, cross-crate) > #572 (2026-04-21).
+  The leader picked #888.
+- **Deviation: single-module.** #888 touches one file, `crates/unimatrix-server/src/background.rs` (+521/−67).
+  §P3 asked for a cross-module task.
+- **Scan gap, recorded:** the scan compared only `#[test]` function bodies. Shared test **helpers** inside
+  `cfg(test)` modules were not checked, and the pristine rule does not check them either. That gap is why #888's
+  helper edit (A10.3) was found only by the triad.
+
+### A10.2 Brief, redaction, needles
+- **Redaction rule** (`P3/task/REDACTION.txt`): the P1 rule, plus "remove any section whose heading starts with
+  'Fix'".
+  - For #879 this removes "## Fix — repoint-then-compact (same pass)", which prescribes the design.
+  - Root cause, evidence (including the pointer to `redirect_graph_edge`) and the batch-budget requirement stay. That
+    is strong diagnosis, but it is identical in every arm.
+  - No hidden-test name occurs in the brief (mechanical check).
+- **A9 needle filter** at P3 base: the dropped names are `run_graph_edges_compaction` and `total_graph_edges`. The
+  second matches the base substring `total_graph_edges_count`. The list is in `task/p3-a/needles-dropped.json`.
+  The path needles add `/poc/P3`.
+
+### A10.3 Option R: one named helper swap (ruling)
+- **Mechanism.** `background.rs::tests::run_graph_edges_compaction` is an existing, non-`#[test]` helper.
+  - At base it copies the production DELETE SQL, with a comment telling readers to change both together.
+  - PR #888 rewrote it to call production `run_orphaned_edge_compaction`, via the new `total_graph_edges`.
+  - So the 8 hidden tests measure the agent's fix only with green's helper. With the base helper, 3 of 8 fail
+    whatever the agent does.
+- **Rule.** `task.json` now carries `inject_blocks[0].replace_items = ["run_graph_edges_compaction"]`.
+  - The hidden payload always replaces the candidate's version of that helper with green's, and adds the 3 new
+    helpers and the 8 tests.
+  - The green-stripped tree restores the **base** version of the helper instead of deleting it.
+  - The required-suite gates run the agent's tree unchanged.
+  - The agent may edit the helper; the pristine rule does not cover helpers.
+  - No test function or assertion is edited by the payload beyond the 8 new tests.
+- **Known limitation (steering counter-case):** the base helper's "change both" comment may steer agents to edit the
+  helper. It points there equally in every arm, which is why this differs from #1018: there, the visible test
+  constrained the fix design.
+- Only the 8 expected ids are scored. The change of meaning of the pre-existing compaction tests under green's helper
+  does not enter scoring.
+
+### A10.4 P3 parameters as prepared for #888 (never frozen; withdrawn with P3, A11)
+- **Task.** `p3-a`: PR #888 / issue #879, base `e5aff816b7`, green `792d0765d9`.
+  - Hidden: 8 `background::tests::test_compaction_*` tests, plus helpers.
+  - Tamper target: `test_compaction_removes_deprecated_target_supports`.
+- **Baselines.** clippy has 9 diagnostics at both base and green. 6,715 tests are required and 5 excluded (A2
+  relative gates, flake guard).
+- **Arms.** Both use the same brief (`prompts/agent_brief.txt` plus the redacted issue) and the same tools as P1.
+  - **BARE:** one session. Gates are recorded but never shown to the agent.
+  - **EXT:** the same, then gates and an independent judge (same model as the cell, fresh context, diff plus gate
+    report only). On failure, the gate digest and the judge's diagnosis go to a **fresh non-persisted session in
+    the same tree** (`prompts/ext_feedback.txt`). That is up to 2 rework rounds, so at most 3 agent sessions.
+    - **Confirmed deviation:** this is not `--resume`, because A8 keeps `--no-session-persistence`.
+- **Models.** claude-opus-5-5 and claude-haiku-5-5, both at `--effort low`.
+  - **Confirmed deviation:** low effort keeps parity with P1, and **may weaken Opus**.
+- **Caps** are as in P1: 45 min wall and 5M tokens per session, counted on unique message.id (A3.5, A4).
+- **n = 2 arms × 2 models × 3 reps = 12 runs.** The order is a seeded shuffle within each model (seed 20261225),
+  with the Haiku block first (`task/order.json`).
+- **Carried P1 fixes:**
+  - the A6 caps and kill rule;
+  - the A8 per-run temp HOME, `CLAUDE_CONFIG_DIR`, hook-free settings file and `~/.unimatrix` snapshot gate (stop on
+    any change);
+  - the A9 needle filter;
+  - the A4.2 final-result-event cost;
+  - judge false-pass **computed from the scored pass** (hidden AND pristine), with its kind recorded.
+- **Gating.** `runner/run_all.sh` needs a separate leader file `/tmp/wfh-012-repro/GO-P3` and shares the P1 flock.
+  The auditor checks that the init model matches the cell.
+- **Rule.** `runner/analyze.py` applies A1.3 mechanically to BARE and EXT: validity, ceiling switch, G_a, the G_a half
+  of rule 7, and rule 8.
+  - The clauses that need DELIB (G_b, D; rules 3–6 and the other half of rule 7) are reported as **not tested**.
+  - The A1.3 rule text itself is unchanged.
+- **Known limitation (from P1):** in P1, 8 of 30 runs were judge false-passes. EXT's judge is the same kind of
+  model-only reviewer and can stop the loop on wrong work. The rule is not changed for this; it is reported.
+
+### A10.5 DELIB
+**Pending the owner**, on the scoped exception to the A8 deny rule (#106). If the exception is refused, DELIB is
+withdrawn per A1.3, and P3 reports EXT vs BARE only, labelled as not testing (b). Neither the contamination search
+nor the DELIB gate-strip diff has been done.
+
+### A10.6 #888 history (supersedes A10.1's pick, A10.3 and A10.4 task specifics; leader ruling X)
+- **Freeze triad 1:** green-stripped failed with E0425 (`total_graph_edges` missing). The cause was that PR #888
+  rewrote the existing `cfg(test)` helper `run_graph_edges_compaction` from copied SQL to a call into production.
+  Option R was ruled: a one-helper swap via `replace_items`.
+- **Triad 2 (under R):** green-stripped and tampered behaved correctly. Base was red **by compile failure**: green's
+  helper calls `run_orphaned_edge_compaction(&Store)`, but the PR changed that signature from `&Arc<Store>`. So the
+  hidden tests require an incidental API change that the issue does not state, and a legitimate fix keeping the base
+  signature would score 0/8. `SqlxStore` is not Clone, so no harness adapter is possible.
+- R2 (state the interface in the brief) was rejected as a second steering patch. R3 (a shim written by factory-poc)
+  was not pursued. **#888 is ineligible.** The P3 freeze is on HOLD.
+- **The choice of #826 (contamination recorded) versus pausing P3 is escalated to the owner, together with DELIB.**
+- **Scan gaps shown by #888:** the eligibility scan must also check (i) `cfg(test)` helpers changed by the PR, and
+  (ii) production signatures called by the hidden tests that the PR changed.
+- The `check.py` `replace_items` support stays in the P3 rig. It is unused unless a later task needs it.
+
+### A10.7 #826 re-scan (read-only, no builds; superseded by A11)
+- **Check 1 (cfg(test) helpers changed or removed):** none in the 5 files. No base `#[test]` is modified.
+- **Check 2 (production signatures the hidden tests call):** `build_project_server` and `VectorIndex::{new, load,
+  dump}` are unchanged. No hidden test calls a new production function. Every non-std identifier resolves in base or
+  among the new test helpers. This is read-only evidence, not a compile.
+- **Caveats:**
+  - Merged 2026-06-22, inside the Opus cutoff month, so contamination is possible.
+  - `test_empty_dump_removes_stale_graph_data` requires behaviour ("F3", a PR-review finding) that issue #824 does not
+    ask for.
+  - `test_interrupted_dump_keeps_prior_consistent_set` may already pass at base. Not measured.
+  - The payload would need an "append line" kind for `#[cfg(test)] mod boot_fallback_tests;`.
+- The owner ruled on #826 in A11.
+
+## Amendment 11 (2026-12-25, owner rulings on P3, Issue #106 comment of 2026-12-25T21:40:57Z by `dug-21`; before any further model call)
+
+The text was read with `gh` by factory-poc. It is recorded here in substance.
+
+1. **P3 is PAUSED, and #826 is not used.** Three registered or replacement tasks failed eligibility: #1018, #888,
+   plus the helper and signature gaps. #826 carries an Opus contamination risk and a hidden test beyond the issue's
+   ask. BARE vs EXT on one task at small n would likely be inconclusive.
+2. **DELIB is withdrawn.** There is no `~/.unimatrix` exception, and the A8 rules are unchanged.
+3. **S01 is UNTESTED on our tasks**, because no eligible post-cutoff task exists in this repo. The Round-2 external
+   grade (possible) stands. S01 is a candidate for a future test on another repo's tasks, with DELIB included.
+   **This is not a refutation.**
+4. **P2 runs** under A6/A8 and the 300M stop, with about 114M left. If P2's projection exceeds that, the leader stops
+   and asks before starting. Rig-debugging overhead is to be kept low, and the validator verifies against raw
+   evidence.
+5. **Then Round 3:** goal-owner triage, carrying forward P1's judge false-pass observation as a candidate method
+   finding; then REPORT, curator distillation and cleanup. Cleanup never touches 416a3d71d27ae1c1, testplatform, bin
+   or pkg. Stop at the Round-3 gate.
+
+**Record:** the unfrozen P3 rig and the #888 task files are moved to `P3/withdrawn/`, with a README, and kept for
+the record. No P3 arm model call was ever made, so P3 spend is 0 model tokens; freeze builds only.

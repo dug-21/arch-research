@@ -1,0 +1,8 @@
+
+--- REVIEW OF YOUR PREVIOUS ATTEMPT ---
+Your previous attempt at this task did not pass review. This working tree already contains your previous changes. Continue from it.
+Automated gate report (build, clippy relative to base, existing test suite):
+{GATES}
+Independent reviewer's diagnosis:
+{DIAGNOSIS}
+--- END REVIEW ---

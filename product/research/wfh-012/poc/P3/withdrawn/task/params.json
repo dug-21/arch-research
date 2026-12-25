@@ -1,0 +1,7 @@
+{"models": {"opus": "claude-opus-5-5", "haiku": "claude-haiku-5-5"}, "effort": "low",
+ "judge_model": "same as the cell's model (A1.3: independent by context isolation, not by model family)",
+ "max_rework_rounds": 2, "max_sessions_ext": 3, "max_sessions_bare": 1,
+ "attempt_wall_secs": 2700, "attempt_token_cap": 5000000,
+ "agent_tools": "Bash,Read,Edit,Write,Glob,Grep",
+ "final_tree_rule": "BARE: the single session's tree. EXT: the tree when the loop stops (gates+judge pass, or after the last rework round). Rework continues in the same tree.",
+ "notes": "effort 'low' carried from P1 for both models (parity; A10 records it). Caps as P1 (A3.5/A4). EXT rework is a new non-persisted session in the same tree, not a --resume (A8 keeps --no-session-persistence); A10 records the deviation."}

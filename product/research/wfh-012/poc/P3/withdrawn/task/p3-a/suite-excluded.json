@@ -1,0 +1,25 @@
+{
+ "green": "792d0765d9e9a0b2971e479278c8c2ac0cc1130a",
+ "excluded": {
+  "cert_provisioner::test_unwritable_data_dir_returns_actionable_error": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix::global_serve_seed_tests::test_container_serve_seed_failure_does_not_abort_startup": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_embed::config::tests::test_resolve_cache_dir_default": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_server::http::token::tests::test_token_file_on_readonly_parent_dir": [
+   "FAILED",
+   "FAILED"
+  ],
+  "unimatrix_server::projects::tests::test_register_on_unwritable_root_fails_loud": [
+   "FAILED",
+   "FAILED"
+  ]
+ }
+}

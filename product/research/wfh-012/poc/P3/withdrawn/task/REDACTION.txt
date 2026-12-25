@@ -1,0 +1,1 @@
+Redaction rule (P3 freeze, A10): the P1 rule (remove any section headed 'Suggested fix', 'Suggested investigation' or 'Missing test'), plus remove any section whose heading starts with 'Fix'. Nothing else is changed.

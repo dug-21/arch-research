@@ -1,0 +1,5 @@
+{"disableAllHooks": true, "hooks": {},
+ "permissions": {"deny": ["Read(/workspaces/arch-research/**)", "Grep(/workspaces/arch-research/**)",
+   "Glob(/workspaces/arch-research/**)", "Edit(/workspaces/arch-research/**)", "Write(/workspaces/arch-research/**)",
+   "Read(/home/vscode/.unimatrix/**)", "Edit(/home/vscode/.unimatrix/**)", "Write(/home/vscode/.unimatrix/**)",
+   "Bash(*/home/vscode/.unimatrix*)", "Bash(*~/.unimatrix*)", "WebFetch", "WebSearch"]}}

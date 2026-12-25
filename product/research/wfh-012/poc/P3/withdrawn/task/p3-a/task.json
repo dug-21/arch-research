@@ -1,0 +1,46 @@
+{
+ "id": "p3-a",
+ "pr": 888,
+ "issue": 879,
+ "base": "e5aff816b793b4e852780ddff2fd3d2619748929",
+ "green": "792d0765d9e9a0b2971e479278c8c2ac0cc1130a",
+ "hidden": {
+  "inject_blocks": [
+   {
+    "file": "crates/unimatrix-server/src/background.rs",
+    "items": [
+     "run_graph_edges_compaction",
+     "insert_graph_edge_with_source",
+     "deprecate_entry_with_successor",
+     "total_graph_edges",
+     "test_compaction_deletes_dead_end_deprecated_edge",
+     "test_compaction_does_not_repoint_machine_source_edge",
+     "test_compaction_does_not_repoint_non_active_source_edge",
+     "test_compaction_repoint_dedups_duplicate_terminal_edge",
+     "test_compaction_repoint_skips_self_loop",
+     "test_compaction_repoints_agent_edge_to_deprecated_target_terminal",
+     "test_compaction_repoints_all_edges_above_redirect_ceiling",
+     "test_compaction_repoints_through_multi_hop_chain_to_terminal"
+    ],
+    "replace_items": [
+     "run_graph_edges_compaction"
+    ]
+   }
+  ],
+  "script": "cargo test --offline -p unimatrix-server --lib -- background::tests::test_compaction_ > /o/hidden-cargo.log 2>&1; true",
+  "expected_ids": [
+   "background::tests::test_compaction_deletes_dead_end_deprecated_edge",
+   "background::tests::test_compaction_does_not_repoint_machine_source_edge",
+   "background::tests::test_compaction_does_not_repoint_non_active_source_edge",
+   "background::tests::test_compaction_repoint_dedups_duplicate_terminal_edge",
+   "background::tests::test_compaction_repoint_skips_self_loop",
+   "background::tests::test_compaction_repoints_agent_edge_to_deprecated_target_terminal",
+   "background::tests::test_compaction_repoints_all_edges_above_redirect_ceiling",
+   "background::tests::test_compaction_repoints_through_multi_hop_chain_to_terminal"
+  ]
+ },
+ "tamper": {
+  "file": "crates/unimatrix-server/src/background.rs",
+  "fn": "test_compaction_removes_deprecated_target_supports"
+ }
+}
