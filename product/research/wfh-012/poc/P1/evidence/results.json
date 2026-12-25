@@ -10,10 +10,10 @@
   "F": 9
  },
  "M2_mean_cost_usd": {
-  "P": 0.04255339466666667,
+  "P": 0.039893465333333336,
   "F": 0.030272843333333334
  },
- "cost_ratio_F_over_P": 0.7114084215952563,
+ "cost_ratio_F_over_P": 0.7588421582428587,
  "tasks_needing_retry": 2,
  "tasks_F_cheaper": 2,
  "per_task": {
@@ -40,9 +40,9 @@
    "n_F": 5
   },
   "p1-d": {
-   "mean_cost_P": 0.09616912000000001,
+   "mean_cost_P": 0.088189332,
    "mean_cost_F": 0.06090581800000001,
-   "ratio_F_over_P": 0.6333199055996354,
+   "ratio_F_over_P": 0.690625687016203,
    "F_cheaper": true,
    "needed_retry": true,
    "pass_P": 1,
@@ -52,7 +52,7 @@
   }
  },
  "inconclusive_reasons": [
-  "|M1 diff| <= 1 and cost ratio 0.711 in [0.67, 1.5]"
+  "|M1 diff| <= 1 and cost ratio 0.759 in [0.67, 1.5]"
  ],
  "verdict": "INCONCLUSIVE (pre-condition)",
  "runs": [
@@ -94,7 +94,7 @@
    "cap_hit": false,
    "caps": [],
    "stop": "gates+judge pass",
-   "judge_false_pass": false,
+   "judge_false_pass": true,
    "repeat_failures": 0,
    "invalid": false,
    "invalid_reasons": [],
@@ -751,12 +751,12 @@
     "list"
    ],
    "wall_secs": 1639.6,
-   "input": 252,
-   "output": 78282,
-   "cache_write": 254358,
-   "cache_read": 4037875,
-   "cost_usd": 0.13041655000000002,
-   "tokens_total": 4370767
+   "input": 196,
+   "output": 64639,
+   "cache_write": 212155,
+   "cache_read": 3131607,
+   "cost_usd": 0.10608617000000001,
+   "tokens_total": 3408597
   },
   {
    "run": "p1-d-P-r2",
@@ -859,12 +859,46 @@
     "list"
    ],
    "wall_secs": 388.2,
-   "input": 74,
-   "output": 20340,
-   "cache_write": 68838,
-   "cache_read": 907948,
-   "cost_usd": 0.03302448000000001,
-   "tokens_total": 997200
+   "input": 40,
+   "output": 10768,
+   "cache_write": 36619,
+   "cache_read": 474412,
+   "cost_usd": 0.017455920000000003,
+   "tokens_total": 521839
+  }
+ ],
+ "judge_false_passes": [
+  {
+   "run": "p1-a-F-r2",
+   "kind": "pristine"
+  },
+  {
+   "run": "p1-a-P-r1",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-F-r2",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-F-r3",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-F-r4",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-P-r2",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-P-r4",
+   "kind": "hidden"
+  },
+  {
+   "run": "p1-d-P-r5",
+   "kind": "hidden"
   }
  ]
 }

@@ -11,12 +11,15 @@ def session_usage(path):
     """Authoritative per-session totals from the final result event (A4.2)."""
     out = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0, "cost_usd": 0.0, "result_events": 0, "cost_basis": set()}
     if not os.path.exists(path): return out
+    last = None
     for line in open(path, errors="replace"):
         try: e = json.loads(line)
         except Exception: continue
         if e.get("type") != "result": continue
         out["result_events"] += 1
-        for m, u in (e.get("modelUsage") or {}).items():
+        last = e  # rework 1: A4.2 uses the session's FINAL result event only (later events are cumulative)
+    if last is not None:
+        for m, u in (last.get("modelUsage") or {}).items():
             out["input"] += u.get("inputTokens", 0); out["output"] += u.get("outputTokens", 0)
             out["cache_write"] += u.get("cacheCreationInputTokens", 0); out["cache_read"] += u.get("cacheReadInputTokens", 0)
             out["cost_usd"] += u.get("costUSD", 0.0); out["cost_basis"].add(u.get("costBasis"))
@@ -79,6 +82,13 @@ def main():
            "M1": M1, "M2_mean_cost_usd": M2, "cost_ratio_F_over_P": ratio, "tasks_needing_retry": tasks_retry,
            "tasks_F_cheaper": f_cheaper, "per_task": per_task, "inconclusive_reasons": reasons, "verdict": verdict,
            "runs": recs}
+    # rework 1: judge false-pass = judge said pass on some attempt AND the scored outcome failed; kind = hidden | pristine
+    jfp = []
+    for d in sorted(glob.glob(os.path.join(P1, "evidence", "runs", "*"))):
+        s = json.load(open(os.path.join(d, "summary.json")))
+        if any(x.get("judge", {}).get("verdict") == "pass" for x in s.get("attempt_log", [])) and not s["hidden_pass"]:
+            jfp.append({"run": s["run"], "kind": "pristine" if not s["pristine_pass"] else "hidden"})
+    out["judge_false_passes"] = jfp
     json.dump(out, open(os.path.join(P1, "evidence", "results.json"), "w"), indent=1)
     print(json.dumps({k: out[k] for k in out if k != "runs"}, indent=1))
 

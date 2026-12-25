@@ -20,7 +20,7 @@
  "cap_hit": false,
  "caps": [],
  "repeat_failures": 0,
- "judge_false_pass": false,
+ "judge_false_pass": true,
  "usage_by_class": {
   "input": 26,
   "output": 127,
@@ -60,5 +60,15 @@
   "invalid_before": [],
   "invalid_after": [],
   "hits_after": []
- }
+ },
+ "corrections": [
+  {
+   "rework": 1,
+   "field": "judge_false_pass",
+   "was": false,
+   "now": true,
+   "kind": "pristine",
+   "reason": "drive.py compared the judge verdict to hidden-tests-only (h['hidden_pass']) instead of the scored pass (hidden AND pristine); judge passed, hidden tests passed, pristine failed"
+  }
+ ]
 }
