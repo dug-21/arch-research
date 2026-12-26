@@ -525,3 +525,55 @@ happens on the first `theme-scan` run.
   later" to **foundational, now** — SaaS-from-start pulls the hardest security substrate forward. *Proof-
   direction: a two-tenant deploy where A cannot address B's slug (mechanical, not assumed) AND a tenant can
   export its full workflow graph and run it self-hosted.*
+- **H9 — served harness, enforced not requested** *(owner-injection 2026-12-26, post-wfh-012).*
+  Protocols, skills and agent definitions are served from a versioned definition store, with an engine
+  answering "next action". The Claude configuration shrinks to a loader. Gates become **enforced by
+  the engine** rather than written as prose. That follows wfh-012's lesson: the right controls matter,
+  and a declared but unenforced control is worse than none (`max_tokens`, ruvnet's inert policies).
+  Gains:
+  - an ablation arm becomes a version pick;
+  - attribution of which rule served which step comes at the source;
+  - forks pin or follow a version instead of copying files that drift;
+  - every run is stamped with the exact harness hash.
+
+  **Risks, which are the admission criteria:**
+  - **(a) Delivery channel.** Claude treats tool results as data, an anti-injection defence. Protocols
+    delivered through `context_*` results may be followed less than file or system-prompt delivery.
+    Hook-injected context (SessionStart and SubagentStart) is the stronger channel. *Unmeasured, and it
+    could kill the idea.*
+  - **(b) "Cheap to change" is the hazard.** It recreates undeclared behaviour drift. Definitions must be
+    immutable and versioned, and changes reviewed (correction chains are a fit). The store should be cheap
+    to *version*, not cheap to *edit*.
+  - **(c) The harness store is the highest-value target.** Whoever writes to it steers every agent, so D6
+    (self-asserted `agent_id`) must close first.
+  - **(d) Single point of failure.** A cached last-known-good copy is required.
+  - **(e) Keep the planes apart.** This respects operations ≠ knowledge (H7): definitions are versioned
+    records with their own category, execution runs in a separate small state machine, and telemetry
+    flows back.
+
+  *Proof direction (first proving-grounds step):* run one protocol (`uni-zero-bugfix`) two ways, as files
+  and as engine-served through hooks, on the same hidden-test task set. Compare gate violations, skipped
+  steps, hidden-test pass rate and cost. If adherence holds, the architecture stands; if it drops, the
+  channel is the blocker.
+- **H10 — harness optimizer loop** *(owner-injection 2026-12-26).* Take a project's harness and run three
+  stages:
+  1. **Instrument.** List every control and mark it declared, enforced or inert. Test "enforced" by
+     attempting a violation. Build hidden-test tasks from the project's closed issues. Output an
+     **instrumentation gap report**, which has value even with no optimizing.
+  2. **Optimize.** Run an ablation study: bare model, full harness, and full harness minus one control. Then
+     score edits on held-out tasks, pre-registered, as a cheap Haiku stage followed by confirmation.
+  3. **Push back.** Send a report, or a PR touching `.claude/{skills,agents,rules}` only. Never code, never
+     hooks or settings without consent. Evidence is attached and a human merges.
+
+  H9 makes stage 2 cheap, because arms become versions. Constraints learned in wfh-012:
+  - the oracle is hidden tests, never an LLM judge (the judge false-passed 8 of 30 P1 runs);
+  - detecting effects of the 0.759 size needs about 3–5× P1's samples, which makes this an occasional
+    audit, not a continuous loop;
+  - findings are scoped to a model version;
+  - task-set overfitting needs a held-out set;
+  - the optimizer must itself stay lean (orchestration cost about 4× agent work);
+  - runs need A8 isolation.
+
+  *Proof direction:* stage 1 only, against Unimatrix's `uni-*` harness, scored on whether the gap report
+  finds something real that #488 does not already list. wfh-012's M-1 (re-judging the P1 diffs) is the
+  first stage-1 test, against our own gate.
