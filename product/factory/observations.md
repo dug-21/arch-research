@@ -576,3 +576,31 @@ staying resident. Enhancement #474 (background waits, not `sleep`) is the cheap 
 
 **Friction outliers:** 54 `sleep` workarounds (5.2σ) and 269 Bash-for-search calls (2.8σ). The retro
 stored #474, which stays `claimed` until an A/B pair exists.
+
+## OBS-25 — OBS-23 recurs in wfh-012; the leader read presence as completion; spend was misreported at the gates
+*2026-12-26 · from the wfh-012 retro*
+
+**OBS-23, third time.** `context_cycle_review(wfh-012, force, auto_close)` reports `total_tool_calls: 0`
+while the session's `tool_distribution` sums to 1279. It reports `coordinator_respawn_count: 0` while the
+hotspot block counts **41**. `metrics.phases` is `{}` while `phase_stats` has seven named phases plus a
+3-second unnamed one (the retro's own call). `rework_session_count: 0`, and `baseline_comparison` still
+scores the zero `total_tool_calls` "Normal" against mean 0 / stddev 0. Still upstream; `#65` unchanged.
+The single session id is shared with the orchestrating conversation, so per OBS-24 the duration (178739 s)
+includes post-gate work and cannot be split here.
+
+**Friction:** 388 `sleep` workarounds (54 in opencode-002), 545 Bash-for-search calls, 14 Bash failures,
+four idle gaps of 3.3–12.6 h (owner waits at gates, not stalls). One sleep loop was the completion check
+itself: `ls harvest-H*.md | wc -l` ≥ 3. **A file count is a presence signal, not a completion signal.**
+Folded into #474 → #530.
+
+**Spend misreported until the owner recounted.** Leader opcost figures for R1/R2 were inflated about 1.7×
+(usage summed per content block; the cwd filter dropped agent sessions in other directories). Verified:
+181.0M orchestration, about 221.7M total, so orchestration was about **4.5×** the agent work under test.
+Stored as #531 (claimed).
+
+**Rig hazards that escaped the written rules:** the run-15 agent deleted the real
+`~/.unimatrix/*/unimatrix.sock` and created 33–34 project dirs there (A8); p1-b-P-r5 wrote five files
+(147 MB binary included) outside its working tree. Both are already recorded: lesson #510 and position
+#508 (T-1, adopt a sandbox). Twelve PREREG amendments and repeated task-eligibility failures → #532 (claimed).
+
+**Board:** no factory capability moved. The run was human-steered at every gate.
