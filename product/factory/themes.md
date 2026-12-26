@@ -334,6 +334,19 @@ measure the funnel's process-plane hit-rate.
 ## theme:workflow-harness — the control plane that drives the LLM, made visible
 **Status:** active · seeded 2026-07-22
 
+**Priority threads (owner, 2026-12-26). These lead the theme's work; details are left for research to write.**
+1. **Served harness:** a workflow engine serves protocols, skills and agent definitions in real time, and the
+   Claude configuration shrinks to "request next action / rules". Seeds **H9** (with H1, H4, H7).
+2. **Harness evaluation and continuous improvement:** instrument, ablate, optimize and push back, with
+   cross-vendor review placed where it pays. Seeds **H10** and **H11**. First scopes: wfh-017 (T-1) and
+   wfh-018 (M-1).
+3. **Central control plane across projects:** Jurati as the owner-proxy across all projects, and Vinculum as
+   the transport that dispatches to each project, tracks status and carries messages between agents. Seeds
+   **H3**, unparked, and H6.
+
+The three are one integration layer: (1) is the per-project executor contract, (3) is the hub that
+dispatches to it, and (2) measures and improves both. Advance existing seeds before adding new ones.
+
 **Coordinator authority** *(first delegated-autonomy envelope; narrow by design):*
 
 ```yaml
@@ -501,6 +514,28 @@ happens on the first `theme-scan` run.
   issue #12's **proven** per-slug data isolation + queen-side access governance. *Start with A (cleaner; B
   is architect-for-later). Proof-direction: stand up a new repo on the existing workflow with only a topic
   + Unimatrix-slug setup.*
+  **Unparked and extended (owner, 2026-12-26), priority thread 3.** Jurati becomes the owner's consolidated
+  product-owner proxy across all projects. Vinculum moves from store-and-forward to a real-time cross-project
+  transport (dispatch, status, agent-to-agent messaging). Executors plug in as adapters: `claude -p` is
+  tested; `opencode serve` is next. The full workflow solution is the integration layer.
+
+  **Acceptance criteria, to be settled by research:**
+  - **(a) Durability:** real-time delivery sits on top of a durable log (outbox), never instead of one. The
+    2026-12-26 power outage is the test case (N2).
+  - **(b) Authority:** the proxy may prioritize, route, track and draft. Approve, merge, spend and the
+    firewall stay with the owner.
+  - **(c) Identity:** D6 (identity bound to the connection) is a prerequisite, because the hub's blast
+    radius covers every project.
+  - **(d) Plane boundary:** decide explicitly whether Vinculum is transport only, with Jurati owning the
+    semantics, or whether a separate bus is needed (operations ≠ knowledge, H7).
+  - **(e) Assemble before build:** check Temporal and gh-aw for the transport and durability; own the
+    integration layer.
+
+  *Proof direction:* two repos, one directive each, one via `claude -p` and one via `opencode serve`. Status
+  flows back to the hub, and one agent-to-agent message is exchanged. Restart the hub mid-flight. Pass
+  means nothing is lost, nothing is duplicated, and no project acts on a directive the owner didn't
+  authorize. The upstream ontology (H4, wfh-002) is unproven; that was the reason H3 was parked. Treat it as
+  a parallel risk, not a blocker.
 - **H4 — ontology-first.** The load-bearing object is a **minimal typed vocabulary** of a coding-agent's
   operating context (skill / agent-def / step / gate / tool + a few edges); the canvas and the injection
   are downstream of getting it right. *Proof-direction: express this repo's own `.claude/` context in the
