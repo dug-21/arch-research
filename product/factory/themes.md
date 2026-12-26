@@ -577,3 +577,27 @@ happens on the first `theme-scan` run.
   *Proof direction:* stage 1 only, against Unimatrix's `uni-*` harness, scored on whether the gap report
   finds something real that #488 does not already list. wfh-012's M-1 (re-judging the P1 diffs) is the
   first stage-1 test, against our own gate.
+- **H11 — cross-vendor review diversity as a placed control** *(owner-injection 2026-12-26, wfh-012
+  Round-3 gate).* Reviews by a model from a different vendor (for example Claude work reviewed by an
+  OpenAI model) are a harness control. **Placement matters**: the value differs by review point.
+  Hypothesised order:
+  1. design and architecture review (two architects): open-ended output, flaws shaped by the model's
+     priors;
+  2. triage and prior-art checks;
+  3. code review;
+  4. the final executable-gated stop, where hidden tests already decide.
+
+  **Risks:**
+  - a different vendor is not independent if the errors correlate (same inputs, same missing oracle),
+    so measure error correlation, not just accuracy;
+  - the highest-value points have the weakest ground truth.
+
+  *Proof direction:*
+  - **(a)** M-1's J5 arm (OpenAI judge) and J6 arm (pass only if both J0 and J5 pass), plus the J0/J5
+    error-correlation measure. This is the code-gate data point.
+  - **(b)** A seeded-flaw design review: real design docs with planted flaws, comparing one Claude
+    architect, two Claude architects, and Claude plus OpenAI. The two-Claude arm separates "a second
+    reviewer" from "a different vendor".
+
+  Links: under H9, the reviewer model at each gate becomes a configuration setting. Owner approved
+  sending diffs and design docs to OpenAI for these tests.
