@@ -4,9 +4,11 @@ Binding on every factory role that touches `context_*`. Source decisions: `produ
 
 ## ID resolution — pick the tool by intent (D5)
 
-Unimatrix IDs are **version-pinned, not lineage-pinned**: `context_correct` reissues the id, and a
-`context_get(stale_id)` returns the **deprecated** node (plainly marked `deprecated`, never silently
-wrong). Choose by intent:
+Unimatrix IDs are **version-pinned, not lineage-pinned**: `context_correct` reissues the id. Since
+vnc-042, `context_get(stale_id)` **resolves forward to the current version by default** and marks the
+redirect (`↻ Requested #A (deprecated) → returning current version #B`). Pass
+`follow_supersessions:false` to get the stored (deprecated) version. Verified 2026-12-26 on #89 → #502.
+Choose by intent:
 
 | Intent | Tool |
 |---|---|
@@ -14,17 +16,22 @@ wrong). Choose by intent:
 | Traverse relations, need the **edges** (topology) | `context_graph(mode:"neighbors")` — returns edge records only, even at `detail:"full"` |
 | Traverse relations, need the **nodes hydrated** (e.g. the board — one call) | `context_graph(mode:"subgraph", seed_ids:[…], edge_types:[…], direction:…, detail:"full")` — filtered + hydrated |
 | Lineage / supersession history | `context_graph(mode:"chain")` |
-| A specific deprecated/historical version (audit, look-back) | `context_get(id)` |
+| A specific deprecated/historical version (audit, look-back) | `context_get(id, follow_supersessions:false)` |
 | Active node + its edges, one call | `context_get(id)` |
 | Discovery | `context_search` / `context_lookup(status:"active")` |
 
-- **Default to `context_graph(mode:"current")`** for "what's true now." Never treat a `context_get`
-  result as current without checking `status`.
+- **Default to `context_graph(mode:"current")`** for "what's true now." If a `context_get` response
+  carries the ↻ redirect marker, the returned id differs from the requested one: record the returned id.
+  An audit read that omits `follow_supersessions:false` silently gets the current version, not history.
 - `context_graph` is the primary instrument (resolve · traverse · provenance); `context_get` is for
   pinned/deprecated reads and one-shot node+edges.
 
 ## Write discipline (curator only)
 
+- **Pins and other long identifiers stay out of the knowledge store.** Full commit SHAs, tarball
+  shasums and similar version pins live in the run's repo artifacts (REPORT, claim files, PREREG). A node
+  references the artifact by path in `cites:`; it does not carry the pin. (Owner ruling, wfh-012
+  Round-3 gate.)
 - Only the **curator** writes nodes (`context_store` / `context_correct` / `context_tag` / edges).
   One writer keeps the firewall auditable.
 - **Content/edge updates** go through **`context_correct`** (it deprecates + re-links + **reissues the

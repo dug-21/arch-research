@@ -50,6 +50,9 @@ smart-edge: the proof-goal ran to a `partial` artifact with no Issue and no cycl
 
 ## Phase: synthesis
 - `factory-curator` writes the `position` finding + `REPORT.md`; marks capabilities `proven` where `done_when` clears.
+  **Disclosure convention (lightweight, not validator-checked):** every REPORT result line states harness,
+  model IDs, effort, CLI version, n, and that runs are nondeterministic (T=0 is not deterministic).
+  Written by the producing agent as it goes. (Owner ruling, wfh-012 Round-3 gate; slimmed M-3 / #495.)
 - `goal-owner` runs the relevance/target review (advisory) → `reports/relevance.md`.
 - **GATE (advisory → human):** synthesis review, including the goal-owner verdict. Directional output = ranked landscape + recommendation + a staged validated follow-on scope.
 - `phase-end phase:"synthesis"` → `stop`.
