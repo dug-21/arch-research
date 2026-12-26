@@ -1,6 +1,6 @@
 # wfh-012 — ruvnet's work, claim by claim: what is true, what is worth trying
 
-**Status:** in flight — round 2 complete (repros pre-registered, not run), awaiting owner verdict gate (Issue #106)\
+**Status:** in flight — Round 3 complete (REPORT + distillation), awaiting owner Round-3 gate (Issue #106)
 **Theme:** `theme:workflow-harness`\
 **Goal(s):** Continuously-improving research factory (#19) (primary) · shd sovereign loop (#242)\
 **Capability target(s):** **none directly.** This run is a three-round funnel that ends in *trial
