@@ -852,3 +852,20 @@ The text was read with `gh` by factory-poc. It is recorded here in substance.
 
 **Record:** the unfrozen P3 rig and the #888 task files are moved to `P3/withdrawn/`, with a README, and kept for
 the record. No P3 arm model call was ever made, so P3 spend is 0 model tokens; freeze builds only.
+
+## Amendment 12 (2026-12-26, owner ruling on P2, Issue #106 comment of 2026-12-26T00:20:11Z by `dug-21`; no P2 model call was ever made)
+
+1. **P2 is accepted as "not reproducible as stated within budget".**
+   - **P2a is withdrawn** per §P2-0. ADR-085 at `206c837` gives the task and the I/O contract but not the 8 hidden
+     cases, which live in package code that this registration does not permit reading.
+   - **P2b is blocked** on three grounds. Cost: about 300–450M tokens projected against about 114M left. The basis is
+     exp-107's attested per-run cost and P1's measured token-per-dollar ratio for Haiku; Opus's token volume is
+     conditional. Scoring: most of the 35 requirements could only be judged by an LLM. Environment: the task needs
+     Go and Lean 4, which are absent, plus agent egress to a ruvnet repo.
+   - The exp-107 inputs were recovered statically (retort `tasks/plausibility-prerelease`, 35 requirements, 16 ADRs)
+     and not used.
+2. **S01 and S03 keep their Round-2 external grades.** They were not tested by us.
+3. **Evidence-quality note for Round 3:** retort exp-107 results that rest on LLM-judge scoring are weaker evidence,
+   given P1's measured judge false-pass rate of 8/30. That weighs against them without refuting them.
+4. P2 spend is 0 model tokens. The static reads were a read-only shallow clone of retort and one ADR document via
+   `gh api`. Both were deleted at final cleanup (DISK.md).
