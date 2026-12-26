@@ -1,4 +1,4 @@
-# wfh-014 — Validated: is an LLM judge a valid loop terminator, and does a cross-vendor judge help? (M-1)
+# wfh-018 — Validated: is an LLM judge a valid loop terminator, and does a cross-vendor judge help? (M-1)
 
 **Status:** proposed — approved as a scope at the wfh-012 Round-3 owner gate (2026-12-26), extended by the owner
 with cross-vendor arms. Not launched.
@@ -6,8 +6,8 @@ with cross-vendor arms. Not launched.
 **Goal(s):** #19 · bears on #66 (any loop that stops on a model verdict)
 **Capability target(s):** none directly. The output is a factory position on stop conditions.
 **Confidence-required:** validated (replay; stage 1 needs no agent sessions)
-**Cycle topic / Issue:** `wfh-014` / to be opened at launch by the leader
-**Executables:** branch `research/wfh-014`, path `poc/`
+**Cycle topic / Issue:** `wfh-018` / to be opened at launch by the leader
+**Executables:** branch `research/wfh-018`, path `poc/`
 **Origin node:** #506 (M-1 position, corrected). Full rationale: `../wfh-012/reports/round-3-triage.md` §3 M-1.
 
 ## The question
