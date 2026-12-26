@@ -1,6 +1,6 @@
 # ocp-001 — Decompose: the owner control plane (Jurati + Vinculum + central definitions and run state)
 
-**Status:** scope (decompose-scope, scope phase) — awaiting owner gate
+Status: done (decompose gate approved with amendment 2026-12-26)
 **Confidence-required:** directional (desk research only: no compute, no rigs, no runs)
 **Cycle topic / Issue:** `ocp-001` · GitHub Issue dug-21/arch-research#107
 **Theme:** `theme:workflow-harness`, priority thread 3 (central control plane), with threads 1 (served harness) and 2 (evaluation) as the same integration layer
