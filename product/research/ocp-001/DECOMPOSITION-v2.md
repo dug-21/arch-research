@@ -129,3 +129,19 @@ Claim-floor: Δ1–Δ4, ΔN1–ΔN2.
 - unimatrix: `product/PRODUCT-VISION.md`, `product/v2/V2-ProductVision.md`.
 - jurati: `product/PRODUCT-VISION.md`.
 - local: `product/research/workflow-harness-015/HANDOFF-vinculum.md`, `ocp-001/SCOPE.md` (gate record), `ocp-001/DECOMPOSITION.md`, `product/factory/themes.md` (priority threads).
+
+## Decompose gate record (owner, 2026-12-26): APPROVED WITH AMENDMENT
+
+### Δ5 (added by owner): live cross-project view of workflow state
+- **Purpose:** owner-facing and Jurati-facing; both consume it. More views are likely.
+- **Architecturally significant requirements:** built only from runner `record` events, never agent claims; a read-only projection of the durable log holding no authority; exists only once Δ2 makes the runner the sequencer (an authoritative current step exists only then).
+- **Views named by the owner (open set):** (a) current active workflows by project; (b) the workflow state machine: the definition at its pinned version with each run's live position (current step and gate), elapsed time, spend, blocked/stalled state; (c) per-run detail (project, definition version, step, gate, elapsed, spend).
+- **Configuration, deferred:** UI form (dashboard, canvas, brief) and the full view list.
+- **Lineage:** theme seeds H1/H2 ("control plane made visible", per-step spend) and the workflow-harness theme title; extends Vinculum's per-project views and #232/#233 (current pull-based state).
+- **Edges:** Advances→#551; Prerequisite from Δ2 (#553) and Δ3 (#555).
+
+### Open architectural question (not ruled): Jurati's role
+Vinculum's vision defines Jurati as the queen (cross-project proxy; drafts, never signs); Jurati's own vision defines it as the delivery solution. Bears on Δ1, Δ2 and Δ5. Unresolved.
+
+### Residue
+Stale Advances edges from deprecated #538, #540, #548 to #551 are left as history (owner ruling).
