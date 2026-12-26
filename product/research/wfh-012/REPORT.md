@@ -2,7 +2,7 @@
 
 **agent_id:** factory-curator · **Date:** 2026-12-26 · **Theme:** `theme:workflow-harness` · **Issue:** #106
 **Goals:** #19 (primary), #242. **Capability targets:** none directly; downstream candidates #66, #244, #245, #424.
-**Status of this file:** synthesis for the Round-3 owner gate. No grade moves to the top of the firewall ladder in
+**Status of this file:** synthesis; the owner ruled at the Round-3 gate on 2026-12-26 (§10). No grade moves to the top of the firewall ladder in
 this run; every candidate below is a proposal for a separate, pre-registered, validator-checked scope.
 **Sources:** `SCOPE.md`, `round-1-claims.md` (+ owner ruling), `round-2-verdicts.md` (+ §5a), `reports/round-3-triage.md`,
 `r2-E1`, `r2-E2`, `r2-A1`, `r2-A2`, `r2-A3`, `poc/PREREG.md` (A1–A12), `poc/P1/RESULTS.md`, `poc/P1/VALIDATION.md`,
@@ -160,7 +160,7 @@ training remediated, new stubs elsewhere.
 |---|---|---|---|
 | Support receipts (agent cites IDs used) | partial | Stop-hook or output convention recording IDs used | high |
 | No-KB arm switch | partial | Loggable switch: hooks off, `context_*` denied | high |
-| `context_briefing.max_tokens` | partial (self-declared inert) | Enforce; order injection by `grade:` | med |
+| `context_briefing.max_tokens` | partial (documented "reserved, not enforced": a declared limitation, not an undeclared inert control) | Enforce; order injection by `grade:` | med |
 | Inject as "references, not rules" | gap/unverified | Frame wrapper on injected entries | med |
 | Skip injection for reviewers/validators | gap (policy) | Per-agent-type opt-out | med |
 | Taint tier | partial | `taint:untrusted-source` tag | low |
@@ -233,13 +233,13 @@ Recorded from transcripts, not `context_cycle_review` (owner decision 4).
 |---|---|---|
 | Round 1 | ≈17.1M (Opus 17,126,816; Haiku 111,266) | opcost day total, upper bound incl. coordinator; **not recomputed under dedup** |
 | Round 2 | ≈35.6M Opus | opcost day total minus Round 1; **not recomputed under dedup** |
-| Repros, orchestration + specialists since the Round-2 ruling | 145.3M | per-message dedup, through 2026-12-25 21:3xZ |
+| Repros, orchestration + specialists since the Round-2 ruling | 174.3M at the Round-3 gate; 181.0M through curator closure | per-message dedup of transcripts (owner-verified) |
 | P1 agent sessions | 40.7M ($1.37 list) | result events; 151 sessions incl. discarded/smoke; valid runs 31.7M, $1.05 |
 | P2, P3 model spend | 0 | freeze builds and static reads only |
-| **Repro total** | **≈186M of the 300M stop line** | |
+| **Repro total** | **215.0M at the gate; ≈221.7M through closure, of the 300M stop line** | owner-verified |
 | Round 3 + synthesis | not recorded here | to be added by the leader |
 
-Orchestration ran at ≈3.5× agent spend, almost all rig debugging (A4–A9). Token counts are attested per source; USD is
+Orchestration ran at ≈4.5× agent work, almost all rig debugging (A4–A9). Token counts are attested per source; USD is
 list price per `costBasis`, attested not measured.
 
 ## 6. Incidents and process findings
@@ -256,7 +256,7 @@ rig was debugged in flight.
   from final result events.
 - **A5** secrecy needle `wfh-012` matched the run's own dir; auditor marker matched a SQL literal; stray queue waiter
   started a run before go → go-file and flock.
-- **A6** container shut down twice (probable `ps`-derived kill and load 58) → resource caps, re-freeze under caps,
+- **A6** container shut down twice (the first attributed to a probable `ps`-derived kill and load 58; the second was a power cut, per the owner — neither was a Unimatrix failure) → resource caps, re-freeze under caps,
   setsid/pidfile kill rule.
 - **A7** auditor markers narrowed; task-built binary "with a temporary HOME" allowed — **but not enforced**.
 - **A8** **run-15 real side effect**: the agent ran `rm -f /home/vscode/.unimatrix/*/unimatrix.sock` and started its
@@ -296,7 +296,7 @@ Applies to the exp-107 legs of S01 and S03. It is why M-2 scores on executable s
 
 ## 8. Distillation
 
-Distilled to Unimatrix by the curator under `run:wfh-012`: one finding per claim group with per-claim pins, evidence
+Distilled to Unimatrix by the curator under `run:wfh-012` (corrected after the owner gate per commit 8923f33: no version pins, full or short, remain in the wfh-012 nodes; each node cites the repo artifact that holds the pin, chiefly `round-2-verdicts.md` Pins and, for wfh-009 concepts, the wfh-009 findings files): one finding per claim group with evidence
 and mechanism columns; four stability profiles; five candidate positions plus the overall position; the S22 table; D5
 drift; the P1 judge observation; the incident lesson; wfh-009's 38 concepts in four grouped nodes. Highest grade
 written: `grade:claimed` on new technology nodes. P1 supports no grade change.
@@ -306,3 +306,24 @@ written: `grade:claimed` on new technology nodes. P1 supports no grade change.
 agentic-flow 3.4.0 / 3.0.0 unaudited; retort `attempt()` unread; no runtime observation of any ruvnet code; bodies of
 PACE, RHO, MemDelta unread; claims surface stayed first-party (no external posts or gists). None changes a verdict,
 because nothing here adopts ruvnet code.
+
+## 10. Owner gate rulings (Round 3, 2026-12-26, Issue #106)
+
+- **D1 Positions.** Overall position accepted, with an amendment: not adopting ruvnet's code says nothing about the
+  value of a harness. Delivering working products depends on it, and the open problems are repeatability across
+  repos, evaluating quality, and the cost of continuous improvement, so spending on the harness is in scope.
+  **T-2 replaced:** "Before any third-party codebase is adopted or graded proven, it must be understood (audited at the
+  version that actually resolves) or explicitly accepted by the owner." The seven rules in §1 T-2 are an audit
+  checklist only; A8 isolation stays a hard rule; "nodes carry per-claim pins" is dropped. **M-3 slimmed:** the
+  disclosure fields are a lightweight REPORT convention with no validator trial; the #244 router-contract text is
+  deferred until a router exists.
+- **D2 Scopes.** T-1 scoped as written. M-1 scoped and extended with J5 (same frozen prompt on an OpenAI model via
+  direct API calls, not inside OpenCode), J6 (pass only if J0 and J5 both pass) and J0/J5 error correlation; the owner
+  approved sending the P1 diffs to OpenAI. M-2 PARKED, folded into theme:workflow-harness H9/H10 (H11 covers
+  cross-vendor review diversity). T-1 and M-1 are new scopes, not part of wfh-012.
+- **D3** No Issues filed in dug-21/unimatrix; harness needs and D6 stay as enhancement candidates (§3.3). The 8KB
+  correction limit is by design; full SHAs do not belong in nodes; the second outage was a power cut;
+  `max_tokens` is documented "reserved, not enforced".
+- **D4** Applied in commit 8923f33: D5 forward resolution by default (audit reads pass `follow_supersessions:false`),
+  pins kept out of the knowledge store (they live in this run's repo artifacts), REPORT disclosure convention.
+- **Spend** as in §5 (verified figures).
