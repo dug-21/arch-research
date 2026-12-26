@@ -1,6 +1,6 @@
 # opencode-002 — OpenCode as the primary platform: parity, multi-model access, and the Unimatrix work it requires
 
-**Status:** approved — launched 2026-12-23 (in flight: tech-discovery)\
+**Status:** done — closed 2026-12-26 at the owner gate (Issue #105): dual-home accepted; #245 split (hosting partial, routing missing); UMX-1 sequenced first; executables merged to main\
 **Goal(s):** Sovereign local-first dev/research loop (Unimatrix #242) (primary) · Continuously-improving research factory (#19)\
 **Capability target(s):** Routing-capable agentic harness — C2 (#245, `grade:partial`). The routing contract C3 (#244) and native adapter candidate #393 are interface dependencies. Reflexive loop #66 is a guarded dependency (telemetry must survive the move).\
 **Confidence-required:** validated\
