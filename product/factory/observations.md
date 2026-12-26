@@ -604,3 +604,26 @@ Stored as #531 (claimed).
 #508 (T-1, adopt a sandbox). Twelve PREREG amendments and repeated task-eligibility failures → #532 (claimed).
 
 **Board:** no factory capability moved. The run was human-steered at every gate.
+
+## OBS-26 — ocp-001: the decompose gate caught a board that re-derived a sibling repo's design; OBS-23 recurs
+*2026-12-26 · from the ocp-001 retro*
+
+**Prior-art blind spot.** The goal named Vinculum and Jurati, but scope prior-art searched only this
+Unimatrix project. The v1 board (16 nodes) duplicated the Collective (dug-21/vinculum DP-002). It was
+rejected, and 13 of 16 nodes were deprecated. Rework 1 rebuilt it as a delta, and the owner added Δ5
+(#558). Lesson #560; enhancement #561 (claimed). The human gate caught what the process missed.
+
+**Curator ordering residue.** The goal was corrected (#533 → #551) before the leaves, so 3 Advances
+edges from deprecated #538/#540/#548 still point at #551. context_edge refuses removal from a
+deprecated source. The owner left them as history. → #562 (claimed). The invented cross-project ref
+`vinculum-unimatrix:#NNN` → #563 (claimed).
+
+**Telemetry (OBS-23, fourth time).** `context_cycle_review(ocp-001, auto_close)` reports
+`total_tool_calls: 0` beside a session `tool_distribution` summing to 147, `knowledge_entries_stored: 0`
+beside `knowledge_stored: 21`, `metrics.phases: {}` beside two named `phase_stats`, and
+`rework_session_count: 0` although the decompose gate records `rework`. curation_health flags
+`orphan_deprecations: 13` (3.0σ); that is the v1 board deprecation, and it is expected. One 3.1 h
+gap (owner at gate). Spend: about 0.4M subagent tokens against a 10M budget (leader-reported, not
+recounted).
+
+**Board:** no factory capability moved. The run was human-gated throughout.
