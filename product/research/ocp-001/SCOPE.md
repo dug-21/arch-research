@@ -86,3 +86,11 @@ Not found in graph: no technology node for Vinculum itself or for `opencode serv
 3. **Jurati's authority envelope:** confirm the proxy may prioritize, route, track and draft across all projects with no per-project approval, and that approve/merge/spend/firewall never delegate — including whether Jurati may *launch* runs within a coordinator-style envelope.
 4. Is the first provable slice required to survive a hub outage (N2, today's outage as the test instance), or is durability a later increment?
 5. Which second project is the transfer test for "all projects"?
+
+## Scope gate record (owner rulings, 2026-12-26)
+Approved; proceed to decompose with these amendments.
+- **Goal sentence:** accepted as refined above.
+- **Q1 Vinculum:** preferred candidate, not a constraint. The owner owns Vinculum and can reshape it; today it has no notion of status. Decompose the *capability* (dispatch and transport, status flow), not Vinculum's present shape. Artifact-derived status stays a candidate under "status agents cannot forge".
+- **Q2 workflow state location:** totally undecided; no location exists. The decomposition must answer the necessary components, each one's core capabilities, and existing technology to examine for each (assemble before build: e.g. Temporal, gh-aw, workflow engines generally).
+- **Q3 Jurati authority:** owner decides; it evolves, starting restricted. Jurati will have its own protocols, managed possibly differently (undecided). Capture now: a designed **mechanism** for restricting Jurati's autonomous action that can widen over time, plus architecturally significant **decision types** (e.g. reversible vs consequential, owner-reserved vs delegable, single- vs cross-project). Do NOT enumerate approved actions (configuration).
+- **Governing principle (all capabilities):** capture architecturally significant requirements (component boundaries, core capabilities, NFRs, mechanisms, decision types); name lists, thresholds, approved actions and vendor choices only as "configuration, deferred" where it shows the boundary. Keep the board focused on critical areas. Revise the 11-capability draft ("pretty good") under this principle.
