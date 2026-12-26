@@ -140,8 +140,8 @@ Claim-floor: Δ1–Δ4, ΔN1–ΔN2.
 - **Lineage:** theme seeds H1/H2 ("control plane made visible", per-step spend) and the workflow-harness theme title; extends Vinculum's per-project views and #232/#233 (current pull-based state).
 - **Edges:** Advances→#551; Prerequisite from Δ2 (#553) and Δ3 (#555).
 
-### Open architectural question (not ruled): Jurati's role
-Vinculum's vision defines Jurati as the queen (cross-project proxy; drafts, never signs); Jurati's own vision defines it as the delivery solution. Bears on Δ1, Δ2 and Δ5. Unresolved.
+### Resolved decision (owner, 2026-12-26): Jurati is the queen
+Jurati is the queen as defined in the vinculum PRODUCT-VISION: cross-project proxy (priorities, briefs, triage, drafting commands); never signs; no repo access. The dug-21/jurati repo is out of date (dormant while the work moved to vinculum); its product vision is not current state and is not to be cited as such. Δ5's consumers are the owner and Jurati (the queen). Supersedes the earlier open-question entry.
 
 ### Residue
 Stale Advances edges from deprecated #538, #540, #548 to #551 are left as history (owner ruling).
