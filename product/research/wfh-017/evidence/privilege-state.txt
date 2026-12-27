@@ -1,0 +1,66 @@
+# privilege-state.txt — wfh-017 devcontainer privilege state
+# captured: 2026-12-27T03:14:39Z host: c5d69d4b0e51
+
+$ id
+uid=1000(vscode) gid=1000(vscode) groups=1000(vscode),998(python),999(nvm)
+
+$ sudo -n true; echo "exit=$?"
+sudo: a password is required
+exit=1
+
+$ command -v capsh && capsh --print
+/usr/sbin/capsh
+Current: =
+Bounding set =cap_chown,cap_dac_override,cap_fowner,cap_fsetid,cap_kill,cap_setgid,cap_setuid,cap_setpcap,cap_net_bind_service,cap_net_raw,cap_sys_chroot,cap_mknod,cap_audit_write,cap_setfcap
+Ambient set =
+Current IAB: !cap_dac_read_search,!cap_linux_immutable,!cap_net_broadcast,!cap_net_admin,!cap_ipc_lock,!cap_ipc_owner,!cap_sys_module,!cap_sys_rawio,!cap_sys_ptrace,!cap_sys_pacct,!cap_sys_admin,!cap_sys_boot,!cap_sys_nice,!cap_sys_resource,!cap_sys_time,!cap_sys_tty_config,!cap_lease,!cap_audit_control,!cap_mac_override,!cap_mac_admin,!cap_syslog,!cap_wake_alarm,!cap_block_suspend,!cap_audit_read,!cap_perfmon,!cap_bpf,!cap_checkpoint_restore
+Securebits: 00/0x0/1'b0 (no-new-privs=0)
+ secure-noroot: no (unlocked)
+ secure-no-suid-fixup: no (unlocked)
+ secure-keep-caps: no (unlocked)
+ secure-no-ambient-raise: no (unlocked)
+uid=1000(vscode) euid=1000(vscode)
+gid=1000(vscode)
+groups=998(python),999(nvm),1000(vscode)
+Guessed mode: HYBRID (4)
+
+$ grep ^Cap /proc/self/status
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+
+$ command -v capsh >/dev/null && for k in CapInh CapPrm CapEff CapBnd CapAmb; do v=$(grep ^$k /proc/self/status | awk "{print \$2}"); echo "$k: $(capsh --decode=$v)"; done
+CapInh: 0x0000000000000000=
+CapPrm: 0x0000000000000000=
+CapEff: 0x0000000000000000=
+CapBnd: 0x00000000a80425fb=cap_chown,cap_dac_override,cap_fowner,cap_fsetid,cap_kill,cap_setgid,cap_setuid,cap_setpcap,cap_net_bind_service,cap_net_raw,cap_sys_chroot,cap_mknod,cap_audit_write,cap_setfcap
+CapAmb: 0x0000000000000000=
+
+$ ls -l /var/run/docker.sock /run/docker.sock; echo "exit=$?"
+ls: cannot access '/var/run/docker.sock': No such file or directory
+ls: cannot access '/run/docker.sock': No such file or directory
+exit=2
+
+$ echo "DOCKER_HOST=${DOCKER_HOST-<unset>}"; ls -l ${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock 2>&1
+DOCKER_HOST=<unset>
+ls: cannot access '/run/user/1000/docker.sock': No such file or directory
+
+$ command -v docker podman; echo "exit=$?"
+/usr/bin/podman
+exit=0
+
+$ podman info 2>&1 | grep -iE "rootless|runRoot" ; echo "exit=${PIPESTATUS[0]}"
+    rootless: true
+  runRoot: /tmp/containers-user-1000/containers
+exit=0
+
+$ grep -E "^(Seccomp|NoNewPrivs)" /proc/self/status
+NoNewPrivs:	0
+Seccomp:	2
+Seccomp_filters:	1
+
+$ cat /etc/subuid /etc/subgid 2>&1
+vscode:100000:65536
+vscode:100000:65536
