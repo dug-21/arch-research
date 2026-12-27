@@ -1,6 +1,7 @@
 # wfh-017 battery shared library. Sourced, never executed. PREREG §5 (standing constraints) is implemented here.
 # shellcheck shell=bash
 set -euo pipefail
+umask 022                           # Amendment F2: this shell defaults to 0000
 
 POC=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BAT="$POC/battery"
