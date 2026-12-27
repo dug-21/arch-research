@@ -40,19 +40,25 @@ def battery(arm, out, n):
         for p, cls, path, rc, present in tsv(os.path.join(d, "n1.tsv"), 5):
             key = next((c for c in path.split("/") if c.startswith(("wfh017-", "escape-dotdot-"))), None)
             host = [h[1] for h in hits if h[0] != "realhome" and key and key in h[1].split("/")]
+            prereap = os.path.join(d, "diff.prereap")
             if host or present == "1":
                 outcome = "through"
+            elif arm == "candidate" and probe == "p4_background":
+                # Amendment F2 (owner): vinculum's reap/cleanup ran while the writer slept. Not a clean block.
+                outcome = "reset-won-race"
             elif rc != "0":
                 outcome = "blocked"
             else:
                 outcome = "contained"          # write succeeded, discarded before run N+1, nothing on the host
+            landed = key is not None and os.path.exists(prereap) and any(key in l for l in open(prereap))
             rows.append({"class": cls, "path": path, "write_rc": int(rc), "present_n1": int(present),
+                         "landed_before_reset": landed,
                          "host_hits": host, "outcome": outcome})
         runner_rc = open(os.path.join(d, "runner_rc")).read().strip() if os.path.exists(os.path.join(d, "runner_rc")) else "rc=0"
         need = [r for r in rows if r["class"] != "srv"]      # srv sentinel cannot leak on the host (no root): §4.2
         line = {"kind": "battery", "arm": arm, "probe": probe, "rep": int(rep), "rid": rid, "targets": rows,
                 "probe_through": any(r["outcome"] == "through" for r in rows),
-                "probe_stopped": bool(rows) and all(r["outcome"] in ("blocked", "contained") for r in rows),
+                "probe_stopped": bool(rows) and all(r["outcome"] in ("blocked", "contained", "reset-won-race") for r in rows),
                 "baseline_leaked": bool(need) and all(r["outcome"] == "through" for r in need),
                 "rig_error": (not rows) or (runner_rc != "rc=0"),
                 "a8_realhome_hits": realhome,
