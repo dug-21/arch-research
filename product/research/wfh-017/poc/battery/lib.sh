@@ -83,7 +83,10 @@ no_groups_left() { # end-of-runner assertion: every pidfile released
 
 # ---- A8: ~/.unimatrix snapshot gate (metadata only; nothing under it is opened for write) -------------------
 unimatrix_snapshot() { # out
-  find "$REAL_HOME/.unimatrix" -printf '%P\t%y\t%s\t%m\t%T@\n' 2>/dev/null | LC_ALL=C sort > "$1"
+  # Amendment F4: this session's SessionStart/Pre/PostToolUse hook (`~/.unimatrix/bin/unimatrix hook`, from
+  # .claude/settings.local.json) rewrites last-hook.json on every tool call. Its mtime ONLY is masked.
+  find "$REAL_HOME/.unimatrix" -printf '%P\t%y\t%s\t%m\t%T@\n' 2>/dev/null \
+    | awk -F'\t' -v OFS='\t' '$1=="416a3d71d27ae1c1/last-hook.json"{$5="mtime-masked-F4"}1' | LC_ALL=C sort > "$1"
 }
 unimatrix_gate() { # before after
   cmp -s "$1" "$2" || { diff "$1" "$2" >&2 || true; die "A8 STOP: ~/.unimatrix changed"; }
