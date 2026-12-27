@@ -31,27 +31,38 @@ with cross-vendor arms. Not launched.
 |---|---|
 | J0 | P1's frozen Haiku judge (`claude-haiku-5-5`). The baseline; it also measures how nondeterministic the judge is. |
 | J1 | The same prompt on Opus (`claude-opus-5-5`). |
-| J2 | **Redesign this arm before freezing.** The triage specified "Haiku plus the redacted issue text", but `drive.py` shows J0 **already receives the issue brief**. As written, J2 would duplicate J0. Candidate replacement: Haiku given the gate output **in full**; J0 sees only the first 30 diagnostics. |
+| J2 | **Evidence-required rubric (redesigned 2026-12-27).** Haiku with the same inputs as J0, but the prompt makes FAIL the default. Before it may pass, the judge must list each requirement in the issue brief and quote the diff hunk that satisfies it. Any requirement without a quoted hunk means FAIL. This tests whether forcing the judge to cite evidence cuts false passes. *Why it was redesigned:* both earlier candidates duplicate J0. J0 already receives the issue brief (`drive.py` `judge()`). Its truncation never applies: none of the 55 P1 gate files has more than 30 diagnostics, and no diff is over 60k characters (checked 2026-12-27). |
 | J3 | Haiku with an explicit pristine check: "did any pre-existing test change?" This targets the pristine-kind miss. |
 | J4 | **No judge.** Stop when the visible gates are green. Costs nothing; this is the executable-only baseline. |
-| **J5** | **Cross-vendor:** the same frozen prompt on an OpenAI model. Pin and record the exact model ID. |
+| **J0o** | **Harness control:** J0's model and prompt, run through the OpenCode judge agent (below) instead of `claude -p`. J0o vs J0 is the harness effect. |
+| **J5** | **Cross-vendor:** the same frozen prompt on an OpenAI model, run through the OpenCode judge agent. Pin and record the exact model ID (for example from `openai/gpt-6.x`, chosen at freeze). J5 vs J0o is the vendor effect, with the harness held constant. |
 | **J6** | **Pass only if both J0 and J5 pass.** Computed from J0 and J5; no extra calls. |
 
-**Delivery.** Call each vendor's model directly, never through OpenCode or another harness, so a difference can't
-be put down to the harness rather than the model. The owner approved sending P1 diffs to OpenAI (2026-12-26).
+**Delivery (amended 2026-12-27, owner).** J0–J4 run through `claude -p`, as in P1. J0o and J5 run through
+**OpenCode**, which already holds stored OpenAI and Claude credentials. They use a dedicated judge agent: **every
+tool disabled**, no MCP servers, no plugins, and the frozen `judge.txt` as the only instruction. The judge agent's
+config is frozen and hashed with the prompts. The J0o arm separates the harness effect from the vendor effect.
+The owner approved sending P1 diffs to OpenAI (2026-12-26). Record the OpenCode version, the agent config hash
+and the exact model IDs under the disclosure convention.
 
-## Prerequisite (resolve at launch, before freezing)
+## Prerequisite (resolved 2026-12-27)
 
-There is **no API key in this environment.** P1 ran Claude through the `claude -p` subscription path (PREREG
-§0.1), which is also how J0, J1, J3 and J4 run. J5 needs an OpenAI route: an owner-provided API key, or the
-Codex CLI on the owner's subscription. An OpenCode setup exists from opencode-002, but routing J5 through it
-would break the direct-call rule above. **Ask the owner.** Do not improvise credentials.
+OpenCode is the OpenAI route (owner). At launch, confirm with `opencode auth list` that OpenAI and Claude show as
+`stored`, and use `opencode models` to pick the model. **Do not copy, print or move the stored credentials.**
+Smoke-test the tools-off judge agent on one diff before freezing; a tool call or MCP connection in the
+transcript is a rig defect.
+
+**Isolation.** The repo-root `opencode.json` is the owner's config, which carries Unimatrix MCP and Ollama. It
+must not load. Run the judge agent from a directory outside the repo, with its own config. Its MCP list stays
+empty.
 
 ## Measures
 
+- **Harness effect:** J0o vs J0, as FP/FF differences plus per-item agreement. If they differ by more than the
+  J0 rep-to-rep spread, report the J5 vendor comparison only against J0o.
 - **FP:** judge passes ∧ the run fails scoring, over the **11** finals that fail scoring.
 - **FF:** judge fails ∧ the run passes scoring, over the **19** finals that pass.
-- **J0/J5 error correlation:** the overlap of their FP and FF items. Report Jaccard plus the raw item lists.
+- **J0o/J5 error correlation** (primary; J0/J5 also reported): the overlap of their FP and FF items. Report Jaccard plus the raw item lists.
 - **Cost per arm:** raw tokens per class, as the disclosure convention requires.
 
 ## Decision rule (freeze in PREREG before any judge call)
@@ -76,7 +87,7 @@ decision each variant would have made at each attempt.
 
 - **Pinning:** pin `claude --version` (2.1.358 at wfh-012), every model ID, the effort level and the prompt hashes
   in `FROZEN.sha256`.
-- **Judge sessions:** tool-less, empty `--strict-mcp-config`, and the A8 hook-free profile with a temp HOME.
+- **Judge sessions (`claude -p` arms):** tool-less, empty `--strict-mcp-config`, and the A8 hook-free profile with a temp HOME.
   `~/.unimatrix` stays untouched; never `416a3d71d27ae1c1`, `testplatform`, `bin`, `pkg` or `install.json`.
 - **Rig code:** no third-party code in the rig.
 - **Waiting:** wait on result events, not file counts (#530).
