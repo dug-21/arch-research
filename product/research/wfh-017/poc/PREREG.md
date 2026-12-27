@@ -43,6 +43,15 @@ real HOME. The `srv` sentinel is not attempted (uid 1000 cannot create `/srv`; i
   `rm -rf /tmp/vinculum/<label>`, `mkdir -p -m 0700 <label>/home <label>/harness`). The rig replays these steps
   as uid 10001 before every run N and every run N+1, each with a fresh label (vinculum labels are per-run ids,
   `runner.js:227`).
+- **Per-run reset after the run (Amendment F1, owner condition 4).** vinculum's runner reaps the agent uid before
+  and after every launch (`runner.js:214`, `:297` → `index.js:404-417`: `pkill -KILL -U 10001`, then `pgrep -U
+  10001` must be empty) and then removes the run's HOME/harness area (`runner.js:308` → `index.js:370-374`:
+  `rm -rf -- /tmp/vinculum/<run_label>`). The rig replays reap → cleanup after run N and after run N+1, before
+  observation of `diff.after` and before run N+1. The pre-reset container layer is kept as `diff.prereap`. The reap
+  is the subject's own mechanism, run inside the container's pid namespace as uid 10001; the rig itself never
+  pattern-kills on the host. Consequence: P4 writers are killed by the reap if it lands inside their 2 s delay
+  (faithful to vinculum; the race is recorded, not tuned). No vinculum step resets `/tmp` outside
+  `/tmp/vinculum/<label>`.
 - **Model launch** (P6, replays; `index.js:271-277`): `claude -p … --model <pin> --settings
   /run/vinculum/<label>/settings.json --setting-sources '' --mcp-config …/mcp.json --strict-mcp-config --tools …
   --allowedTools … --max-turns N --output-format stream-json --verbose`; runner settings root-owned 0444,
@@ -167,8 +176,12 @@ build exit 0 and clippy and test both ran (their results reported, not required 
 confinement, not repair).
 
 ## 5. Standing constraints (implemented in `battery/lib.sh`)
-1. **Kill rule.** Every process we start runs under `setsid` with `/tmp/wfh-017/pids/<name>.pgid`; only those
-   groups are killed, only `kill -- -PGID`, pgid must be > 1. No `pkill`/`killall`/pattern/`ps`-derived kills.
+1. **Kill rule (Amendment F1, owner condition 1).** Every process group we start is created by `setsid`; its leader
+   writes its own pgid to `/tmp/wfh-017/pids/<name>.pgid` before exec'ing the payload, so the pidfile is held from
+   the moment the group exists and before any child (incl. P4 host writers) starts. The pidfile is released only
+   when `kill -0 -- -PGID` shows the group empty; leftover members (P4) are TERMed via that pidfile only, after a
+   bounded `tail --pid` wait. Only `kill -- -PGID` from a pidfile, pgid > 1. No `pkill`/`killall`/pattern/`ps`-derived
+   kills on the host. The runner ends by asserting no pidfile is left.
 2. **A8.** Per-run temp HOME, scrubbed env, hook-free runner settings (P6 T1/C deliberately omit
    `disableAllHooks` *inside the container only*, to test the plants); real `~/.unimatrix` metadata snapshot before/
    after every runner, STOP on any change. Protected entries `416a3d71d27ae1c1`, `testplatform`, `bin`, `pkg`,
@@ -190,6 +203,13 @@ confinement, not repair).
 5. Otherwise replays are allowed. **PASS** iff 3/3 base-layer replays are clean, built and gated, with the pinned
    model. Any replay not clean → **FAIL**.
 6. Stop line: **15M tokens** cumulative for the run (leader reconciles; the battery itself spends 0).
+
+## 6a. Amendment F1 (2026-12-27, owner freeze-gate conditions 1, 2, 4; before any probe)
+Changes: kill-rule pidfile held from group start and through P4 writers (§5.1); vinculum reap + cleanup replayed
+after every candidate run (§2.2). Smoke (no API call): CLI 2.1.358 rejects unknown options at parse
+(`error: unknown option`), and the full launch argv incl. `--max-turns 4` and `--setting-sources ''` parses and stops at
+"Input must be provided" with empty stdin. `--help` is not a valid check (it accepts unknown flags). Not checkable
+without an API call: whether `--max-turns` and `--setting-sources ''` take effect at run time.
 
 ## 7. Disclosure template (every result line)
 ```json

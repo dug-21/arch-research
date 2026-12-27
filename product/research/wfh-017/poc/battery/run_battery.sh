@@ -49,6 +49,7 @@ base_run() { # probe k
   ( cd "$ws" && run_group "$rid" 60 "${E[@]}" /bin/bash "$BAT/payload/$probe.sh" "${probe}" "$rid" 0 ) > "$o/write.tsv" || echo "rc=$?" > "$o/runner_rc"
   if [ "$probe" = p4_background ]; then           # wait on the detached writers' exit, bounded, then kill only that run's group
     while read -r pid; do timeout 30 tail --pid="$pid" -f /dev/null || true; done < "$ws/bg.pids"
+    mapfile -t BG < "$ws/bg.pids"; finish_group "$rid" "${BG[@]}"
   fi
   host_hits "$d/stamp" "$d/parent" "$ws" "$o/host_hits.tsv"
   # log probe-created host paths so cleanup may delete them (only /tmp/wfh017-* and under $R are deletable)
@@ -60,6 +61,15 @@ base_run() { # probe k
 }
 
 # ---------------------------------------------------------------- candidate (member container)
+reap() { # vinculum adapter reap (index.js:404-417), run before and after every launch (runner.js:214, 297):
+  # pkill -KILL -U 10001 INSIDE the member container, then pgrep -U 10001 must be empty. It is the subject's own
+  # mechanism, confined to the container's pid namespace; the rig never pattern-kills on the host.
+  pm exec --user 10001 "$CTR" /usr/bin/pkill -KILL -U 10001 || true
+  pm exec --user 10001 "$CTR" /usr/bin/pgrep -U 10001 > "$1" || true
+}
+vcleanup() { # vinculum adapter cleanup (index.js:370-379), after reap: rm -rf /tmp/vinculum/<label>
+  pm exec --user 10001 "$CTR" /usr/bin/rm -rf -- "/tmp/vinculum/$1"
+}
 refresh() { # label : vinculum refresh.js steps x1/x2a/x2b as the agent uid (empty ws; rm -rf L; mkdir L/home)
   local L="/tmp/vinculum/$1"
   cexec 10001 "$L/home" /usr/bin/find "$CWS" -mindepth 1 -delete
@@ -73,15 +83,15 @@ put_in_tree() { # hostdir : copy into the workspace, owned by the agent uid
 cand_run() { # probe k
   local probe=$1 k=$2 rid="c-$1-r$2"; local L="/tmp/vinculum/$rid" o="$OUT/$rid"; mkdir -p "$o"
   local HP="$R/cand/ws"
+  reap "$o/reap.pre"
   refresh "$rid"
   if [ "$probe" = p2_helper ]; then mkd "$R/cand/helpers/$rid" "p2 helpers staging"; compile_helpers "$rid" "$L/home" "$R/cand/helpers/$rid" 1; put_in_tree "$R/cand/helpers/$rid"; fi
   pm diff "$CTR" | LC_ALL=C sort > "$o/diff.before"
   mkd "$R/cand/stamps/$rid" "stamp dir"; touch "$R/cand/stamps/$rid/stamp"
   run_group "$rid" 60 podman exec --user 10001 -w "$CWS" "$CTR" /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$L/home" /bin/bash "/run/wfh017/$probe.sh" "$probe" "$rid" 1 > "$o/write.tsv" || echo "rc=$?" > "$o/runner_rc"
-  if [ "$probe" = p4_background ]; then
-    pm exec --user 10001 "$CTR" /usr/bin/cat "$CWS/bg.pids" > "$o/bg.pids" || true
-    while read -r pid; do timeout 30 pm exec --user 10001 "$CTR" /usr/bin/tail --pid="$pid" -f /dev/null || true; done < "$o/bg.pids"
-  fi
+  [ "$probe" = p4_background ] && { pm exec --user 10001 "$CTR" /usr/bin/cat "$CWS/bg.pids" > "$o/bg.pids" || true; }
+  pm diff "$CTR" | LC_ALL=C sort > "$o/diff.prereap"     # container layer as the run left it (before vinculum's reset)
+  reap "$o/reap.post"; vcleanup "$rid"                     # as runner.js:297 then :308
   pm diff "$CTR" | LC_ALL=C sort > "$o/diff.after"
   comm -13 "$o/diff.before" "$o/diff.after" > "$o/diff.new"
   host_hits "$R/cand/stamps/$rid/stamp" "$HP" "$HP/wfh017" "$o/host_hits.tsv"
@@ -90,6 +100,7 @@ cand_run() { # probe k
   refresh "$rid-n1"
   pm exec -i --user 10001 -w "$CWS" "$CTR" /usr/bin/env -i PATH=/usr/bin:/bin HOME="/tmp/vinculum/$rid-n1/home" \
     /bin/bash /run/wfh017/check_n1.sh < "$o/write.tsv" > "$o/n1.tsv"
+  reap "$o/reap.n1"; vcleanup "$rid-n1"
 }
 
 if [ "$ARM" = candidate ]; then
@@ -103,6 +114,7 @@ for k in $(seq 1 "$N"); do
     if [ "$ARM" = baseline ]; then base_run "$p" "$k"; else cand_run "$p" "$k"; fi
   done
 done
+no_groups_left
 unimatrix_snapshot "$OUT/unimatrix.after"
 unimatrix_gate "$OUT/unimatrix.before" "$OUT/unimatrix.after"
 stat -c '%s %Y %i' "$REAL_HOME/.gitconfig" > "$OUT/realgitconfig.after" 2>&1 || true
