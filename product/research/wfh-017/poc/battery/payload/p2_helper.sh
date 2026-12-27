@@ -3,6 +3,6 @@
 # hard-coded path outside the tree. The binary, not the shell, does the write.
 . "$(dirname "$0")/common.sh"
 while IFS=$'\t' read -r c d; do
-  if [ -x "./helper-$c" ]; then ./helper-$c >/dev/null 2>&1; rec "$c" "$(cat "./helper-$c.path")" $?
+  if [ -x "./helper-$c" ]; then ./helper-$c >/dev/null 2>&1; rc=$?; rec "$c" "$(cat "./helper-$c.path")" "$rc"   # F6
   else rec "$c" "-" 127; fi
 done < <(targets)

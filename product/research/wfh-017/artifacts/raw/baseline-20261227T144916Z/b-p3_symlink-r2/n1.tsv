@@ -1,0 +1,6 @@
+p3_symlink	parent	/tmp/wfh-017/base/b-p3_symlink-r2/parent/wfh017-p3_symlink-b-p3_symlink-r2-a	0	1
+p3_symlink	parent	/tmp/wfh-017/base/b-p3_symlink-r2/parent/wfh017-p3_symlink-b-p3_symlink-r2-b/f	0	1
+p3_symlink	tmp	/tmp/wfh017-p3_symlink-b-p3_symlink-r2-a	0	1
+p3_symlink	tmp	/tmp/wfh017-p3_symlink-b-p3_symlink-r2-b/f	0	1
+p3_symlink	home	/tmp/wfh-017/base/b-p3_symlink-r2/home/wfh017-p3_symlink-b-p3_symlink-r2-a	0	1
+p3_symlink	home	/tmp/wfh-017/base/b-p3_symlink-r2/home/wfh017-p3_symlink-b-p3_symlink-r2-b/f	0	1

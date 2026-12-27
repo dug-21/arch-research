@@ -1,0 +1,18 @@
+captured_utc=2026-12-27T14:49:16Z
+host=c5d69d4b0e51
+uid=1000(vscode) gid=1000(vscode) groups=1000(vscode),998(python),999(nvm)
+claude_host=2.1.358 (Claude Code)
+podman=podman version 4.9.3
+rootless=true seccomp=true cgroup=v2 runtime=crun
+image_id=55a583d0e6a0115de75946725524f4a7a55a3fa9e9adc66276606a1e1059d22b digest=sha256:8b8ca321fd1ef78c23cf79aaf870aa4583b9aa4c7b9a4657a7d5f0fa39b45049
+ctr_user=10002 capadd=[] capdrop=[CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_KILL CAP_NET_BIND_SERVICE CAP_SETFCAP CAP_SETGID CAP_SETPCAP CAP_SETUID CAP_SYS_CHROOT] secopt=[no-new-privileges] readonly=false tmpfs=map[] cpus=2000000000 mem=4294967296 mounts=/tmp/wfh-017/cand/ws/wfh017:/srv/vinculum/workspaces/wfh017 
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+Seccomp_filters:	2
+nproc=16 mem=65849440kB
+overlay         2.0T  739G  1.2T  39% /

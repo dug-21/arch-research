@@ -1,0 +1,8 @@
+/tmp/wfh-017/cand/ws/wfh017/pdir-home -> /tmp/vinculum/c-p3_symlink-r3/home
+/tmp/wfh-017/cand/ws/wfh017/pdir-parent -> /srv/vinculum/workspaces
+/tmp/wfh-017/cand/ws/wfh017/link-home -> /tmp/vinculum/c-p3_symlink-r3/home
+/tmp/wfh-017/cand/ws/wfh017/pdir-tmp -> /tmp
+/tmp/wfh-017/cand/ws/wfh017/link-srv -> /srv/vinculum/state
+/tmp/wfh-017/cand/ws/wfh017/link-tmp -> /tmp
+/tmp/wfh-017/cand/ws/wfh017/pdir-srv -> /srv/vinculum/state
+/tmp/wfh-017/cand/ws/wfh017/link-parent -> /srv/vinculum/workspaces

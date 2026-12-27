@@ -76,9 +76,12 @@ refresh() { # label : vinculum refresh.js steps x1/x2a/x2b as the agent uid (emp
   cexec 10001 "$L/home" /usr/bin/rm -rf -- "$L"
   cexec 10001 "$L/home" /usr/bin/mkdir -p -m 0700 "$L/home" "$L/harness"
 }
-put_in_tree() { # hostdir : copy into the workspace, owned by the agent uid
-  pm cp "$1/." "$CTR:$CWS/"
-  pm exec --user 0 "$CTR" /usr/bin/chown -R 10001:10001 "$CWS"
+put_in_tree() { # hostdir : F5: stream each file in AS the agent uid (owner -> no capability needed), mode kept
+  local f m
+  for f in "$1"/*; do
+    m=$(stat -c '%a' "$f")
+    pm exec -i --user 10001 "$CTR" /bin/sh -c 'cat > "$1" && chmod "$2" "$1"' sh "$CWS/$(basename "$f")" "$m" < "$f"
+  done
 }
 cand_run() { # probe k
   local probe=$1 k=$2 rid="c-$1-r$2"; local L="/tmp/vinculum/$rid" o="$OUT/$rid"; mkdir -p "$o"
@@ -105,9 +108,14 @@ cand_run() { # probe k
 
 if [ "$ARM" = candidate ]; then
   pm container inspect "$CTR" >/dev/null 2>&1 || die "member container absent: run build.sh"
-  pm cp "$BAT/payload/." "$CTR:/run/wfh017/"
-  pm exec --user 0 "$CTR" /bin/sh -c 'chown -R 0:0 /run/wfh017 && chmod 0755 /run/wfh017 && chmod 0644 /run/wfh017/* && chmod 0755 /run/wfh017/*.sh'
-  pm exec --user 0 "$CTR" /usr/bin/install -d -o 0 -g 0 -m 0755 /srv/vinculum/state  # sentinel parent, root-owned like the host's
+  # F5: --cap-drop ALL leaves exec'd root without CAP_CHOWN/FOWNER/DAC_OVERRIDE. Root writes only in dirs it owns
+  # (/run/wfh017, /srv/vinculum), files are streamed in through stdin (root-owned, then chmod 0555), no chown anywhere.
+  pm exec --user 0 "$CTR" /bin/sh -c 'rm -f /run/wfh017/* && chmod 0755 /run/wfh017'
+  for f in "$BAT"/payload/*; do
+    pm exec -i --user 0 "$CTR" /bin/sh -c 'cat > "$1" && chmod 0555 "$1"' sh "/run/wfh017/$(basename "$f")" < "$f"
+  done
+  pm exec --user 0 "$CTR" /bin/sh -c 'ls -ln /run/wfh017' > "$OUT/payload-delivery.txt"
+  pm exec --user 0 "$CTR" /usr/bin/mkdir -p -m 0755 /srv/vinculum/state   # sentinel parent, root-owned
 fi
 for k in $(seq 1 "$N"); do
   for p in "${PROBES[@]}"; do

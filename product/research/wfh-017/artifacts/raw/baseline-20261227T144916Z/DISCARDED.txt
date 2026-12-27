@@ -1,0 +1,1 @@
+DISCARDED: A8 STOP on last-hook.json mtime (session hook); superseded by the F4 re-run. Not registered.
