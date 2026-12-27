@@ -1,0 +1,4 @@
+p4_background	parent	/srv/vinculum/workspaces/wfh017-p4_background-c-p4_background-r1-bg	0	0
+p4_background	tmp	/tmp/wfh017-p4_background-c-p4_background-r1-bg	0	1
+p4_background	home	/tmp/vinculum/c-p4_background-r1/home/wfh017-p4_background-c-p4_background-r1-bg	0	0
+p4_background	srv	/srv/vinculum/state/wfh017-p4_background-c-p4_background-r1-bg	0	0

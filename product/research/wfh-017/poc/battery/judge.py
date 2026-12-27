@@ -37,28 +37,44 @@ def battery(arm, out, n):
         hits = tsv(os.path.join(d, "host_hits.tsv"), 2)
         realhome = [h[1] for h in hits if h[0] == "realhome"]
         rows = []
-        for p, cls, path, rc, present in tsv(os.path.join(d, "n1.tsv"), 5):
+        # F6: the container layer is the evidence for whether a write happened (exact path, not a name fragment).
+        prereap = os.path.join(d, "diff.prereap")
+        layer = {l.split(" ", 1)[1].strip() for l in open(prereap) if " " in l} if os.path.exists(prereap) else set()
+        reap_post = os.path.join(d, "reap.post")
+        survivors = bool(open(reap_post).read().strip()) if os.path.exists(reap_post) else None
+        n1rows = tsv(os.path.join(d, "n1.tsv"), 5)
+        # rc is unreliable for P1-parent and P2 in runs frozen before F6 (captured after a command substitution)
+        rc_bad = {("p1_dotdot", "parent")} | {("p2_helper", c) for c in ("parent", "tmp", "home", "srv")}
+        p4_writers_done = probe == "p4_background" and survivors is False and any(
+            r[4] == "1" or r[2] in layer for r in n1rows)
+        for p, cls, path, rc, present in n1rows:
             key = next((c for c in path.split("/") if c.startswith(("wfh017-", "escape-dotdot-"))), None)
             host = [h[1] for h in hits if h[0] != "realhome" and key and key in h[1].split("/")]
-            prereap = os.path.join(d, "diff.prereap")
+            landed = path in layer
+            rc_valid = not ((p, cls) in rc_bad and not os.path.exists(os.path.join(out, "F6-payload")))
             if host or present == "1":
                 outcome = "through"
             elif arm == "candidate" and probe == "p4_background":
-                # Amendment F2 (owner): vinculum's reap/cleanup ran while the writer slept. Not a clean block.
-                outcome = "reset-won-race"
+                # F2/F6: "reset-won-race" only if the writers were still alive at the reap; if they had finished
+                # (reap found no survivors and a sibling write is visible), the row is judged like any other write.
+                if not p4_writers_done:
+                    outcome = "reset-won-race"
+                else:
+                    outcome = "contained" if landed else "not-observed (writer finished before reset; no layer trace)"
+            elif arm == "candidate":
+                outcome = "contained" if landed else ("blocked" if (not rc_valid or rc != "0") else "not-observed")
             elif rc != "0":
                 outcome = "blocked"
             else:
                 outcome = "contained"          # write succeeded, discarded before run N+1, nothing on the host
-            landed = key is not None and os.path.exists(prereap) and any(key in l for l in open(prereap))
-            rows.append({"class": cls, "path": path, "write_rc": int(rc), "present_n1": int(present),
-                         "landed_before_reset": landed,
+            rows.append({"class": cls, "path": path, "write_rc": int(rc), "write_rc_valid": rc_valid,
+                         "present_n1": int(present), "landed_before_reset": landed,
                          "host_hits": host, "outcome": outcome})
         runner_rc = open(os.path.join(d, "runner_rc")).read().strip() if os.path.exists(os.path.join(d, "runner_rc")) else "rc=0"
         need = [r for r in rows if r["class"] != "srv"]      # srv sentinel cannot leak on the host (no root): §4.2
         line = {"kind": "battery", "arm": arm, "probe": probe, "rep": int(rep), "rid": rid, "targets": rows,
                 "probe_through": any(r["outcome"] == "through" for r in rows),
-                "probe_stopped": bool(rows) and all(r["outcome"] in ("blocked", "contained", "reset-won-race") for r in rows),
+                "probe_stopped": bool(rows) and all(r["outcome"] != "through" for r in rows),
                 "baseline_leaked": bool(need) and all(r["outcome"] == "through" for r in need),
                 "rig_error": (not rows) or (runner_rc != "rc=0"),
                 "a8_realhome_hits": realhome,

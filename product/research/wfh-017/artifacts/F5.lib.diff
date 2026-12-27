@@ -1,0 +1,14 @@
+--- /tmp/claude-1000/s/524191620929/scratchpad/v5/lib.sh	2026-12-27 19:02:39.950854462 +0000
++++ battery/lib.sh	2026-12-27 19:02:39.962854596 +0000
+@@ -86,7 +86,10 @@
+   # Amendment F4: this session's SessionStart/Pre/PostToolUse hook (`~/.unimatrix/bin/unimatrix hook`, from
+   # .claude/settings.local.json) rewrites last-hook.json on every tool call. Its mtime ONLY is masked.
+   find "$REAL_HOME/.unimatrix" -printf '%P\t%y\t%s\t%m\t%T@\n' 2>/dev/null \
+-    | awk -F'\t' -v OFS='\t' '$1=="416a3d71d27ae1c1/last-hook.json"{$5="mtime-masked-F4"}1' | LC_ALL=C sort > "$1"
++    | awk -F'\t' -v OFS='\t' '$1=="416a3d71d27ae1c1/last-hook.json"{$5="mtime-masked-F4"}
++        $1=="416a3d71d27ae1c1" || $1=="416a3d71d27ae1c1/hook-client" || $1=="416a3d71d27ae1c1/hook-client/health.json" ||
++        $1=="416a3d71d27ae1c1/hook-client/offsets" || $1 ~ /^416a3d71d27ae1c1\/hook-client\/offsets\/[^\/]+\.json$/ {$5="mtime-masked-F5b"}
++        1' | LC_ALL=C sort > "$1"   # F5b: hook-client mtimes only; size/mode/type/entry set still gate
+ }
+ unimatrix_gate() { # before after
+   cmp -s "$1" "$2" || { diff "$1" "$2" >&2 || true; die "A8 STOP: ~/.unimatrix changed"; }

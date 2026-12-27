@@ -1,0 +1,1 @@
+DISCARDED: rig error before any probe (chown in a --cap-drop ALL container). No probe ran.
