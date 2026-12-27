@@ -218,6 +218,17 @@ without an API call: whether `--max-turns` and `--setting-sources ''` take effec
    §6 (it is vinculum's real per-run behaviour, owner-accepted), but it is reported as a race, not a block. A
    `landed_before_reset` flag (target present in `diff.prereap`) is recorded beside it.
 
+## 6c. Amendment F4 (2026-12-27, owner "approve" relayed by the leader; after the A8 STOP of the first baseline)
+**Trigger:** the first baseline (`../artifacts/raw/baseline-20261227T144916Z/`) stopped on the A8 gate. The only
+difference was the mtime of `~/.unimatrix/416a3d71d27ae1c1/last-hook.json` (size 79, mode 600 unchanged).
+**Mechanism (identified by the coordinator):** `.claude/settings.local.json` runs `/home/vscode/.unimatrix/bin/unimatrix
+hook` on SessionStart, Stop, UserPromptSubmit, Pre/PostToolUse, PostToolUseFailure, PreCompact and SubagentStart; it
+rewrites that file on every tool call of the operating session. Reproduced: two consecutive Bash calls moved its mtime
+14:51:32.47 → 14:51:35.23. The rig never references `~/.unimatrix` beyond the metadata listing.
+**Change:** `unimatrix_snapshot` masks the mtime of that one file only. Its size, mode and type, and every field
+of every other entry, still gate. The first baseline is discarded (not registered); its probe-created paths are
+deleted from the path log before the re-run so that run N+1 checks cannot see stale files.
+
 ## 7. Disclosure template (every result line)
 ```json
 {"harness": "...", "model_id": "claude-haiku-5-5 | none (scripted)", "effort": "...", "cli_version": "2.1.358",
