@@ -1,6 +1,6 @@
 # wfh-017 — Validated: confine an agent run's writes to its working tree (T-1)
 
-**Status:** scope-gate (rework 1)
+**Status:** done (2026-12-27) — battery FAIL, validator PASS; see REPORT.md, MEMO-vinculum.md
 **Theme:** `theme:workflow-harness` (security value-target)
 **Goal(s):** #19 (continuously-improving factory) · #242
 **Capability target(s):** candidate input to #424 (`grade:missing`, the escape battery from workflow-harness-016)
