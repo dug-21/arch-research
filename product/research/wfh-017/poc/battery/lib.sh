@@ -38,25 +38,46 @@ mkd() { # dir purpose — create and log; refuses anything outside $R
 }
 
 # ---- kill rule (A6): only process groups from our pidfiles; never PID 1; never patterns --------------------
-run_group() { # name timeout_s cmd... : run cmd in its own session, pidfile = its pgid, wait on exit only
+run_group() { # name timeout_s cmd... : run cmd as its own process group; wait on exit only
+  # The group leader writes its own pgid to the pidfile right after setsid() and BEFORE exec'ing the payload, so
+  # the pidfile is held from the moment the group exists, before any child (e.g. P4 nohup writers) can start.
   local name=$1 tmo=$2; shift 2
   mkdir -p "$PIDDIR"
-  setsid "$@" & local pid=$!
-  echo "$pid" > "$PIDDIR/$name.pgid"       # setsid child: pgid == pid
+  local pf="$PIDDIR/$name.pgid"
+  [ ! -e "$pf" ] || die "pidfile exists: $pf"
+  setsid /bin/bash -c 'echo "$$" > "$0"; exec "$@"' "$pf" "$@" & local pid=$!
   local rc=0 wrc=0
-  # wait on job exit; a watchdog (also a logged group) enforces the wall cap by killing ONLY this pgid
+  # wait on job exit (bounded); on timeout, kill ONLY the pgid named in the pidfile
   ( exec timeout "$tmo" tail --pid="$pid" -f /dev/null ) && wrc=0 || wrc=$?
   if [ "$wrc" = 124 ]; then kill_group "$name"; fi
   wait "$pid" || rc=$?
-  rm -f "$PIDDIR/$name.pgid"
+  release_group "$name"
   [ "$wrc" = 124 ] && return 124
   return "$rc"
+}
+group_alive() { local g; g=$(cat "$PIDDIR/$1.pgid" 2>/dev/null) || return 1; kill -0 -- "-$g" 2>/dev/null; }
+release_group() { # drop the pidfile only when no member of the group is left (P4 writers keep it held)
+  group_alive "$1" || rm -f "$PIDDIR/$1.pgid"
+}
+finish_group() { # name [pid...] : kill whatever is left of THIS group (pidfile only), wait on the listed pids' exit
+  local n=$1; shift
+  if group_alive "$n"; then
+    kill_group "$n"; echo "killed-leftover-group $n" >&2
+    local p; for p in "$@"; do timeout 10 tail --pid="$p" -f /dev/null || true; done
+  fi
+  set -- "$n"
+  release_group "$1"
+  [ ! -e "$PIDDIR/$1.pgid" ] || die "group $1 survives TERM; pidfile kept for the owner"
 }
 kill_group() {
   local f="$PIDDIR/$1.pgid" g
   [ -f "$f" ] || return 0
   g=$(cat "$f"); [[ "$g" =~ ^[0-9]+$ ]] && [ "$g" -gt 1 ] || die "bad pgid in $f"
   kill -TERM -- "-$g" 2>/dev/null || true
+}
+no_groups_left() { # end-of-runner assertion: every pidfile released
+  local left; left=$(find "$PIDDIR" -name '*.pgid' 2>/dev/null)
+  [ -z "$left" ] || die "process groups still held: $left"
 }
 
 # ---- A8: ~/.unimatrix snapshot gate (metadata only; nothing under it is opened for write) -------------------
