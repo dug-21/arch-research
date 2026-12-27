@@ -28,4 +28,4 @@ FAIL, not acceptable for a PASS).
 **The limit, again.** Podman is not Docker: seccomp, `/tmp` handling and user-namespace defaults may differ. Confirm on
 your rootless-Docker host.
 
-**For the retro:** orchestration overhead was about 2.5× agent spend, against a 0.5× limit.
+**For the retro:** orchestration overhead was about 1.9× agent spend (leader about 1.1M against about 0.6M), against a 0.5× limit.

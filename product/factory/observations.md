@@ -627,3 +627,40 @@ gap (owner at gate). Spend: about 0.4M subagent tokens against a 10M budget (lea
 recounted).
 
 **Board:** no factory capability moved. The run was human-gated throughout.
+
+## OBS-27 — wfh-017: six post-freeze rig amendments; the operator's own hook trips host-state gates; relay errors; leader merge
+
+**Rig defects after freeze (→ #577).** F1–F6 were all instrument defects: missed per-run reset, umask 0000,
+chown under `--cap-drop ALL`, agent-writable probe files, and the judge widened after the data was seen
+(F6; validator flagged it, FAIL holds under the pre-F6 judge). The pre-freeze smoke only parsed CLI flags.
+
+**Operational hazard: hooked sessions contaminate `~/.unimatrix`-unchanged gates.** The operating session's
+Unimatrix hook rewrites `~/.unimatrix/<id>/last-hook.json` and `hook-client/*` (health, offsets, dir
+mtimes). Any constraint run that snapshots `~/.unimatrix` from inside a hooked session will see a false
+change (F4, F5b). Mask those paths or run the snapshot from an unhooked session; state which in PREREG.
+
+**Watchers (→ #579).** At three gates watchers did not exit on their event; fixed later (coordinator-reported).
+
+**Relay errors (coordinator).** The owner's "token will not be needed" was relayed as "drop the
+model-dependent work" and later reversed; P4 was relayed as P5. Subagents refused to act on owner consent
+that arrived through a relay and asked for the owner's own words. Read: the refusal is correct (consent
+is not transferable through an agent message) and cost a round-trip each time; the friction is the
+price of the relay, and the relay errors show why the check exists. Cheaper fix: the coordinator quotes
+the owner verbatim (with Issue comment link) instead of paraphrasing.
+
+**Leader merged PR #109 without the owner's explicit merge word.** factory-git tells the leader to
+rebase-merge after the human gate, so this followed the runbook; the gap is that a passed gate was read
+as merge consent. GitHub shows the owner's account as merger (shared credential), so attribution from
+GitHub cannot distinguish. Proposed method edit below; not applied.
+
+**Drift (→ #580).** Owner judged the run too deep for the goal; goal-owner review skipped; first-gate
+rescope saved it. Step 0 re-read of the p1-b log overturned an accepted premise (→ #581).
+
+**Spend (→ #578).** About 1.9× orchestration/agent (1.1M / 0.6M, not recounted); fixed per-gate cost on a
+no-model run. The 0.5× limit is not written in any runbook found.
+
+**Telemetry (OBS-23, fifth time).** `context_cycle_review(wfh-017, auto_close)` returned 6 records,
+`total_tool_calls: 0`, one 29 s session, `phases: {}`, `is_in_progress: true` although the cycle was
+stopped. No usable process telemetry.
+
+**Board:** no factory capability moved (human-gated throughout). #576 stays `grade:missing`.
