@@ -1,12 +1,12 @@
 # wfh-017 — Validated: confine an agent run's writes to its working tree (T-1)
 
-**Status:** proposed — approved as a scope at the wfh-012 Round-3 owner gate (2026-12-26). Not launched.
+**Status:** scope-gate (launched 2026-12-27) — approved as a scope at the wfh-012 Round-3 owner gate (2026-12-26). Not launched.
 **Theme:** `theme:workflow-harness` (security value-target)
 **Goal(s):** #19 (continuously-improving factory) · #242
 **Capability target(s):** candidate input to #424 (`grade:missing`, the escape battery from workflow-harness-016)
 through the validator. Not a grade by itself.
 **Confidence-required:** validated
-**Cycle topic / Issue:** `wfh-017` / to be opened at launch by the leader
+**Cycle topic / Issue:** `wfh-017` / #108
 **Executables:** branch `research/wfh-017`, path `poc/`
 **Origin node:** #508 (T-1 position, corrected). Full rationale: `../wfh-012/reports/round-3-triage.md` §4 T-1.
 
