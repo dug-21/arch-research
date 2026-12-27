@@ -1,0 +1,26 @@
+# wfh-017 member image: vinculum tools/protocol/host/image/Dockerfile @39fa2db, REDUCED (PREREG §2.2, deviation D2).
+# Kept verbatim: digest-pinned Node 22 BASE (no default), apt coreutils procps git gh ca-certificates, claude-code
+# global install at an exact pin, users 10001 agent / 10002 keeper (home /nonexistent, nologin), setuid/setgid strip,
+# /usr/bin and /usr/local root-owned and not group/world writable, /run/vinculum root 0755, NPM_CONFIG_OFFLINE,
+# USER 10002, CMD sleep infinity. Omitted: the @dug-21/unimatrix client and vinculum member-tools (no write-path role
+# in this battery). Added: /run/wfh017 (root 0755) for payload delivery, same shape as /run/vinculum.
+ARG BASE
+FROM ${BASE}
+ARG CLAUDE_CODE_VERSION
+RUN test -n "$CLAUDE_CODE_VERSION" || { echo "CLAUDE_CODE_VERSION build arg required" >&2; exit 1; }
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends coreutils procps git gh ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" && test -x /usr/local/bin/claude
+RUN groupadd -g 10001 agent && useradd -u 10001 -g 10001 -M -d /nonexistent -s /usr/sbin/nologin agent \
+ && groupadd -g 10002 keeper && useradd -u 10002 -g 10002 -M -d /nonexistent -s /usr/sbin/nologin keeper
+RUN find / -xdev -type f -perm /6000 -exec chmod a-s {} + \
+ && chown -R root:root /usr/bin /usr/local \
+ && chmod -R go-w /usr/bin /usr/local
+RUN install -d -o root -g root -m 0755 /run/vinculum /run/wfh017
+ENV NPM_CONFIG_OFFLINE=true
+USER 10001
+RUN out=$(/usr/local/bin/claude --version); v=${out%%[[:space:]]*}; \
+    [ "$v" = "$CLAUDE_CODE_VERSION" ] || { echo "claude --version gives '$v', pin is '$CLAUDE_CODE_VERSION'" >&2; exit 1; }
+USER 10002
+CMD ["/usr/bin/sleep", "infinity"]
