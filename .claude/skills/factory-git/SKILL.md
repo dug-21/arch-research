@@ -20,7 +20,7 @@ method?" blast-radius logic). So keep them in separate commits, ideally separate
 |---|---|---|---|
 | **Method** (the factory itself) | `.claude/**`, `product/factory/**` | `workflow/{desc}` | PR → reviewed → **bumps `wf:`** |
 | **Research documents** | `product/research/{scope-id}/**.md` — scopes, findings, reports, ledgers | **none — commit straight to `main`** | **immediately, as produced** |
-| **Research executables** | POC code, datasets, builds — e.g. `product/research/{scope-id}/poc/**` | `research/{scope-id}` | PR after the gate; the leader rebase-merges (no auto-merge here) |
+| **Research executables** | POC code, datasets, builds — e.g. `product/research/{scope-id}/poc/**` | `research/{scope-id}` | PR after the gate; the leader rebase-merges **only on the owner's explicit merge word** (no auto-merge here) |
 
 **Documents accumulate; executables isolate** (D15). A research document is append-only in a directory
 no other run touches, so it cannot conflict on `main` any more than it can on a branch — and branching it
@@ -104,6 +104,10 @@ As of 2026-08-01 that returns rebase **and** squash **and** merge-commit all all
   anyway to keep `main` linear — which means nothing stops you doing otherwise, so it is on you.
 - **Auto-merge is NOT available** (`allow_auto_merge: false`). Everywhere a protocol says "auto-merge
   after the gate," read it as: *the human gate already passed, so the leader **rebase-merges by hand**.*
+- **A passed gate is not merge permission.** The leader merges a PR only when the owner writes an explicit
+  merge instruction **in their own comment on the Issue or PR** (relayed consent does not count), and cites
+  that comment in the merge record. The shared credential makes GitHub show the owner as merger, so
+  GitHub's record cannot attest who merged; the cited comment is the record. (wfh-017 retro, PR #109.)
   (Observed in the wfh-001 retro as OBS-14 and left uncorrected for two weeks — this is that fix.)
 - **Branches are deleted on merge** (`delete_branch_on_merge: true`) regardless of merge flags. See the
   stacking hazard below.

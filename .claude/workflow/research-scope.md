@@ -31,6 +31,9 @@ smart-edge: the proof-goal ran to a `partial` artifact with no Issue and no cycl
 - `factory-researcher` drafts `SCOPE.md` from the template: **capability target** (Uni id),
   **confidence-required** (`directional|empirical|validated`), the question, prior-art (reuse),
   workstreams (each with an explicit `Output:`), proof bar, out-of-scope, coverage rule.
+- `goal-owner` runs a **confidence-fit check** (advisory): does confidence-required match the decision the
+  owner actually needs? Flag over-reach (e.g. `validated` where a strategy call needs `directional`).
+  One paragraph in the gate packet. (wfh-017 retro.)
 - **GATE (advisory → human):** approve scope — especially confidence-required + the boundary.
 - `phase-end phase:"scope" next_phase:"tech-discovery"`.
 
@@ -43,6 +46,11 @@ smart-edge: the proof-goal ran to a `partial` artifact with no Issue and no cycl
 - `phase-end phase:"tech-discovery" outcome:"T claimed, R reused"`.
 
 ## Phase: feasibility  *(validated/empirical only — SKIPPED for directional)*
+- **Pre-freeze dry run (blocking, before PREREG/FROZEN):** `factory-poc` runs every arm **end to end**,
+  no model calls, **inside the real operating session** (hooks live). Flag-parsing alone does not count.
+  PREREG states how operator hook paths (e.g. `~/.unimatrix/*/last-hook.json`, `hook-client/*`) are
+  handled by any unchanged-state gate. Freeze only after it passes. (wfh-017 retro: F1–F6 were all
+  rig defects found post-freeze.)
 - `factory-poc` builds the artifact (the only compute-spending phase); `factory-validator` verifies it is real.
 - `factory-curator` `context_correct` technology → `proven`/`partial`, set `proven_by` (the envelope).
 - **GATE (blocking → FIREWALL, MANDATORY):** no `proven` without a verified, demonstrated-by-us artifact. REWORK ≤2 → SCOPE-FAIL.
@@ -56,6 +64,11 @@ smart-edge: the proof-goal ran to a `partial` artifact with no Issue and no cycl
 - `goal-owner` runs the relevance/target review (advisory) → `reports/relevance.md`.
 - **GATE (advisory → human):** synthesis review, including the goal-owner verdict. Directional output = ranked landscape + recommendation + a staged validated follow-on scope.
 - `phase-end phase:"synthesis"` → `stop`.
+
+## Spend reporting (every gate)
+- Reconcile at every gate: agent spend, leader/orchestration spend, run total vs stop line, **and the
+  gate count so far**. No fixed orchestration ratio: on small or no-model runs fixed per-gate cost
+  dominates, so read orchestration spend against gate count. (wfh-017 retro; replaces the ad-hoc 0.5×.)
 
 ## CLOSE
 `context_cycle stop`. **Git (D15):** the scope's documents are already on `main` — they were committed
